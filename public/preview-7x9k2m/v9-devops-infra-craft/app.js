@@ -21,8 +21,8 @@
 
   var el = {
     stage: $('#stage'), canvas: $('#canvas'), geo: $('#geo'), labels: $('#labels'), marks: $('#marks'),
-    tilt: $('#tilt'), scenList: $('#scen-list'), lensList: $('#lens-list'),
-    finding: $('#finding'), inspector: $('#inspector'), dossier: $('#dossier'),
+    hopbar: $('#hopbar'), tilt: $('#tilt'), scenList: $('#scen-list'), lensList: $('#lens-list'),
+    side: $('#side'), finding: $('#finding'), inspector: $('#inspector'), dossier: $('#dossier'),
     principles: $('#principles'), depth: $('#depth'),
     heroImg: $('#hero-img'), facts: $('#facts'), areas: $('#areas'), casePick: $('#case-pick'), cases: $('#cases'),
     story: $('#story'), stations: $('#stations'), edu: $('#edu'), langs: $('#langs'), drk: $('#drk'),
@@ -39,11 +39,16 @@
   var MIN_MSG = 20;
   /* Guided arc: step index at which each piece of evidence is revealed. */
   var REVEAL = { probe: [2, 3, 4], resolve: 5, cause: 4 };
+  /* Pause between two hops of the automatic run-through. */
+  var PLAY_MS = 1700;
 
+  /* The page opens on the healthy reference request at its first hop, so the
+     first thing to do is "next hop". `pane` is the tab of the detail card:
+     the lens content ('insp'), the verdict or the guided investigation. */
   var S = {
     lang: root.lang === 'en' ? 'en' : 'de',
     theme: root.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
-    scen: 'f3', lens: 'path', plate: 'pod', hop: 0, pos: 0,
+    scen: 'ok', lens: 'path', plate: 'edge', hop: 0, pos: 0, pane: 'insp', play: false, touched: false,
     mode: 'verdict', step: 0, tilt: 1, userTilt: 1, file: {},
     caseId: M.cases[0].id, legal: 'imprint'
   };
@@ -131,20 +136,27 @@
   function plateName(p) { return p.n + ' ' + p.name; }
 
   /* ------------------------------------------------------------- geometry */
-  var G = { w: 0, h: 0, compact: false, t: 1, PW: 0, PD: 0, SX: 0, TH: 0 };
-  var LANE = { B: 0.30, M: 0.50, F: 0.70 };
+  var G = { w: 0, h: 0, compact: false, t: 1, PW: 0, PD: 0, SX: 0, TH: 0, R: 9 };
+  var LANE = { B: 0.25, M: 0.50, F: 0.77 };
   var LANE_C = { B: 0.50, M: 0.66, F: 0.82 };
 
+  /* The wide stack is kept shallow: five plates in under 490px, so controls,
+     cutaway and hop bar fit one laptop screen together. On a short viewport
+     the layers move closer. PITCH.rest is everything the screen holds besides
+     the four layer steps: site header, scroll padding, toolbar, hop bar and
+     the fixed part of the stack. */
+  var PITCH = { min: 78, max: 90, rest: 386 };
   function measure() {
     G.compact = mqCompact.matches;
     G.w = el.canvas.clientWidth || 320;
     if (G.compact) {
-      G.GL = 8; G.GR = 8; G.Y0 = 10; G.PITCH = 124; G.PD0 = 112; G.PD1 = 112; G.TH1 = 0; G.SX1 = 0;
+      G.GL = 8; G.GR = 8; G.Y0 = 6; G.PITCH = 116; G.PD0 = 104; G.PD1 = 104; G.TH1 = 0; G.SX1 = 0; G.R = 8;
     } else {
-      G.GL = 128; G.GR = 24; G.Y0 = 58; G.PITCH = 104; G.PD0 = 84; G.PD1 = 72; G.TH1 = 10;
-      G.SX1 = Math.min(118, (G.w - G.GL - G.GR) * 0.19);
+      G.GL = 156; G.GR = 22; G.Y0 = 46; G.PD0 = 64; G.PD1 = 56; G.TH1 = 8; G.R = 9;
+      G.SX1 = Math.min(112, (G.w - G.GL - G.GR) * 0.19);
+      G.PITCH = clamp(Math.floor((window.innerHeight - PITCH.rest) / (P.plates.length - 1)), PITCH.min, PITCH.max);
     }
-    G.h = G.Y0 + (P.plates.length - 1) * G.PITCH + G.PD0 + (G.compact ? 10 : 26);
+    G.h = G.Y0 + (P.plates.length - 1) * G.PITCH + G.PD0 + (G.compact ? 6 : 14);
     el.canvas.style.height = G.h + 'px';
     var vb = '0 0 ' + G.w + ' ' + G.h;
     el.geo.setAttribute('viewBox', vb);
@@ -254,7 +266,7 @@
     '<linearGradient id="g-top-sel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3252" stop-opacity="0.96"/><stop offset="1" stop-color="#13233b" stop-opacity="0.96"/></linearGradient>' +
     '<linearGradient id="g-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101824"/><stop offset="1" stop-color="#090e16"/></linearGradient>' +
     '<filter id="f-blur" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>' +
-    '</defs><g id="dyn"></g><g id="pktg"><circle class="g-pkt-halo" r="13"/><circle class="g-pkt" r="5"/></g>';
+    '</defs><g id="dyn"></g><g id="pktg"><circle class="g-pkt-halo" r="16"/><circle class="g-pkt" r="5"/></g>';
   var dyn = $('#dyn', el.geo);
   var pktHalo = $('.g-pkt-halo', el.geo);
   var pktDot = $('.g-pkt', el.geo);
@@ -285,7 +297,7 @@
         h += '<polygon class="g-side" points="' + pts([B, C, [C[0], C[1] + G.TH], [B[0], B[1] + G.TH]]) + '"/>';
         h += '<polygon class="g-front" fill="url(#g-front)" points="' + pts([D, C, [C[0], C[1] + G.TH], [D[0], D[1] + G.TH]]) + '"/>';
       }
-      h += '<polygon class="g-top' + (sel ? ' is-sel' : '') + '" data-act="plate" data-v="' + p.id + '" fill="url(#g-top' + (sel ? '-sel' : '') + ')" points="' + pts([A, B, C, D]) + '"/>';
+      h += '<polygon class="g-top' + (sel ? ' is-sel' : '') + '" fill="url(#g-top' + (sel ? '-sel' : '') + ')" points="' + pts([A, B, C, D]) + '"/>';
       for (var g = 1; g < 8; g++) { h += lineEl('g-grid', proj(g / 8, 0, pi), proj(g / 8, 1, pi)); }
       var lanes = {};
       p.nodes.forEach(function (n) { lanes[n.lane] = 1; });
@@ -305,11 +317,22 @@
       var lp = pts(lit.pts);
       h += '<polyline class="g-path-halo" points="' + lp + '"/><polyline class="g-path-mid" points="' + lp + '"/><polyline class="g-path-core" points="' + lp + '"/>';
     }
-    sc.hops.forEach(function (hp, k) {
-      var xy = nodeXY(hp.at);
-      var cls = 'g-hop' + (k <= S.pos + 1e-3 ? ' is-lit' : '') + (k === S.hop ? ' is-cur' : '') +
-        (hp.flag && flagShown(hp.flag) ? ' is-' + hp.flag : '');
-      h += '<circle class="' + cls + '" cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="' + (G.compact ? 6 : 6.5) + '"/>';
+    /* One numbered marker per node on the path, matching the numbers in the hop
+       bar. A node the request passes twice shows the current visit, otherwise
+       the next one; a click on it switches between the visits. */
+    var visits = {};
+    sc.hops.forEach(function (hp, k) { (visits[hp.at] = visits[hp.at] || []).push(k); });
+    Object.keys(visits).forEach(function (ref) {
+      var ks = visits[ref], k = ks.indexOf(S.hop) >= 0 ? S.hop : pickHop(ks), xy = nodeXY(ref), flag = '';
+      var lit = ks.some(function (j) { return j <= S.pos + 1e-3; });
+      ks.forEach(function (j) {
+        var f = sc.hops[j].flag;
+        if (f && flagShown(f) && flag !== 'fail') { flag = f; }
+      });
+      var at = ' cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '"';
+      h += '<circle class="g-hit"' + at + ' r="' + (G.R + 7) + '"/>' +
+        '<circle class="g-hop' + (lit ? ' is-lit' : '') + (k === S.hop ? ' is-cur' : '') + (flag ? ' is-' + flag : '') + '"' + at + ' r="' + G.R + '"/>' +
+        '<text class="g-hop-n' + (lit ? ' is-lit' : '') + '" x="' + xy[0].toFixed(1) + '" y="' + xy[1].toFixed(1) + '" dy="0.36em" text-anchor="middle">' + (k + 1) + '</text>';
     });
     dyn.innerHTML = h;
 
@@ -382,12 +405,24 @@
   }
   function ringFor(kind) {
     var sc = scen(), ref = kind === 'symptom' ? sc.symptom : sc.cause, o = LB.nd[ref];
-    var top = o.y - 6, bot = o.py + 12;
+    var top = Math.min(o.y - 6, o.py - G.R - 5);
+    var bot = Math.max(o.py + G.R + 5, o.y + o.h + 6);
     var rx = Math.max(o.w / 2 + 13, 44);
     var cx = clamp((o.x + o.w / 2 + o.px) / 2, rx + 3, G.w - rx - 3);
     return { cx: cx, cy: (top + bot) / 2, rx: rx, ry: (bot - top) / 2, top: top, bot: bot };
   }
+  function boxOverlap(ax, ay, aw, ah, bx, by, bw, bh, pad) {
+    pad = pad || 0;
+    return ax < bx + bw + pad && ax + aw + pad > bx && ay < by + bh + pad && ay + ah + pad > by;
+  }
+  function overlapArea(ax, ay, aw, ah, bx, by, bw, bh, pad) {
+    pad = pad || 0;
+    var ox = Math.min(ax + aw + pad, bx + bw + pad) - Math.max(ax - pad, bx - pad);
+    var oy = Math.min(ay + ah + pad, by + bh + pad) - Math.max(ay - pad, by - pad);
+    return ox > 0 && oy > 0 ? ox * oy : 0;
+  }
   function paintLabels() {
+    var sc = scen();
     P.plates.forEach(function (p, pi) {
       var b = LB.pl[p.id];
       if (!b) { return; }
@@ -399,7 +434,7 @@
         b.el.style.transform = 'translate(12px,' + (cy - b.h / 2).toFixed(1) + 'px)';
       }
     });
-    var rows = {}, gap = G.compact ? 7 : 8;
+    var rows = {}, gap = G.R + 2;
     Object.keys(LB.nd).forEach(function (ref) {
       var o = LB.nd[ref], xy = nodeXY(ref), m = nodeMap[ref];
       o.px = xy[0]; o.py = xy[1];
@@ -419,16 +454,92 @@
         }
       }
     });
+    /* Avoid covering foreign hop markers: try nudging horizontally first, then flip below only if clear of other labels. */
+    var hopCircles = sc.hops.map(function (hp) {
+      var xy = nodeXY(hp.at);
+      return { ref: hp.at, x: xy[0], y: xy[1], r: G.R + 4 };
+    });
+    var ndBoxes = Object.keys(LB.nd).map(function (k) { return LB.nd[k]; });
+    function clearOfOthers(x, y, w, h, selfRef) {
+      if (x < 2 || x + w > G.w - 2 || y < 2 || y + h > G.h - 2) { return false; }
+      return !ndBoxes.some(function (other) {
+        return other.ref !== selfRef && boxOverlap(x, y, w, h, other.x, other.y, other.w, other.h, 3);
+      }) && !hopCircles.some(function (hc) {
+        return hc.ref !== selfRef && boxOverlap(x, y, w, h, hc.x - hc.r, hc.y - hc.r, hc.r * 2, hc.r * 2, 2);
+      });
+    }
     Object.keys(LB.nd).forEach(function (ref) {
       var o = LB.nd[ref];
+      var blocker = null;
+      for (var hIdx = 0; hIdx < hopCircles.length; hIdx++) {
+        var hc = hopCircles[hIdx];
+        if (hc.ref !== ref && boxOverlap(o.x, o.y, o.w, o.h, hc.x - hc.r, hc.y - hc.r, hc.r * 2, hc.r * 2, 2)) {
+          blocker = hc; break;
+        }
+      }
+      if (blocker) {
+        var hasOwnHop = hopCircles.some(function (c) { return c.ref === ref; });
+        var rightX = clamp(blocker.x + blocker.r + 4, 2, G.w - o.w - 2);
+        var leftX = clamp(blocker.x - blocker.r - 4 - o.w, 2, G.w - o.w - 2);
+        var altY = o.py + (hasOwnHop ? gap : 6);
+        if (clearOfOthers(rightX, o.y, o.w, o.h, ref)) { o.x = rightX; }
+        else if (clearOfOthers(leftX, o.y, o.w, o.h, ref)) { o.x = leftX; }
+        else if (clearOfOthers(o.x, altY, o.w, o.h, ref)) { o.y = altY; }
+        else if (altY + o.h <= G.h - 2) {
+          /* Pick whichever position has the smallest overlap area with sibling labels. */
+          var areaHere = ndBoxes.reduce(function (s, ot) { return ot.ref === ref ? s : s + overlapArea(rightX, o.y, o.w, o.h, ot.x, ot.y, ot.w, ot.h, 2); }, 0);
+          var areaBelow = ndBoxes.reduce(function (s, ot) { return ot.ref === ref ? s : s + overlapArea(o.x, altY, o.w, o.h, ot.x, ot.y, ot.w, ot.h, 2); }, 0);
+          if (areaHere < areaBelow && !boxOverlap(rightX, o.y, o.w, o.h, blocker.x - blocker.r, blocker.y - blocker.r, blocker.r * 2, blocker.r * 2, 1)) {
+            o.x = rightX;
+          } else {
+            o.y = altY;
+          }
+        }
+      }
       o.el.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px)';
     });
+    /* Score 4 candidate sides around the ring by exact overlap area so badges stay clear of labels and the view toggle. */
+    function badgeCost(bx, by, bw, bh, selfRef) {
+      var cost = 0;
+      if (bx < 2) { cost += (2 - bx) * bh * 4; }
+      if (bx + bw > G.w - 2) { cost += (bx + bw - (G.w - 2)) * bh * 4; }
+      if (by < 2) { cost += (2 - by) * bw * 4; }
+      if (by + bh > G.h - 2) { cost += (by + bh - (G.h - 2)) * bw * 4; }
+      if (!G.compact) { cost += overlapArea(bx, by, bw, bh, G.w - 226, 0, 226, 46, 2) * 3; }
+      ndBoxes.forEach(function (o) {
+        if (o.ref !== selfRef) { cost += overlapArea(bx, by, bw, bh, o.x, o.y, o.w, o.h, 2) * 2; }
+      });
+      hopCircles.forEach(function (hc) {
+        if (hc.ref !== selfRef) { cost += overlapArea(bx, by, bw, bh, hc.x - hc.r, hc.y - hc.r, hc.r * 2, hc.r * 2, 1); }
+      });
+      return cost;
+    }
     ['symptom', 'cause'].forEach(function (kind) {
       var b = LB.fb[kind];
       if (!b) { return; }
-      var sc = scen(), ref = kind === 'symptom' ? sc.symptom : sc.cause, r = ringFor(kind);
-      b.x = clamp(r.cx - b.w / 2, 2, G.w - b.w - 2);
-      b.y = badgeBelow(ref) ? r.bot - 5 : r.top - b.h + 5;
+      var ref = kind === 'symptom' ? sc.symptom : sc.cause, r = ringFor(kind);
+      var cx = clamp(r.cx - b.w / 2, 2, G.w - b.w - 2);
+      var prefBelow = badgeBelow(ref);
+      var cands = prefBelow
+        ? [
+          { x: cx, y: r.bot - 5 },
+          { x: cx, y: r.top - b.h + 5 },
+          { x: clamp(r.cx - r.rx - 4 - b.w, 2, G.w - b.w - 2), y: clamp(r.cy - b.h / 2, 2, G.h - b.h - 2) },
+          { x: clamp(r.cx + r.rx + 4, 2, G.w - b.w - 2), y: clamp(r.cy - b.h / 2, 2, G.h - b.h - 2) }
+        ]
+        : [
+          { x: cx, y: r.top - b.h + 5 },
+          { x: cx, y: r.bot - 5 },
+          { x: clamp(r.cx - r.rx - 4 - b.w, 2, G.w - b.w - 2), y: clamp(r.cy - b.h / 2, 2, G.h - b.h - 2) },
+          { x: clamp(r.cx + r.rx + 4, 2, G.w - b.w - 2), y: clamp(r.cy - b.h / 2, 2, G.h - b.h - 2) }
+        ];
+      var best = cands[0], bestCost = badgeCost(best.x, best.y, b.w, b.h, ref);
+      for (var ci = 1; ci < cands.length && bestCost > 0; ci++) {
+        var cc = badgeCost(cands[ci].x, cands[ci].y, b.w, b.h, ref);
+        if (cc < bestCost) { best = cands[ci]; bestCost = cc; }
+      }
+      b.x = best.x;
+      b.y = best.y;
       b.el.style.transform = 'translate(' + b.x.toFixed(1) + 'px,' + b.y.toFixed(1) + 'px)';
     });
   }
@@ -685,7 +796,7 @@
   }
   function nodeChip(sc, ref, flag, cls, fk) {
     var m = nodeMap[ref];
-    return '<button type="button" class="chip ' + cls + '" data-act="hop" data-v="' + hopIndexOf(sc, ref, flag) + '" data-fk="' + fk + '">' +
+    return '<button type="button" class="chip ' + cls + '" data-act="hop-show" data-v="' + hopIndexOf(sc, ref, flag) + '" data-fk="' + fk + '">' +
       esc(plateName(m.plate) + ', ' + m.node.label) + '</button>';
   }
   function verdictHtml(sc) {
@@ -693,7 +804,7 @@
     var row = function (cls, ic, label, extra, body) {
       return '<div class="vd ' + cls + '"><dt>' + icon(ic) + '<span>' + esc(label) + '</span>' + extra + '</dt><dd>' + fmt(body) + '</dd></div>';
     };
-    return '<dl class="verdict">' +
+    return '<h4 class="sr-only">' + esc(t('modeVerdict')) + '</h4><dl class="verdict">' +
       row('vd-warn', 'i-symptom', t('symptom'), nodeChip(sc, sc.symptom, 'warn', 'chip-warn', 'vd-sym'), sc.verdict.symptom) +
       row('vd-fail', 'i-cause', t('cause'), nodeChip(sc, sc.cause, 'fail', 'chip-fail', 'vd-cause'), sc.verdict.cause) +
       row('vd-fix', 'i-fix', t('fix'), '', sc.verdict.fix) +
@@ -731,49 +842,67 @@
       '<h4 class="guide-title">' + fmt(st.title) + '</h4>' +
       '<p class="guide-text">' + fmt(st.text) + '</p>' + stepEvidence(sc) + '</div>';
   }
+  /* Name of the first tab: what the current lens shows. */
+  function paneLabel() {
+    for (var i = 0; i < LENSES.length; i++) {
+      if (LENSES[i][0] === S.lens && S.lens !== 'path') { return t(LENSES[i][1]); }
+    }
+    return t('pktTitle');
+  }
+  /* Header strip of the detail card: scenario tag and title, then one summary
+     line (reference request) or the tabs of the card (findings). */
   function renderFinding() {
     var sc = scen(), h;
     if (!sc.finding) {
-      h = '<header class="fd-head"><span class="fd-tag fd-tag-ok">' + esc(sc.tag) + '</span><h3 class="fd-title">' + esc(t('refTitle')) + '</h3></header>' +
-        '<p class="fd-text">' + fmt(P.ui.refText) + '</p><p class="fd-text">' + fmt(P.ui.refHint) + '</p>';
+      h = '<div class="fd-head"><span class="fd-tag fd-tag-ok">' + esc(sc.tag) + '</span><h3 class="fd-title">' + esc(t('refTitle')) + '</h3>' +
+        '<code class="fd-req">' + esc(t('refReq')) + '</code></div><p class="fd-sum">' + fmt(P.ui.refText) + '</p>';
     } else {
-      h = '<header class="fd-head"><span class="fd-tag">' + esc(sc.tag) + '</span><h3 class="fd-title">' + fmt(sc.title) + '</h3></header>' +
-        '<div class="fd-mode"><div class="seg" role="group" aria-label="' + esc(t('mode')) + '">' +
-        '<button type="button" data-act="mode" data-v="verdict" data-fk="mode-verdict" aria-pressed="' + (S.mode === 'verdict') + '">' + esc(t('modeVerdict')) + '</button>' +
-        '<button type="button" data-act="mode" data-v="guide" data-fk="mode-guide" aria-pressed="' + (S.mode === 'guide') + '">' + esc(t('modeGuide')) + '</button>' +
-        '</div></div>' + (S.mode === 'verdict' ? verdictHtml(sc) : guideHtml(sc));
+      var tab = function (id, label) {
+        return '<button type="button" data-act="pane" data-v="' + id + '" data-fk="pane-' + id + '" aria-pressed="' + (S.pane === id) + '">' + esc(label) + '</button>';
+      };
+      h = '<div class="fd-head"><span class="fd-tag">' + esc(sc.tag) + '</span><h3 class="fd-title">' + fmt(sc.title) + '</h3></div>' +
+        '<div class="seg side-tabs" role="group" aria-label="' + esc(t('mode')) + '">' +
+        tab('insp', paneLabel()) + tab('verdict', t('modeVerdict')) + tab('guide', t('modeGuide')) + '</div>';
     }
     rerender(el.finding, h);
-    hl(el.finding);
   }
 
   /* ------------------------------------------------------------ inspector */
-  function inspHead(title, chip) {
-    return '<div class="insp-head"><h3>' + esc(title) + '</h3><span class="chip">' + esc(chip) + '</span></div>';
+  function chip(text, cls) { return '<span class="chip' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>'; }
+  function inspHead(title, chips) {
+    return '<div class="insp-head"><h3>' + esc(title) + '</h3><div class="insp-chips">' + chips + '</div></div>';
   }
   function addr(s) {
     var m = /^(.*):(\d+)$/.exec(s);
     return m ? esc(m[1]) + '<span class="pkt-port">:' + m[2] + '</span>' : esc(s);
   }
-  function natText(n) { return typeof n === 'string' ? n : n.k + ' ' + n.a + ' > ' + n.b; }
+  function natText(n) { return typeof n === 'string' ? n : n.k + ' ' + tx(n.a) + ' > ' + tx(n.b); }
   function natHtml(n) {
     if (typeof n === 'string') { return '<span class="pkt-val">' + esc(n) + '</span>'; }
-    return '<span class="pkt-val"><span class="chip chip-accent">' + esc(n.k) + '</span><span>' + addr(n.a) + '</span>' + icon('i-arrow-right') +
-      '<span>' + addr(n.b) + '</span></span><span class="pkt-by">' + esc(t('by')) + ' ' + esc(n.by) + '</span>';
+    return '<span class="pkt-val"><span class="chip chip-accent">' + esc(n.k) + '</span><span>' + addr(tx(n.a)) + '</span>' + icon('i-arrow-right') +
+      '<span>' + addr(tx(n.b)) + '</span><span class="pkt-by">' + esc(t('by')) + ' ' + esc(tx(n.by)) + '</span></span>';
   }
-  /* Compare this hop's header with the previous hop and mark what changed. */
+  /* Compare this hop's header with the previous hop and mark what changed.
+     Addresses, protocol and time share a two-column grid; the longer values
+     (TLS, NAT, application) take a full row. Every field stays visible at once. */
   function pktCard(sc, k) {
     var hp = sc.hops[k], p = hp.pkt, q = k > 0 ? sc.hops[k - 1].pkt : null, changed = [], rows = '';
-    var row = function (label, html, isCh, was, cls) {
-      rows += '<div class="pkt-row' + (isCh ? ' is-changed' : '') + (cls ? ' ' + cls : '') + '"><dt>' + esc(label) + '</dt><dd>' + html +
+    var cell = function (wide, label, html, isCh, was, cls, hint) {
+      rows += '<div class="pkt-cell ' + (wide ? 'pkt-wide' : 'pkt-half') + (isCh ? ' is-changed' : '') + (cls ? ' ' + cls : '') + '"><dt><span>' + esc(label) + '</span>' +
+        (isCh ? '<span class="pkt-diff">' + esc(t('changed')) + '</span>' : hint ? '<span class="pkt-hint">' + esc(hint) + '</span>' : '') + '</dt><dd>' + html +
         (isCh && was != null ? '<span class="pkt-was">' + esc(t('was')) + ' <s>' + esc(was) + '</s></span>' : '') + '</dd></div>';
       if (isCh) { changed.push(label); }
     };
-    [['src', 'fSrc'], ['dst', 'fDst'], ['proto', 'fProto'], ['tls', 'fTls']].forEach(function (f) {
-      var cur = tx(p[f[0]]), old = q ? tx(q[f[0]]) : null;
-      row(t(f[1]), '<span class="pkt-val"><span>' + (f[0] === 'src' || f[0] === 'dst' ? addr(cur) : esc(cur)) + '</span></span>', q != null && cur !== old, old);
-    });
-    row(t('fNat'), natHtml(p.nat), q != null && natText(p.nat) !== natText(q.nat), q ? natText(q.nat) : null);
+    var field = function (wide, key, label) {
+      var cur = tx(p[key]), old = q ? tx(q[key]) : null;
+      cell(wide, t(label), '<span class="pkt-val"><span>' + (key === 'src' || key === 'dst' ? addr(cur) : esc(cur)) + '</span></span>', q != null && cur !== old, old);
+    };
+    field(false, 'src', 'fSrc');
+    field(false, 'dst', 'fDst');
+    field(false, 'proto', 'fProto');
+    cell(false, t('fT'), '<span class="pkt-val">' + esc(tx(p.t)) + '</span>', false, null, hp.flag && flagShown(hp.flag) ? 'is-' + hp.flag : '', t('illusTag'));
+    field(true, 'tls', 'fTls');
+    cell(true, t('fNat'), natHtml(p.nat), q != null && natText(p.nat) !== natText(q.nat), q ? natText(q.nat) : null);
     var lines = p.l7.map(tx), oldLines = q ? q.l7.map(tx) : null, l7Changed = false;
     var l7 = lines.map(function (ln) {
       var isNew = oldLines != null && oldLines.indexOf(ln) < 0;
@@ -781,46 +910,26 @@
       return '<span class="pkt-val"><span>' + esc(ln) + '</span>' + (isNew ? '<span class="pkt-new">' + esc(t('added')) + '</span>' : '') + '</span>';
     }).join('');
     if (oldLines && oldLines.some(function (ln) { return lines.indexOf(ln) < 0; })) { l7Changed = true; }
-    row(t('fL7'), l7, l7Changed, null);
-    row(t('fT'), '<span class="pkt-val">' + esc(tx(p.t)) + '</span>', false, null, hp.flag && flagShown(hp.flag) ? 'is-' + hp.flag : '');
+    cell(true, t('fL7'), l7, l7Changed, null, 'pkt-l7');
     return { html: '<dl class="pkt">' + rows + '</dl>', changed: changed };
-  }
-  function stepperHtml(sc) {
-    var n = sc.hops.length;
-    var dots = sc.hops.map(function (hp, k) {
-      return '<button type="button" data-act="hop" data-v="' + k + '" data-fk="hop-' + k + '"' + (k === S.hop ? ' aria-current="step"' : '') +
-        (hp.flag && flagShown(hp.flag) ? ' data-flag="' + hp.flag + '"' : '') +
-        ' aria-label="' + esc(fill(t('hopOf'), { n: k + 1, m: n }) + ': ' + tx(hp.title)) + '"><span>' + (k + 1) + '</span></button>';
-    }).join('');
-    return '<div class="stepper">' +
-      '<button type="button" class="btn" data-act="hop-prev" data-fk="hop-prev" aria-label="' + esc(t('back')) + '" aria-disabled="' + (S.hop === 0) + '">' + icon('i-arrow-left') + '<span class="st-text">' + esc(t('back')) + '</span></button>' +
-      '<div class="hop-dots" role="group" aria-label="' + esc(t('hops')) + '">' + dots + '</div>' +
-      '<span class="hop-count" aria-hidden="true">' + (S.hop + 1) + ' / ' + n + '</span>' +
-      '<button type="button" class="btn" data-act="hop-next" data-fk="hop-next" aria-label="' + esc(t('next')) + '" aria-disabled="' + (S.hop === n - 1) + '"><span class="st-text">' + esc(t('next')) + '</span>' + icon('i-arrow-right') + '</button>' +
-      '</div>';
   }
   function inspPath() {
     var sc = scen(), n = sc.hops.length, hp = sc.hops[S.hop], m = nodeMap[hp.at];
-    var h = inspHead(t('pktTitle'), fill(t('hopOf'), { n: S.hop + 1, m: n }));
+    var at = fill(t('hopOf'), { n: S.hop + 1, m: n });
     if (S.plate !== m.plate.id) {
       var p = plate();
-      return h + '<p class="insp-none">' + esc(fill(t('notOnPath'), { p: plateName(p) })) + '</p><p class="insp-desc">' + fmt(p.desc) + '</p>' + stepperHtml(sc);
+      return inspHead(t('pktTitle'), chip(at)) + '<p class="insp-none">' + esc(fill(t('notOnPath'), { p: plateName(p) })) + '</p><p class="insp-desc">' + fmt(p.desc) + '</p>';
     }
-    var card = pktCard(sc, S.hop), flags = '';
-    if (hp.newFlow) { flags += '<span class="chip chip-accent">' + esc(t('newFlow')) + '</span>'; }
-    if (S.hop > 0) {
-      flags += card.changed.length
-        ? '<span class="chip">' + esc(card.changed.join(', ') + ' ' + t('changed')) + '</span>'
-        : '<span class="chip">' + esc(t('noChange')) + '</span>';
-    }
-    return h + '<p class="hop-title"><span class="hop-n">' + esc(plateName(m.plate) + ', ' + m.node.label) + '</span>' + fmt(hp.title) + '</p>' +
-      '<div class="pkt-flags">' + flags + '</div>' + card.html +
-      '<p class="hop-note">' + fmt(hp.note) + '</p>' + stepperHtml(sc) +
-      '<p class="insp-foot">' + esc(t('illus')) + '</p>';
+    var card = pktCard(sc, S.hop), c = card.changed.length, flags = '';
+    if (hp.newFlow) { flags += chip(t('newFlow'), 'chip-accent'); }
+    if (S.hop > 0) { flags += chip(c === 1 ? t('changed1') : c ? fill(t('changedN'), { n: c }) : t('noChange')); }
+    return inspHead(t('pktTitle'), flags) +
+      '<p class="hop-title"><span class="hop-n">' + esc(at + ' · ' + plateName(m.plate) + ', ' + m.node.label) + '</span>' + fmt(hp.title) + '</p>' +
+      card.html + '<p class="hop-note">' + fmt(hp.note) + '</p>';
   }
   function inspCode() {
     var p = plate(), files = P.code[p.id] || [], idx = clamp(S.file[p.id] || 0, 0, files.length - 1), f = files[idx];
-    return inspHead(t('codeTitle'), plateName(p)) + '<p class="insp-desc">' + fmt(p.desc) + '</p>' +
+    return inspHead(t('codeTitle'), chip(plateName(p))) + '<p class="insp-desc">' + fmt(p.desc) + '</p>' +
       '<div class="files" role="group" aria-label="' + esc(t('files')) + '">' + files.map(function (x, k) {
         return '<button type="button" data-act="file" data-v="' + k + '" data-fk="file-' + k + '" aria-pressed="' + (k === idx) + '">' + esc(x.file) + '</button>';
       }).join('') + '</div>' +
@@ -832,7 +941,7 @@
   }
   function inspSignal() {
     var p = plate(), sc = scen();
-    return inspHead(t('sigTitle'), plateName(p)) + (P.signals[p.id] || []).map(function (s) {
+    return inspHead(t('sigTitle'), chip(plateName(p))) + (P.signals[p.id] || []).map(function (s) {
       var mine = sc.finding && sc.alert === s.id;
       return '<div class="sig"><h4>' + esc(s.name) + '</h4>' +
         (mine ? '<div class="meta"><span class="chip chip-accent">' + icon('i-bell') + esc(t('early') + ' ' + sc.tag) + '</span></div>' : '') +
@@ -841,7 +950,7 @@
   }
   function inspCost() {
     var p = plate(), c = P.costs[p.id] || { items: [] };
-    var h = inspHead(t('costTitle'), plateName(p));
+    var h = inspHead(t('costTitle'), chip(plateName(p)));
     h += c.items.map(function (it) {
       return '<div class="cost"><h4>' + fmt(it.driver) + '</h4><dl>' +
         '<div><dt>' + esc(t('billed')) + '</dt><dd>' + fmt(it.unit) + '</dd></div>' +
@@ -850,10 +959,25 @@
     if (c.none) { h += '<p class="cost-none"><strong>' + esc(t('costNone')) + '</strong>' + fmt(c.none) + '</p>'; }
     return h + '<p class="insp-foot">' + esc(t('costNote')) + '</p>';
   }
+  /* Body of the detail card: the lens content, the verdict or the guided
+     investigation, depending on the tab. */
   function renderInspector() {
-    var h = S.lens === 'code' ? inspCode() : S.lens === 'signal' ? inspSignal() : S.lens === 'cost' ? inspCost() : inspPath();
+    var sc = scen(), h;
+    if (sc.finding && S.pane === 'verdict') { h = verdictHtml(sc); }
+    else if (sc.finding && S.pane === 'guide') { h = guideHtml(sc); }
+    else { h = S.lens === 'code' ? inspCode() : S.lens === 'signal' ? inspSignal() : S.lens === 'cost' ? inspCost() : inspPath(); }
     rerender(el.inspector, h);
+    el.inspector.scrollTop = 0;
     hl(el.inspector);
+    syncScroll();
+  }
+  /* On wide screens the card is exactly as tall as the stage and long content
+     scrolls inside it. A body that really scrolls becomes a keyboard stop and
+     fades out at the bottom while there is more to read. */
+  function syncScroll() {
+    var b = el.inspector, over = b.scrollHeight > b.clientHeight + 1;
+    if (over) { b.tabIndex = 0; } else { b.removeAttribute('tabindex'); }
+    el.side.setAttribute('data-more', String(over && b.scrollTop + b.clientHeight < b.scrollHeight - 2));
   }
 
   /* -------------------------------------------------------------- dossier */
@@ -867,9 +991,9 @@
   function renderDossier() {
     var sc = scen();
     if (!sc.finding) {
-      el.dossier.hidden = true;
+      el.dossier.hidden = false;
       el.dossier.removeAttribute('aria-labelledby');
-      el.dossier.innerHTML = '';
+      el.dossier.innerHTML = '<p class="ds-hint">' + fmt(P.ui.refHint) + '</p>';
       return;
     }
     var al = signalMap[sc.alert];
@@ -897,19 +1021,139 @@
     hl(el.dossier);
   }
 
+  /* -------------------------------------------------------------- hop bar */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function plain(v) { return tx(v).replace(/`/g, ''); }
+  /* Of several visits to one node: the next one after the current hop. */
+  function pickHop(ks) {
+    for (var i = 0; i < ks.length; i++) { if (ks[i] > S.hop) { return ks[i]; } }
+    return ks[0];
+  }
+  /* Hops that visit a node, in path order. */
+  function visitsOf(ref) {
+    var out = [];
+    scen().hops.forEach(function (hp, k) { if (hp.at === ref) { out.push(k); } });
+    return out;
+  }
+  /* The stepper under the cutaway is the main control of the section. Its
+     markup is built once per scenario and language and then updated in place,
+     so focus stays on the button that is pressed repeatedly. */
+  var HB = null;
+  function buildHopbar() {
+    var dots = scen().hops.map(function (hp, k) {
+      return '<button type="button" class="hb-dot" data-act="hop" data-v="' + k + '" data-fk="hop-' + k + '"><span>' + pad2(k + 1) + '</span></button>';
+    }).join('');
+    rerender(el.hopbar,
+      '<span class="hb-count"></span>' +
+      '<p class="hb-name"><span class="hb-node"></span><span class="hb-title"></span></p>' +
+      '<button type="button" class="hb-btn hb-prev" data-act="hop-prev" data-fk="hop-prev">' + icon('i-arrow-left') + '<span class="hb-t">' + esc(t('hopPrev')) + '</span></button>' +
+      '<div class="hb-rail" role="group" aria-label="' + esc(t('hops')) + '">' + dots + '</div>' +
+      '<button type="button" class="hb-btn hb-play" data-act="play" data-fk="hop-play">' + icon('i-play', 'hb-i-play') + icon('i-pause', 'hb-i-pause') + '<span class="hb-t"></span></button>' +
+      '<button type="button" class="hb-btn hb-next" data-act="hop-next" data-fk="hop-next"><span class="hb-t hb-t-full"></span><span class="hb-t-short" aria-hidden="true"></span>' + icon('i-arrow-right') + '</button>' +
+      '<p class="hb-hint">' + esc(t('hopHint')) + '</p>');
+    HB = {
+      count: $('.hb-count', el.hopbar), node: $('.hb-node', el.hopbar), title: $('.hb-title', el.hopbar),
+      dots: $$('.hb-dot', el.hopbar), prev: $('.hb-prev', el.hopbar), next: $('.hb-next', el.hopbar),
+      nextFull: $('.hb-t-full', el.hopbar), nextShort: $('.hb-t-short', el.hopbar),
+      play: $('.hb-play', el.hopbar), playT: $('.hb-play .hb-t', el.hopbar)
+    };
+    syncHopbar();
+  }
+  function syncHopbar() {
+    if (!HB) { return; }
+    var sc = scen(), n = sc.hops.length, hp = sc.hops[S.hop], last = S.hop === n - 1;
+    HB.count.textContent = fill(t('hopCount'), { n: S.hop + 1, m: n });
+    HB.node.textContent = nodeMap[hp.at].node.label;
+    HB.title.textContent = plain(hp.title);
+    HB.dots.forEach(function (b, k) {
+      var f = sc.hops[k].flag, shown = f && flagShown(f);
+      if (k === S.hop) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
+      /* One tab stop for the rail; the arrow keys walk the hops. */
+      b.tabIndex = k === S.hop ? 0 : -1;
+      b.setAttribute('data-done', String(k < S.hop));
+      if (shown) { b.setAttribute('data-flag', f); } else { b.removeAttribute('data-flag'); }
+      b.setAttribute('aria-label', fill(t('hopOf'), { n: k + 1, m: n }) + ': ' + plain(sc.hops[k].title) +
+        (shown ? ', ' + t(f === 'fail' ? 'cause' : 'symptom') : ''));
+    });
+    HB.prev.setAttribute('aria-disabled', String(S.hop === 0));
+    HB.nextFull.textContent = t(last ? 'restart' : 'hopNext');
+    HB.nextShort.textContent = t(last ? 'restart' : 'hopNextShort');
+    HB.next.setAttribute('data-end', String(last));
+    HB.playT.textContent = t(S.play ? 'hopPause' : 'hopPlay');
+    HB.play.setAttribute('data-playing', String(S.play));
+    el.hopbar.setAttribute('data-fresh', String(!S.touched));
+  }
+
   /* -------------------------------------------------------------- actions */
   function hopNote(sc) {
-    return fill(t('hopOf'), { n: S.hop + 1, m: sc.hops.length }) + ': ' + tx(sc.hops[S.hop].title);
+    return fill(t('hopOf'), { n: S.hop + 1, m: sc.hops.length }) + ': ' + plain(sc.hops[S.hop].title);
   }
+  /* Any hop that is chosen by hand ends the run-through and brings the detail
+     card back to the lens content, so the stage and the card never disagree. */
   function goHop(k, opt) {
+    opt = opt || {};
     var sc = scen();
+    if (!opt.auto) { stopPlay(true); }
     k = clamp(k, 0, sc.hops.length - 1);
     S.hop = k;
-    if (!(opt && opt.keepPlate)) { S.plate = hopPlate(sc, k); }
+    S.touched = true;
+    S.plate = hopPlate(sc, k);
+    if (S.pane !== 'insp') { S.pane = 'insp'; renderFinding(); }
     syncPlates();
+    syncHopbar();
     renderInspector();
-    movePos(k, opt && opt.instant);
-    if (!(opt && opt.quiet)) { announce(hopNote(sc)); }
+    movePos(k, opt.instant);
+    if (G.compact && opt.follow !== false && LB.pl[S.plate]) {
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var st = el.stage ? el.stage.getBoundingClientRect() : null;
+      if (opt.auto && st && (st.bottom < 64 || st.top > vh)) {
+        stopPlay(true);
+      } else {
+        var plRect = LB.pl[S.plate].el.getBoundingClientRect();
+        var barH = el.hopbar ? el.hopbar.getBoundingClientRect().height : 160;
+        if (plRect.top < 64 || plRect.bottom > vh - barH - 8) {
+          try { LB.pl[S.plate].el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: mqMotion.matches ? 'instant' : 'smooth' }); }
+          catch (e) { LB.pl[S.plate].el.scrollIntoView(false); }
+        }
+      }
+    }
+    if (!opt.quiet) { announce(hopNote(sc)); }
+  }
+  function stepNext() {
+    goHop(S.hop === scen().hops.length - 1 ? 0 : S.hop + 1);
+  }
+  /* Run-through: one hop every PLAY_MS until the last hop. It is started by
+     the visitor, never on its own. With reduced motion the packet jumps from
+     hop to hop instead of travelling (see movePos). */
+  var playTimer = 0;
+  function stopPlay(quiet) {
+    if (!S.play) { return; }
+    S.play = false;
+    clearTimeout(playTimer);
+    syncHopbar();
+    if (!quiet) { announce(t('playOff')); }
+  }
+  function playTick() {
+    if (!S.play) { return; }
+    goHop(S.hop + 1, { auto: true });
+    if (S.hop >= scen().hops.length - 1) { stopPlay(true); return; }
+    playTimer = setTimeout(playTick, PLAY_MS);
+  }
+  function togglePlay() {
+    if (S.play) { stopPlay(); return; }
+    S.play = true;
+    if (S.hop >= scen().hops.length - 1) {
+      goHop(0, { auto: true, instant: true });
+      playTimer = setTimeout(playTick, 900);
+    } else {
+      playTick();
+    }
+  }
+  function usePathLens() {
+    if (S.lens === 'path') { return; }
+    S.lens = 'path';
+    renderLensList();
+    renderFinding();
   }
   function setPlate(id) {
     if (plateIdx[id] == null) { return; }
@@ -920,16 +1164,21 @@
       });
       if (best >= 0) { goHop(best); return; }
     }
+    stopPlay(true);
     S.plate = id;
+    if (S.pane !== 'insp') { S.pane = 'insp'; renderFinding(); }
     syncPlates();
     renderInspector();
     paint();
     announce(t('layer') + ' ' + plateName(plate()));
   }
   function setLens(id) {
+    stopPlay(true);
     S.lens = id;
+    S.pane = 'insp';
     if (id === 'path') { S.plate = hopPlate(scen(), S.hop); }
     renderLensList();
+    renderFinding();
     syncPlates();
     renderInspector();
     paint();
@@ -940,6 +1189,7 @@
     S.hop = clamp(st.hop, 0, sc.hops.length - 1);
     S.plate = st.plate;
     syncPlates();
+    syncHopbar();
     renderFinding();
     renderInspector();
     renderDossier();
@@ -948,45 +1198,72 @@
   function setStep(k) {
     var sc = scen();
     if (!sc.finding) { return; }
+    stopPlay(true);
     S.step = clamp(k, 0, sc.steps.length - 1);
     applyStep(false);
     announce(fill(t('stepOf'), { n: S.step + 1, m: sc.steps.length }) + ': ' + tx(sc.steps[S.step].title));
   }
-  function setMode(m) {
+  /* Tabs of the detail card. The guided investigation keeps its step while the
+     visitor looks at hops in between; the verdict tab ends it and reveals all. */
+  function setPane(p) {
     var sc = scen();
-    if (!sc.finding) { return; }
-    S.mode = m === 'guide' ? 'guide' : 'verdict';
-    S.step = 0;
-    if (S.mode === 'guide') {
+    stopPlay(true);
+    if (!sc.finding || (p !== 'guide' && p !== 'verdict')) {
+      S.pane = 'insp';
+      renderFinding();
+      renderInspector();
+      announce(paneLabel());
+      return;
+    }
+    S.pane = p;
+    if (p === 'guide') {
+      if (S.mode !== 'guide') { S.mode = 'guide'; S.step = 0; }
       applyStep(false);
     } else {
-      S.hop = sc.start;
-      S.plate = hopPlate(sc, S.hop);
+      S.mode = 'verdict';
+      S.step = 0;
       syncPlates();
+      syncHopbar();
       renderFinding();
       renderInspector();
       renderDossier();
-      movePos(S.hop, false);
+      paint();
     }
-    announce(t(S.mode === 'guide' ? 'modeGuide' : 'modeVerdict'));
+    announce(t(p === 'guide' ? 'modeGuide' : 'modeVerdict'));
   }
+  /* Every scenario starts at its first hop; a finding opens on its verdict. */
   function setScen(id) {
     var sc = scenMap[id];
     if (!sc) { return; }
+    stopPlay(true);
     S.scen = id;
     S.mode = 'verdict';
     S.step = 0;
-    S.hop = sc.start;
-    S.pos = sc.start;
+    S.pane = sc.finding ? 'verdict' : 'insp';
+    S.hop = 0;
+    S.pos = 0;
     anim.pos = null;
-    S.plate = hopPlate(sc, S.hop);
+    S.plate = hopPlate(sc, 0);
     renderScenList();
     buildLabels();
+    buildHopbar();
     renderFinding();
     renderInspector();
     renderDossier();
     paint();
     announce(sc.tag + ': ' + tx(sc.title));
+  }
+  /* Section links land with the whole workbench on screen: below the intro
+     where the window is tall enough, otherwise from the controls down. The
+     offset is the section's scroll margin, so anchor links and
+     scrollIntoView() both follow it. */
+  function syncLanding() {
+    var sec = $('#schnittbild'), top = sec.getBoundingClientRect().top;
+    var room = window.innerHeight - (parseFloat(getComputedStyle(root).scrollPaddingTop) || 0) - 8;
+    var head = $('.bench-head', sec).getBoundingClientRect().top - top;
+    var bar = $('#bench-bar').getBoundingClientRect().top - top;
+    var end = $('.bench-grid', sec).getBoundingClientRect().bottom - top;
+    sec.style.scrollMarginTop = -Math.round(end - head <= room || end - bar > room ? head : bar) + 'px';
   }
   /* Brings the controls and the stage into view; the section intro stays above. */
   function showStage(always) {
@@ -1032,6 +1309,7 @@
     renderDepth();
     renderProfile();
     buildLabels();
+    buildHopbar();
     renderFinding();
     renderInspector();
     renderDossier();
@@ -1040,6 +1318,7 @@
     paint();
     if (el.palette.open) { pal.items = palCommands(); palRender(); }
     if (el.legal.open) { renderLegal(); }
+    syncLanding();
     announce(S.lang === 'de' ? 'Deutsch' : 'English');
   }
 
@@ -1073,7 +1352,9 @@
       add(t('gLayer'), plateName(p), tx(p.sub), function () { setPlate(p.id); showStage(); });
     });
     if (!G.compact) { add(t('gView'), t('cmdTilt'), 'tilt axo section schnitt', function () { setTilt(S.userTilt ? 0 : 1); showStage(); }); }
-    if (scen().finding) { add(t('gView'), t('cmdMode'), 'guide verdict', function () { setMode(S.mode === 'verdict' ? 'guide' : 'verdict'); showStage(); }); }
+    if (scen().finding) { add(t('gView'), t('cmdMode'), 'guide verdict', function () { setPane(S.pane === 'guide' ? 'verdict' : 'guide'); showStage(); }); }
+    add(t('gView'), t('hopNext'), 'hop next weiter schritt step', function () { showStage(); stepNext(); });
+    add(t('gView'), t('cmdPlay'), 'play pause durchlauf run', function () { togglePlay(); showStage(); });
     add(t('gView'), t('cmdTheme'), 'theme dark light hell dunkel', function () { setTheme(S.theme === 'dark' ? 'light' : 'dark'); });
     add(t('gView'), t('cmdLang'), 'language sprache english deutsch', function () { setLang(S.lang === 'de' ? 'en' : 'de'); });
     return out;
@@ -1175,21 +1456,27 @@
   doc.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!b || b.getAttribute('aria-disabled') === 'true') { return; }
-    var v = b.getAttribute('data-v'), sc = scen();
+    var v = b.getAttribute('data-v'), sc = scen(), ref;
     switch (b.getAttribute('data-act')) {
       case 'scen': setScen(v); break;
       case 'lens': setLens(v); break;
-      case 'plate': setPlate(v); break;
-      case 'hop': if (S.lens !== 'path') { S.lens = 'path'; renderLensList(); } goHop(Number(v)); break;
+      case 'plate':
+        /* On phones a layer label covers its whole plate, nodes included. */
+        ref = e.detail ? nodeAt(e.clientX, e.clientY) : null;
+        if (ref) { goHop(pickHop(visitsOf(ref))); } else { setPlate(v); }
+        break;
+      case 'hop': goHop(Number(v)); break;
+      case 'hop-show': usePathLens(); goHop(Number(v), { follow: false }); focusTab(); break;
       case 'hop-prev': goHop(S.hop - 1); break;
-      case 'hop-next': goHop(S.hop + 1); break;
-      case 'mode': setMode(v); break;
+      case 'hop-next': stepNext(); break;
+      case 'play': togglePlay(); break;
+      case 'pane': setPane(v); break;
       case 'step': setStep(Number(v)); break;
       case 'step-prev': setStep(S.step - 1); break;
       case 'step-next': setStep(S.step === sc.steps.length - 1 ? 0 : S.step + 1); break;
       case 'file': S.file[S.plate] = Number(v); renderInspector(); break;
       case 'alert':
-        if (signalMap[sc.alert]) { S.plate = signalMap[sc.alert].plate.id; setLens('signal'); }
+        if (signalMap[sc.alert]) { S.plate = signalMap[sc.alert].plate.id; setLens('signal'); focusTab(); }
         break;
       case 'case': setCase(v); break;
       case 'legal': openLegal(v); break;
@@ -1203,10 +1490,72 @@
       default: break;
     }
   });
+  /* A chip that replaces the card content it sits in would drop the focus;
+     it moves to the tab that is now shown. */
+  function focusTab() {
+    var a = doc.activeElement, tab = $('[data-fk="pane-insp"]', el.finding);
+    if (tab && (!a || a === doc.body)) { tab.focus({ preventScroll: true }); }
+  }
   el.tilt.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-tilt]');
     if (b) { setTilt(Number(b.getAttribute('data-tilt'))); }
   });
+  /* Nodes on the path and the plates are click targets. The drawing is
+     rewritten on every animation frame, and a browser drops the click when the
+     pressed element is gone before the button comes up. A press on the drawing
+     is therefore resolved by its coordinates on release. */
+  function nodeAt(cx, cy) {
+    var r = el.canvas.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, best = null, dist = G.R + 7.5, seen = {};
+    scen().hops.forEach(function (hp) {
+      if (seen[hp.at]) { return; }
+      seen[hp.at] = 1;
+      var xy = nodeXY(hp.at), d = Math.hypot(xy[0] - x, xy[1] - y);
+      if (d <= dist) { dist = d; best = hp.at; }
+    });
+    return best;
+  }
+  function plateAt(cx, cy) {
+    var r = el.canvas.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, hit = null;
+    P.plates.forEach(function (p, pi) {
+      var q = [proj(0, 0, pi), proj(1, 0, pi), proj(1, 1, pi), proj(0, 1, pi)], inside = false;
+      for (var i = 0, j = 3; i < 4; j = i++) {
+        if ((q[i][1] > y) !== (q[j][1] > y) && x < (q[j][0] - q[i][0]) * (y - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) { inside = !inside; }
+      }
+      if (inside) { hit = p.id; }
+    });
+    return hit;
+  }
+  var press = null;
+  el.geo.addEventListener('pointerdown', function (e) {
+    press = e.button || e.isPrimary === false ? null : { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  doc.addEventListener('pointerup', function (e) {
+    var p = press;
+    press = null;
+    if (!p || p.id !== e.pointerId || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) { return; }
+    var ref = nodeAt(p.x, p.y), id = ref ? null : plateAt(p.x, p.y);
+    if (ref) { goHop(pickHop(visitsOf(ref))); } else if (id) { setPlate(id); }
+  });
+  doc.addEventListener('pointercancel', function () { press = null; });
+  el.labels.addEventListener('click', function (e) {
+    var s = e.target.closest ? e.target.closest('.nd.is-on') : null;
+    if (s) { goHop(pickHop(visitsOf(s.getAttribute('data-node')))); }
+  });
+  el.hopbar.addEventListener('keydown', function (e) {
+    if (!e.target.closest || !e.target.closest('.hb-dot')) { return; }
+    var n = scen().hops.length, to = -1;
+    if (e.key === 'ArrowRight') { to = Math.min(n - 1, S.hop + 1); }
+    else if (e.key === 'ArrowLeft') { to = Math.max(0, S.hop - 1); }
+    else if (e.key === 'Home') { to = 0; }
+    else if (e.key === 'End') { to = n - 1; }
+    if (to < 0) { return; }
+    e.preventDefault();
+    goHop(to);
+    HB.dots[S.hop].focus({ preventScroll: true });
+  });
+  el.inspector.addEventListener('scroll', syncScroll, { passive: true });
+  /* A run-through does not keep going in a background tab. */
+  doc.addEventListener('visibilitychange', function () { if (doc.hidden) { stopPlay(true); } });
   /* Inside the stage: up/down walks the layers, left/right walks the hops. */
   el.labels.addEventListener('keydown', function (e) {
     var b = e.target.closest('.pl');
@@ -1217,7 +1566,7 @@
       LB.pl[next.id].el.focus();
       e.preventDefault();
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      if (S.lens === 'path') { goHop(S.hop + (e.key === 'ArrowRight' ? 1 : -1)); }
+      goHop(S.hop + (e.key === 'ArrowRight' ? 1 : -1));
       e.preventDefault();
     }
   });
@@ -1272,12 +1621,13 @@
     frame();
     if (was !== G.compact) { buildLabels(); } else { cacheLabels(); }
     paint();
-    hl(el.finding); hl(el.inspector); hl(el.dossier);
+    hl(el.inspector); hl(el.dossier);
+    syncScroll();
+    syncLanding();
   }
   function init() {
     var sc = scen();
-    S.hop = sc.start;
-    S.pos = sc.start;
+    S.pane = sc.finding ? 'verdict' : 'insp';
     S.plate = hopPlate(sc, S.hop);
     measure();
     frame();
@@ -1291,10 +1641,18 @@
     ctTopics();
     ctSync();
     buildLabels();
+    buildHopbar();
     renderFinding();
     renderInspector();
     renderDossier();
     paint();
+
+    syncLanding();
+    /* The landing offset also depends on the window height. */
+    var lastH = window.innerHeight;
+    window.addEventListener('resize', function () {
+      if (!G.compact && window.innerHeight !== lastH) { lastH = window.innerHeight; relayout(); } else { syncLanding(); }
+    });
 
     var lastW = G.w;
     if (window.ResizeObserver) {
@@ -1312,7 +1670,7 @@
   }
 
   /* Read-only handle for the headless checks; not used by the page itself. */
-  window.P9App = { state: S, geometry: G, nodeXY: nodeXY, ring: ringFor, labels: function () { return LB; } };
+  window.P9App = { state: S, geometry: G, nodeXY: nodeXY, nodeAt: nodeAt, plateAt: plateAt, ring: ringFor, labels: function () { return LB; } };
 
   init();
 })();

@@ -60,7 +60,7 @@
         { label: 'Fokus', value: 'Automation & Source of Truth', note: 'CI/CD, Netzwerkdaten, AI-gestütztes Engineering' }
       ],
       mapTitle: 'Systematlas: fünf Ebenen, belegte Verbindungen.',
-      mapText: 'Jeder Knoten ist eine Technologie aus meinem Profil. Der Inspektor zeigt, in welcher Station oder Case Study sie vorkommt – und womit sie dort zusammenspielt.',
+      mapText: 'Jede Technologie aus meinem Profil hat hier ihren Platz in einer von fünf Ebenen. Wählen Sie eine aus: Der Fokus-Fluss zeigt nur ihre direkten, belegten Verbindungen, der Inspektor die Stationen und Case Studies dahinter.',
       pillarsTitle: 'Drei Arbeitsfelder im Überblick.',
       pillarsText: 'Was ich baue und betreibe, in Kurzform. Jedes Feld öffnet die passende Ebene im Atlas.'
     },
@@ -74,7 +74,7 @@
         { label: 'Focus', value: 'Automation & Source of Truth', note: 'CI/CD, network data, AI-assisted engineering' }
       ],
       mapTitle: 'Systems atlas: five layers, evidenced connections.',
-      mapText: 'Every node is a technology from my profile. The inspector shows which station or case study it appears in – and what it works with there.',
+      mapText: 'Every technology from my profile sits in one of five layers. Select one: the focus flow shows only its direct, evidenced connections, and the inspector lists the stations and case studies behind it.',
       pillarsTitle: 'Three work areas at a glance.',
       pillarsText: 'What I build and operate, in short. Each area opens the matching layer in the atlas.'
     }
@@ -737,11 +737,11 @@
     ],
     edges: [
       { from: 'git', to: 'ansible', evidence: [{ kind: 'case', id: 'network-automation-ansible', field: 'technologies' }] },
-      { from: 'idoit', to: 'ansible', evidence: [{ kind: 'station', id: 'eos-devops', highlight: 1 }, { kind: 'case', id: 'network-source-of-truth-idoit', field: 'technologies' }] },
+      { from: 'idoit', to: 'ansible', evidence: [{ kind: 'case', id: 'network-source-of-truth-idoit', field: 'technologies' }] },
       { from: 'idoit', to: 'rest', evidence: [{ kind: 'case', id: 'network-source-of-truth-idoit', field: 'solution' }] },
       { from: 'netbox', to: 'ansible', evidence: [{ kind: 'station', id: 'wunschgutschein-it', highlight: 3 }] },
       { from: 'netbox', to: 'rest', evidence: [{ kind: 'station', id: 'wunschgutschein-it', highlight: 3 }] },
-      { from: 'ansible', to: 'rest', evidence: [{ kind: 'station', id: 'eos-devops', highlight: 0 }, { kind: 'case', id: 'network-automation-ansible', field: 'solution' }] },
+      { from: 'ansible', to: 'rest', evidence: [{ kind: 'station', id: 'eos-devops', highlight: 0 }, { kind: 'station', id: 'wunschgutschein-it', highlight: 3 }, { kind: 'case', id: 'network-automation-ansible', field: 'solution' }] },
       { from: 'ansible', to: 'linux', evidence: [{ kind: 'station', id: 'eos-devops', highlight: 2 }] },
       { from: 'ansible', to: 'docker', evidence: [{ kind: 'station', id: 'hammelsprung-automation', highlight: 1 }, { kind: 'station', id: 'maxconvert-founder', highlight: 1 }] },
       { from: 'python', to: 'rest', evidence: [{ kind: 'station', id: 'hammelsprung-automation', highlight: 0 }] },

@@ -1,9 +1,11 @@
 /*
  * Release-Trace-Lab: the interface on top of the simulation in sim.js.
  *
- * One state object (configuration + playhead), one render path per concern.
- * Everything shown is derived from V8Sim results; nothing here knows what a
- * scenario "should" do. Texts come from V8I18n, charts from uPlot.
+ * The lab reads top to bottom in three bands: pick a scenario, see the outcome,
+ * step through how it came about. One state object (configuration, playhead,
+ * view), one render path per concern. Everything shown is derived from V8Sim
+ * results; nothing here knows what a scenario "should" do. Texts come from
+ * V8I18n, the chart from uPlot.
  *
  * Classic script: exposes globalThis.V8Lab. app.js calls V8Lab.init() once
  * the language is set.
@@ -16,22 +18,30 @@
   var I = root.V8I18n;
   var SVGNS = 'http://www.w3.org/2000/svg';
 
-  /* Teaching presets: a configuration plus the event the playhead parks on. */
+  /* Curated scenarios: a configuration each. Their question and wording live in i18n.js. */
   var PRESETS = [
-    { id: 'abort10', cfg: { strategy: 'canary', scenario: 'errors', traffic: 'normal', drain: true }, park: 'abort' },
-    { id: 'lowtraffic', cfg: { strategy: 'canary', scenario: 'errors', traffic: 'low', drain: true }, park: 'paused' },
-    { id: 'smoke', cfg: { strategy: 'bluegreen', scenario: 'latency', traffic: 'normal', drain: true }, park: 'switchBack' },
-    { id: 'cautious', cfg: { strategy: 'canary', scenario: 'schema', traffic: 'normal', drain: true }, park: 'human' },
-    { id: 'drain', cfg: { strategy: 'rolling', scenario: 'healthy', traffic: 'normal', drain: false }, park: 'blip' },
-    { id: 'stalled', cfg: { strategy: 'rolling', scenario: 'readiness', traffic: 'normal', drain: true }, park: 'stalled' }
+    { id: 'abort10', cfg: { strategy: 'canary', scenario: 'errors', traffic: 'normal', drain: true } },
+    { id: 'lowtraffic', cfg: { strategy: 'canary', scenario: 'errors', traffic: 'low', drain: true } },
+    { id: 'smoke', cfg: { strategy: 'bluegreen', scenario: 'latency', traffic: 'normal', drain: true } },
+    { id: 'cautious', cfg: { strategy: 'canary', scenario: 'schema', traffic: 'normal', drain: true } },
+    { id: 'drain', cfg: { strategy: 'rolling', scenario: 'healthy', traffic: 'normal', drain: false } },
+    { id: 'stalled', cfg: { strategy: 'rolling', scenario: 'readiness', traffic: 'normal', drain: true } }
   ];
 
   var SEED = 42;
   /* Playback: simulated seconds per real second at 1x. */
   var SIM_SECONDS_PER_SECOND = 20;
   var STEP_MODE_INTERVAL_MS = 1100;
+  /* Stepping to a key moment sweeps the playhead there instead of cutting. */
+  var GLIDE_MS = 480;
+  var SPEEDS = [1, 2, 4, 0.5];
   var PAD_RIGHT = 14;
-  var LEVEL_RANK = { info: 0, ok: 1, warn: 2, fail: 3 };
+  /* A story has at most five chapters, the starting point included. */
+  var MAX_MOMENTS = 5;
+  var MIN_STORY_MOMENTS = 3;
+  var CHART_VIEWS = ['errors', 'latency', 'traffic'];
+  var VIEWS = ['errors', 'latency', 'traffic', 'pods', 'compare'];
+  var PANEL_OF = { errors: 'chart', latency: 'chart', traffic: 'chart', pods: 'pods', compare: 'compare' };
   var LEVEL_ICON = { info: 'info', ok: 'circle-check', warn: 'triangle-alert', fail: 'circle-x' };
   var ACTOR_ICON = { controller: 'server', analysis: 'activity', alert: 'bell-ring', human: 'user', world: 'cpu' };
   var PHASE_KIND = {
@@ -61,7 +71,18 @@
     timer: 0,
     last: 0,
     reduced: false,
-    charts: [],
+    glide: null,
+    view: null,
+    focus: 'errors',
+    hasSyn: false,
+    paramsOpen: false,
+    moments: [],
+    momentTexts: [],
+    momentShown: -1,
+    chips: [],
+    pins: [],
+    phaseNodes: [],
+    chart: null,
     axis: 46,
     colors: null,
     plot: { left: 46, width: 600 },
@@ -113,6 +134,8 @@
   }
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
   function F() { return I.f(); }
 
@@ -190,17 +213,15 @@
 
   function isDecision(e) { return e.decision && e.decision !== 'none' && e.decision !== 'wait'; }
 
-  /* Where the playhead parks when a run is loaded. Nothing autoplays. */
-  function parkTime(run, kind) {
-    var e = kind ? firstEvent(run, kind, kind === 'human' ? isDecision : null) : null;
-    if (!e) {
-      for (var i = 0; i < run.events.length && !e; i++) {
-        var c = run.events[i];
-        if (c.actor !== 'world' && (c.level === 'warn' || c.level === 'fail')) { e = c; }
-      }
-    }
-    if (e) { return e.t; }
-    return run.outcome.at != null ? run.outcome.at : 0;
+  function presetById(id) {
+    for (var i = 0; i < PRESETS.length; i++) { if (PRESETS[i].id === id) { return PRESETS[i]; } }
+    return null;
+  }
+
+  function presetOf(cfg) {
+    var key = keyOf(cfg);
+    for (var i = 0; i < PRESETS.length; i++) { if (keyOf(PRESETS[i].cfg) === key) { return PRESETS[i]; } }
+    return null;
   }
 
   /* ---------------------------------------------------------------- */
@@ -258,7 +279,7 @@
       stateText = V.state.stoppedPartial(o.abortWeight != null && o.abortWeight > 0 ? o.abortWeight : Math.round(m.maxCandidateShare * 100));
     }
 
-    var out = { level: level, state: stateText, headline: '', detail: '', figures: [] };
+    var out = { level: level, state: stateText, headline: '', detail: '', insight: '', figures: [] };
     if (!full) { return out; }
 
     /* ---- headline ---- */
@@ -327,54 +348,205 @@
     }
     out.headline = V.headline[key](v, f);
 
-    /* ---- detail ---- */
+    /* ---- detail: every sentence; insight: the ones the three figures do not already say ---- */
     var D = V.detail;
     var parts = [];
+    var insights = [];
     var total = m.totalRequests;
     var share = f.share(total > 0 ? m.impactRequests / total : 0);
     var horizon = f.dur(A.horizonSeconds);
+    function say(text, isInsight) {
+      parts.push(text);
+      if (isInsight) { insights.push(text); }
+    }
     if (m.impactRequests === 0) {
-      parts.push(D.none);
+      say(D.none, false);
     } else {
       if (otherFailed > 0 && m.slowRequests > 0) {
-        parts.push(D.both(m.failedRequests, m.slowRequests, total, share, horizon, f));
+        say(D.both(m.failedRequests, m.slowRequests, total, share, horizon, f), false);
       } else if (m.slowRequests > 0) {
-        parts.push(D.slow(m.slowRequests, total, share, A.slo.p95Ms, horizon, f));
+        say(D.slow(m.slowRequests, total, share, A.slo.p95Ms, horizon, f), false);
       } else if (otherFailed > 0) {
-        parts.push(D.failed(m.failedRequests, total, share, horizon, f));
+        say(D.failed(m.failedRequests, total, share, horizon, f), false);
       }
       if (m.failed502 > 0) {
         /* failedRequests already contains the 502s; a slow-only sentence does not. */
-        parts.push(otherFailed > 0 || m.slowRequests > 0 ? D.blipsOf(m.failed502, otherFailed > 0, f) : D.blips(m.failed502, total, share, horizon, f));
-        if (blipsOnly && !stopped && !o.latentDefect) { parts.push(D.blipsHealthy); }
+        say(otherFailed > 0 || m.slowRequests > 0 ? D.blipsOf(m.failed502, otherFailed > 0, f) : D.blips(m.failed502, total, share, horizon, f), true);
+        if (blipsOnly && !stopped && !o.latentDefect) { say(D.blipsHealthy, true); }
       }
       if (o.stableCompromised && otherFailed > 0) {
-        parts.push(D.compromised);
+        say(D.compromised, true);
         var at = human ? human.t : (o.at != null ? o.at + TICK : A.deployAtSeconds + 60);
         var w = getWhatIf(cfg, at);
         if (w.metrics.failedRequests > m.failedRequests) {
-          parts.push(D.whatIf(w.metrics.failedRequests, m.failedRequests, f));
+          say(D.whatIf(w.metrics.failedRequests, m.failedRequests, f), true);
         }
       } else if (stopped && m.maxCandidateShare > 0 && m.maxCandidateShare < 0.999) {
-        parts.push(D.maxShare(Math.round(m.maxCandidateShare * 100)));
+        say(D.maxShare(Math.round(m.maxCandidateShare * 100)), false);
       }
     }
-    if (stopped && m.maxCandidateShare === 0) { parts.push(D.neverSeen); }
-    if (o.latentDefect) { parts.push(D.latent); }
-    if (o.humanSignOff && !o.latentDefect && m.impactRequests === 0) { parts.push(D.signOff); }
+    if (stopped && m.maxCandidateShare === 0) { say(D.neverSeen, true); }
+    if (o.latentDefect) { say(D.latent, true); }
+    if (o.humanSignOff && !o.latentDefect && m.impactRequests === 0) { say(D.signOff, true); }
     out.detail = parts.join(' ');
+    out.insight = insights.join(' ');
 
-    /* ---- figures ---- */
+    /* ---- the three figures of the outcome ---- */
     var G = V.figure;
+    var impactNote = G.impactNone;
+    if (m.impactRequests > 0) {
+      if (blipsOnly) {
+        impactNote = G.impactNote.blips(share, horizon);
+      } else if (m.failedRequests > 0 && m.slowRequests > 0) {
+        impactNote = G.impactNote.both(share, horizon);
+      } else if (m.slowRequests > 0) {
+        impactNote = G.impactNote.slow(share, horizon, A.slo.p95Ms, f);
+      } else {
+        impactNote = G.impactNote.failed(share, horizon);
+      }
+    }
     out.figures = [
-      [G.impact, f.n(m.impactRequests)],
-      [G.impactShare, share],
-      [G.maxShare, f.pct(Math.round(m.maxCandidateShare * 100), 0)],
-      [G.settle, m.secondsToSettle == null ? '–' : f.dur(m.secondsToSettle)],
-      [G.human, String(m.humanActions)],
-      [G.peakPods, String(m.peakPods)]
+      { id: 'impact', label: G.impact, value: f.n(m.impactRequests), note: impactNote },
+      { id: 'maxShare', label: G.maxShare, value: f.pct(Math.round(m.maxCandidateShare * 100), 0), note: G.maxShareNote },
+      {
+        id: 'settle', label: G.settle,
+        value: m.secondsToSettle == null ? '–' : f.dur(m.secondsToSettle),
+        note: m.secondsToSettle == null ? G.settleNone : (m.humanActions > 0 ? G.settleHuman(m.humanActions) : G.settleAuto)
+      }
     ];
     return out;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Key moments: the chapters of a run, picked from its events        */
+  /* ---------------------------------------------------------------- */
+
+  /*
+   * How much an event carries the story. Decisions and their triggers rank
+   * highest, bookkeeping lowest. Repeats of the same kind step back, so a run
+   * with six measurements does not become six chapters.
+   */
+  function eventWeight(e, seen) {
+    switch (e.kind) {
+      case 'abort': return 100;
+      case 'switchBack': return 100;
+      case 'human': return isDecision(e) ? 95 : 20;
+      case 'complete': return e.result === 'promoted' ? 90 : 55;
+      case 'paused': return 85;
+      case 'stalled': return 85;
+      case 'measure':
+        if (e.result === 'failed') { return seen.failed++ ? 25 : 80; }
+        if (e.result === 'inconclusive') { return seen.inconclusive++ ? 20 : 50; }
+        return 10;
+      case 'blip': return seen.blip++ ? 62 : 78;
+      case 'alert': return 75;
+      case 'fault': return 70;
+      case 'promote': return 65;
+      case 'weight': return seen.weight++ ? 30 : 60;
+      case 'smokeStart': return 45;
+      case 'deploy': return 40;
+      case 'scale': return e.retired ? 5 : (seen.scale++ ? 12 : 40);
+      case 'analysisDone': return e.result === 'successful' ? 35 : 30;
+      case 'alertResolved': return 15;
+      default: return 0;
+    }
+  }
+
+  function buildMoments(run) {
+    var seen = { failed: 0, inconclusive: 0, weight: 0, scale: 0, blip: 0 };
+    var blips = 0;
+    var groups = [];
+    var byTime = {};
+    run.events.forEach(function (e) {
+      if (e.t > run.viewEnd) { return; }
+      var item = { e: e, score: eventWeight(e, seen), nth: 0 };
+      if (e.kind === 'blip') { item.nth = blips++; }
+      var g = byTime[e.t];
+      if (!g) {
+        g = byTime[e.t] = { t: e.t, items: [], score: 0 };
+        groups.push(g);
+      }
+      g.items.push(item);
+      if (item.score > g.score) { g.score = item.score; }
+    });
+
+    function byScore(a, b) { return b.score - a.score || a.t - b.t; }
+    var strong = groups.filter(function (g) { return g.score >= 60 && g.t > 0; }).sort(byScore).slice(0, MAX_MOMENTS - 1);
+    if (strong.length < MIN_STORY_MOMENTS) {
+      var quiet = groups.filter(function (g) { return g.score >= 30 && g.score < 60 && g.t > 0; }).sort(byScore);
+      strong = strong.concat(quiet.slice(0, MIN_STORY_MOMENTS - strong.length));
+    }
+    strong.sort(function (a, b) { return a.t - b.t; });
+
+    var out = [{ t: 0, kind: 'baseline', e: null, nth: 0, level: 'info', events: [], notes: [] }];
+    strong.forEach(function (g) {
+      var lead = null;
+      g.items.forEach(function (it) { if (!lead || it.score > lead.score) { lead = it; } });
+      /* What the model does behind the scenes steps back when a visible actor acts at the same time. */
+      if (lead.e.kind === 'fault') {
+        var visible = null;
+        g.items.forEach(function (it) {
+          if (it.e.actor !== 'world' && it.score >= 55 && (!visible || it.score > visible.score)) { visible = it; }
+        });
+        if (visible) { lead = visible; }
+      }
+      var notes = [];
+      g.items.forEach(function (it) {
+        if (it === lead || notes.length >= 2) { return; }
+        if (it.e.kind === 'fault') { notes.push({ type: 'hidden', e: it.e }); }
+        if (it.e.kind === 'blip' || it.e.kind === 'alert') { notes.push({ type: 'also', e: it.e }); }
+      });
+      out.push({
+        t: g.t, kind: lead.e.kind, e: lead.e, nth: lead.nth, level: lead.e.level || 'info',
+        events: g.items.map(function (it) { return it.e; }), notes: notes
+      });
+    });
+    return out;
+  }
+
+  function eventText(e) {
+    var table = I.get('event');
+    var fn = table[e.kind];
+    return fn ? fn(e, F(), A) : { title: e.kind, detail: '' };
+  }
+
+  /* Label, title and plain-language text of one moment in the current language. */
+  function momentText(m, run) {
+    var M = I.get('moment');
+    var cfg = run.config;
+    var ctx = {
+      cfg: cfg,
+      nth: m.nth,
+      replicas: A.replicas,
+      rps: A.traffic[cfg.traffic],
+      strategy: I.strategyName(cfg.strategy),
+      which: whichMetric,
+      find: function (kind, pred) {
+        for (var i = 0; i < m.events.length; i++) {
+          if (m.events[i].kind === kind && (!pred || pred(m.events[i]))) { return m.events[i]; }
+        }
+        return null;
+      }
+    };
+    var fn = M[m.kind];
+    var out = fn ? fn(m.e, F(), A, ctx) : null;
+    if (!out) {
+      var t = eventText(m.e);
+      out = { label: t.title, title: t.title, text: t.detail };
+    }
+    out.notes = m.notes.map(function (n) {
+      var t = eventText(n.e);
+      return I.t(n.type === 'hidden' ? 'moment.hidden' : 'moment.also', t.title, t.detail);
+    });
+    return out;
+  }
+
+  /* The metric that explains a run: what users actually suffered from, if anything. */
+  function focusOf(run) {
+    var m = run.metrics;
+    if (m.slowRequests > 0 && m.slowRequests >= m.failedRequests) { return 'latency'; }
+    if (m.failedRequests > 0) { return 'errors'; }
+    return 'traffic';
   }
 
   /* ---------------------------------------------------------------- */
@@ -395,7 +567,7 @@
     });
   }
 
-  function renderLegends() {
+  function renderLegend() {
     var states = I.get('podState');
     dom.podLegend.textContent = '';
     POD_STATES.forEach(function (s) {
@@ -403,13 +575,6 @@
       li.appendChild(el('span', 'seg-sample is-' + s));
       li.appendChild(doc.createTextNode(states[s]));
       dom.podLegend.appendChild(li);
-    });
-    dom.seriesLegend.textContent = '';
-    [['v41', 'legend.v41'], ['v42', 'legend.v42'], ['syn', 'legend.syn'], ['total', 'legend.total'], ['limit', 'legend.limit']].forEach(function (pair) {
-      var li = el('li');
-      li.appendChild(swatch(pair[0]));
-      li.appendChild(doc.createTextNode(I.t(pair[1])));
-      dom.seriesLegend.appendChild(li);
     });
   }
 
@@ -447,8 +612,20 @@
   }
 
   /* ---------------------------------------------------------------- */
-  /* Per-run rendering                                                 */
+  /* Band 1: scenario and parameters                                   */
   /* ---------------------------------------------------------------- */
+
+  /* Bring a child into view inside its own scroller only; the page never moves. */
+  function revealInStrip(strip, item) {
+    if (strip.scrollWidth <= strip.clientWidth) { return; }
+    var s = strip.getBoundingClientRect();
+    var r = item.getBoundingClientRect();
+    if (r.left < s.left + 12) {
+      strip.scrollLeft += r.left - s.left - 12;
+    } else if (r.right > s.right - 12) {
+      strip.scrollLeft += r.right - s.right + 12;
+    }
+  }
 
   function syncControls() {
     var cfg = state.cfg;
@@ -457,19 +634,40 @@
       var radios = dom.controls.elements[name];
       for (var i = 0; i < radios.length; i++) { radios[i].checked = radios[i].value === values[name]; }
     });
-    var key = keyOf(cfg);
+    var active = presetOf(cfg);
     var buttons = dom.presets.querySelectorAll('.preset');
     for (var j = 0; j < buttons.length; j++) {
-      var preset = presetById(buttons[j].dataset.preset);
-      buttons[j].setAttribute('aria-pressed', String(keyOf(preset.cfg) === key));
+      var on = !!active && buttons[j].dataset.preset === active.id;
+      buttons[j].setAttribute('aria-pressed', String(on));
+      if (on) { revealInStrip(dom.presets, buttons[j]); }
     }
-    dom.hint.textContent = I.t('hint', key, SEED, state.run.ticks, TICK);
   }
 
-  function presetById(id) {
-    for (var i = 0; i < PRESETS.length; i++) { if (PRESETS[i].id === id) { return PRESETS[i]; } }
-    return null;
+  function renderBrief() {
+    var cfg = state.cfg;
+    var active = presetOf(cfg);
+    var strategy = I.strategyName(cfg.strategy);
+    var fault = I.s('scenario.' + cfg.scenario);
+    dom.question.textContent = active
+      ? I.get('presets')[active.id].question
+      : I.t('brief.custom', strategy, cfg.scenario, fault);
+    dom.setup.textContent = [
+      strategy,
+      I.t('brief.fault', cfg.scenario, fault),
+      F().rps(A.traffic[cfg.traffic]),
+      I.s('ctl.drain') + ' ' + I.s(cfg.drain ? 'ctl.on' : 'ctl.off')
+    ].join(' · ');
   }
+
+  function setParams(open) {
+    state.paramsOpen = !!open;
+    dom.controls.hidden = !state.paramsOpen;
+    dom.paramsToggle.setAttribute('aria-expanded', String(state.paramsOpen));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Band 2: outcome                                                   */
+  /* ---------------------------------------------------------------- */
 
   function renderVerdict() {
     var v = verdictFor(state.run, true);
@@ -477,25 +675,172 @@
     dom.verdictIcon.setAttribute('href', '#i-' + LEVEL_ICON[v.level]);
     dom.verdictState.textContent = v.state;
     dom.verdictHeadline.textContent = v.headline;
-    dom.verdictDetail.textContent = v.detail;
+    dom.verdictDetail.textContent = v.insight;
+    dom.verdictDetail.hidden = !v.insight;
     dom.verdictFigures.textContent = '';
-    v.figures.forEach(function (pair) {
-      var row = el('div');
-      row.appendChild(el('dt', '', pair[0]));
-      row.appendChild(el('dd', '', pair[1]));
+    v.figures.forEach(function (fig) {
+      var row = el('div', 'figure');
+      row.appendChild(el('dt', '', fig.label));
+      var dd = el('dd');
+      dd.appendChild(el('b', 'figure-value', fig.value));
+      dd.appendChild(el('span', 'figure-note', fig.note));
+      row.appendChild(dd);
       dom.verdictFigures.appendChild(row);
     });
   }
 
-  function eventText(e) {
-    var table = I.get('event');
-    var fn = table[e.kind];
-    return fn ? fn(e, F(), A) : { title: e.kind, detail: '' };
+  /* ---------------------------------------------------------------- */
+  /* Band 3: key moments, the card and the traffic split               */
+  /* ---------------------------------------------------------------- */
+
+  function renderMoments() {
+    var run = state.run;
+    state.momentTexts = state.moments.map(function (m) { return momentText(m, run); });
+    dom.moments.textContent = '';
+    state.chips = [];
+    state.momentTexts.forEach(function (tx, i) {
+      var li = el('li', 'moment');
+      var b = el('button', 'moment-chip');
+      b.type = 'button';
+      b.dataset.index = String(i);
+      b.appendChild(el('span', 'moment-num', pad2(i + 1)));
+      b.appendChild(el('span', 'moment-label', tx.label));
+      li.appendChild(b);
+      dom.moments.appendChild(li);
+      state.chips.push(b);
+    });
+  }
+
+  function momentIndexAt(time) {
+    var idx = 0;
+    for (var i = 0; i < state.moments.length; i++) {
+      if (state.moments[i].t <= time + 0.001) { idx = i; }
+    }
+    return idx;
+  }
+
+  /* While the playhead sweeps to a moment, the texts already show the target. */
+  function shownIndex() {
+    return state.glide ? state.glide.index : momentIndexAt(state.t);
+  }
+
+  function updateMomentUI(force) {
+    var i = shownIndex();
+    var n = state.moments.length;
+    var last = i >= n - 1;
+    if (i !== state.momentShown || force) {
+      state.momentShown = i;
+      var m = state.moments[i];
+      var tx = state.momentTexts[i];
+      var f = F();
+
+      state.chips.forEach(function (chip, k) {
+        if (k === i) { chip.setAttribute('aria-current', 'step'); } else { chip.removeAttribute('aria-current'); }
+        chip.dataset.state = k < i ? 'done' : (k === i ? 'current' : 'ahead');
+      });
+      state.pins.forEach(function (pin, k) {
+        pin.dataset.state = k < i ? 'done' : (k === i ? 'current' : 'ahead');
+      });
+      revealInStrip(dom.moments, state.chips[i].parentNode);
+
+      dom.card.dataset.level = m.level;
+      dom.cardIcon.setAttribute('href', '#i-' + LEVEL_ICON[m.level]);
+      dom.cardStep.textContent = I.t('step.of', i + 1, n) + ' · ' + f.clock(m.t);
+      dom.cardTitle.textContent = tx.title;
+      dom.cardText.textContent = tx.text;
+      dom.cardNotes.textContent = '';
+      tx.notes.forEach(function (note) { dom.cardNotes.appendChild(el('li', '', note)); });
+      dom.cardNotes.hidden = tx.notes.length === 0;
+
+      dom.stepCount.textContent = I.t('step.count', i + 1, n, tx.label);
+      dom.nextLabel.textContent = I.t(last ? 'step.restart' : 'step.next');
+      dom.nextIcon.setAttribute('href', last ? '#i-skip-back' : '#i-arrow-right');
+      dom.next.classList.toggle('is-restart', last);
+    }
+    /* "Back" first returns to the start of the current moment, then to the one before. */
+    var canBack = i > 0 || state.t > state.moments[0].t + 0.5;
+    dom.prev.setAttribute('aria-disabled', String(!canBack));
+  }
+
+  function renderSplit() {
+    var run = state.run;
+    dom.split.textContent = '';
+    state.cells = { v41: [], v42: [] };
+    dom.splitPct = {};
+    dom.splitStats = {};
+    dom.splitCells = {};
+
+    ['v41', 'v42'].forEach(function (version) {
+      var side = el('div', 'split-side');
+      side.dataset.version = version;
+      var name = el('p', 'split-name');
+      name.appendChild(swatch(version));
+      name.appendChild(doc.createTextNode(I.t('pods.row', version, I.t('role.' + version))));
+      side.appendChild(name);
+      dom.splitPct[version] = el('p', 'split-pct');
+      side.appendChild(dom.splitPct[version]);
+      dom.split.appendChild(side);
+    });
+
+    dom.splitBar = el('div', 'split-bar');
+    dom.splitBar.setAttribute('aria-hidden', 'true');
+    ['v41', 'v42'].forEach(function (version) {
+      var fill = el('span', 'split-fill');
+      fill.dataset.version = version;
+      dom.splitBar.appendChild(fill);
+    });
+    dom.split.appendChild(dom.splitBar);
+
+    ['v41', 'v42'].forEach(function (version) {
+      var detail = el('div', 'split-detail');
+      detail.dataset.version = version;
+      var cells = el('div', 'split-cells');
+      cells.setAttribute('role', 'img');
+      for (var i = 0; i < run.rows[version]; i++) {
+        var c = el('span', 'cell is-empty');
+        cells.appendChild(c);
+        state.cells[version].push(c);
+      }
+      dom.splitCells[version] = cells;
+      detail.appendChild(cells);
+      dom.splitStats[version] = el('p', 'split-stats');
+      detail.appendChild(dom.splitStats[version]);
+      dom.split.appendChild(detail);
+    });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Views: one chart, the pod timeline with the log, the comparison   */
+  /* ---------------------------------------------------------------- */
+
+  function renderPins() {
+    var end = state.run.viewEnd;
+    var width = state.plot.width || 600;
+    var lastX = [-1e9, -1e9];
+    var raised = false;
+    dom.pins.textContent = '';
+    state.pins = [];
+    state.moments.forEach(function (m, i) {
+      var x = m.t / end * width;
+      /* Pins that would collide move to a second lane above the first. */
+      var lane = x - lastX[0] >= 20 ? 0 : (x - lastX[1] >= 20 ? 1 : 0);
+      lastX[lane] = x;
+      if (lane === 1) { raised = true; }
+      var pin = el('span', 'pin' + (lane === 1 ? ' is-raised' : ''), String(i + 1));
+      pin.dataset.index = String(i);
+      pin.style.left = (m.t / end * 100) + '%';
+      dom.pins.appendChild(pin);
+      state.pins.push(pin);
+    });
+    dom.pins.classList.toggle('has-lanes', raised);
+    var shown = state.momentShown;
+    state.pins.forEach(function (pin, k) {
+      pin.dataset.state = k < shown ? 'done' : (k === shown ? 'current' : 'ahead');
+    });
   }
 
   function renderRuler() {
-    var run = state.run;
-    var end = run.viewEnd;
+    var end = state.run.viewEnd;
     var f = F();
     var width = state.plot.width || 600;
     var steps = [30, 60, 120, 180, 300, 600];
@@ -504,35 +849,13 @@
       if (steps[i] / end * width >= 54) { step = steps[i]; break; }
     }
     dom.ruler.textContent = '';
-    dom.gridlines.textContent = '';
     for (var t = 0; t <= end; t += step) {
       var tick = el('span', 'ruler-tick', f.clock(t));
       tick.style.left = (t / end * 100) + '%';
+      if (t === 0) { tick.classList.add('is-first'); }
+      if (t === end) { tick.classList.add('is-last'); }
       dom.ruler.appendChild(tick);
-      var line = el('span', 'gridline');
-      line.style.left = (t / end * 100) + '%';
-      dom.gridlines.appendChild(line);
     }
-    /* One marker per moment; its shape follows the most severe event there. */
-    var groups = {};
-    var order = [];
-    run.events.forEach(function (e) {
-      if (e.t > end) { return; }
-      if (!groups[e.t]) { groups[e.t] = { t: e.t, level: 'info', titles: [] }; order.push(e.t); }
-      var g = groups[e.t];
-      if (LEVEL_RANK[e.level] > LEVEL_RANK[g.level]) { g.level = e.level; }
-      g.titles.push(eventText(e).title);
-    });
-    order.forEach(function (time) {
-      var g = groups[time];
-      var mark = el('span', 'marker');
-      mark.dataset.level = g.level;
-      mark.dataset.t = String(g.t);
-      mark.style.left = (g.t / end * 100) + '%';
-      mark.title = f.clock(g.t) + ' ' + g.titles.join(' / ');
-      mark.setAttribute('aria-hidden', 'true');
-      dom.ruler.appendChild(mark);
-    });
   }
 
   function renderPhases() {
@@ -541,6 +864,7 @@
     var f = F();
     var width = state.plot.width || 600;
     dom.phases.textContent = '';
+    state.phaseNodes = [];
     run.phases.forEach(function (p) {
       if (p.from >= end) { return; }
       var to = Math.min(p.to, end);
@@ -551,10 +875,36 @@
       node.style.left = (p.from / end * 100) + '%';
       node.style.width = ((to - p.from) / end * 100) + '%';
       node.title = label + ' (' + f.clock(p.from) + ' – ' + f.clock(to) + ')';
-      if ((to - p.from) / end * width < 44) { node.classList.add('is-tight'); }
       if (PHASE_ICON[kind]) { node.appendChild(icon(PHASE_ICON[kind])); }
       node.appendChild(el('span', '', label));
       dom.phases.appendChild(node);
+      state.phaseNodes.push({ from: p.from, to: p.to, node: node });
+    });
+    var canMeasure = dom.phases.clientWidth > 0;
+    var range = canMeasure ? doc.createRange() : null;
+    state.phaseNodes.forEach(function (entry) {
+      var node = entry.node;
+      if (canMeasure) {
+        var span = node.querySelector('span');
+        if (node.clientWidth < 28) {
+          node.classList.add('is-tight');
+          return;
+        }
+        if (span) {
+          range.selectNodeContents(span);
+          var clipped = range.getBoundingClientRect().width > span.getBoundingClientRect().width + 0.05;
+          if (clipped && node.querySelector('.icon')) {
+            node.classList.add('no-icon');
+            range.selectNodeContents(span);
+            clipped = range.getBoundingClientRect().width > span.getBoundingClientRect().width + 0.05;
+          }
+          if (clipped) {
+            node.classList.add('is-tight');
+          }
+        }
+      } else if ((Math.min(entry.to, end) - entry.from) / end * width < 72) {
+        node.classList.add('is-tight');
+      }
     });
   }
 
@@ -566,12 +916,11 @@
       var group = el('div', 'pod-group');
       group.dataset.version = version;
       group.style.setProperty('--rows', String(run.rows[version]));
-      var name = el('span', 'track-name');
+      var name = el('p', 'pod-name');
       name.appendChild(el('b', '', version));
-      // The role does not fit the narrow axis column; the legends spell it out for sighted readers.
-      name.appendChild(el('span', 'sr-only', ' ' + I.t('role.' + version)));
+      name.appendChild(el('span', '', I.t('role.' + version)));
       group.appendChild(name);
-      var plot = el('div', 'plot');
+      var plot = el('div', 'pod-plot');
       run.pods.forEach(function (pod) {
         if (pod.version !== version) { return; }
         pod.segments.forEach(function (s) {
@@ -586,46 +935,6 @@
       group.appendChild(plot);
       dom.pods.appendChild(group);
     });
-  }
-
-  function renderNowSkeleton() {
-    var run = state.run;
-    dom.now.textContent = '';
-    dom.nowTime = el('p', 'now-time');
-    dom.now.appendChild(dom.nowTime);
-    state.cells = { v41: [], v42: [] };
-    dom.nowStats = {};
-    dom.nowCells = {};
-    ['v41', 'v42'].forEach(function (version) {
-      var row = el('div', 'now-row');
-      row.dataset.version = version;
-      var head = el('div', 'now-head');
-      var ver = el('span', 'now-ver');
-      ver.appendChild(swatch(version));
-      ver.appendChild(doc.createTextNode(I.t('pods.row', version, I.t('role.' + version))));
-      head.appendChild(ver);
-      dom.nowStats[version] = el('span', 'now-stats');
-      head.appendChild(dom.nowStats[version]);
-      row.appendChild(head);
-      var cells = el('div', 'now-cells');
-      cells.setAttribute('role', 'img');
-      for (var i = 0; i < run.rows[version]; i++) {
-        var c = el('span', 'cell is-empty');
-        cells.appendChild(c);
-        state.cells[version].push(c);
-      }
-      dom.nowCells[version] = cells;
-      row.appendChild(cells);
-      dom.now.appendChild(row);
-    });
-    var share = el('dl', 'now-share');
-    share.appendChild(el('dt', '', I.t('now.share')));
-    dom.nowShare = el('dd');
-    share.appendChild(dom.nowShare);
-    dom.now.appendChild(share);
-    dom.nowBar = el('div', 'share-bar');
-    dom.nowBar.setAttribute('aria-hidden', 'true');
-    dom.now.appendChild(dom.nowBar);
   }
 
   function renderLog() {
@@ -670,17 +979,16 @@
     var max = Math.max.apply(null, impacts);
     var min = Math.min.apply(null, impacts);
 
-    dom.scorecard.textContent = '';
-    var summary = dom.scoreSummary;
     if (max === min) {
-      summary.textContent = max === 0 ? S.tie : S.tieSome(max, f);
+      dom.scoreSummary.textContent = max === 0 ? S.tie : S.tieSome(max, f);
     } else {
-      summary.textContent = S.summary(
+      dom.scoreSummary.textContent = S.summary(
         I.strategyName(ids[impacts.indexOf(min)]), min,
         I.strategyName(ids[impacts.indexOf(max)]), max, f
       );
     }
 
+    dom.scorecard.textContent = '';
     ids.forEach(function (id, i) {
       var run = cmp[id];
       var m = run.metrics;
@@ -693,6 +1001,11 @@
       var name = el('h4', 'score-name', I.strategyName(id));
       name.id = 'score-name-' + id;
       head.appendChild(name);
+      var st = el('p', 'score-state');
+      st.dataset.level = v.level;
+      st.appendChild(icon(LEVEL_ICON[v.level]));
+      st.appendChild(el('span', '', v.state));
+      head.appendChild(st);
       var pick = el('button', 'score-pick', shown ? S.shown : S.show(I.strategyName(id)));
       pick.type = 'button';
       pick.dataset.strategy = id;
@@ -700,28 +1013,15 @@
       head.appendChild(pick);
       card.appendChild(head);
 
-      var st = el('p', 'score-state');
-      st.dataset.level = v.level;
-      st.appendChild(icon(LEVEL_ICON[v.level]));
-      st.appendChild(el('span', '', v.state));
-      card.appendChild(st);
-
-      var impact = el('dl', 'score-impact');
-      var dt = el('dt');
-      dt.appendChild(el('span', '', S.impact));
-      if (max !== min && impacts[i] === min) {
-        var low = el('span', 'score-rank');
-        low.appendChild(icon('check'));
-        low.appendChild(doc.createTextNode(S.lowest));
-        dt.appendChild(low);
-      } else if (max !== min && impacts[i] === max) {
-        var high = el('span', 'score-rank');
-        high.appendChild(icon('flag'));
-        high.appendChild(doc.createTextNode(S.highest));
-        dt.appendChild(high);
+      var impact = el('p', 'score-impact');
+      impact.appendChild(el('span', 'score-impact-label', S.impact));
+      impact.appendChild(el('b', '', f.n(impacts[i])));
+      if (max !== min && (impacts[i] === min || impacts[i] === max)) {
+        var rank = el('span', 'score-rank');
+        rank.appendChild(icon(impacts[i] === min ? 'check' : 'flag'));
+        rank.appendChild(doc.createTextNode(impacts[i] === min ? S.lowest : S.highest));
+        impact.appendChild(rank);
       }
-      impact.appendChild(dt);
-      impact.appendChild(el('dd', '', f.n(impacts[i])));
       card.appendChild(impact);
       var bar = el('div', 'score-bar');
       bar.style.setProperty('--share', String(max > 0 ? impacts[i] / max : 0));
@@ -734,8 +1034,7 @@
         [S.maxShare, f.pct(Math.round(m.maxCandidateShare * 100), 0)],
         [S.settle, m.secondsToSettle == null ? '–' : f.dur(m.secondsToSettle)],
         [S.human, String(m.humanActions)],
-        [S.peakPods, String(m.peakPods)],
-        [S.final, run.outcome.finalVersion]
+        [S.peakPods, String(m.peakPods)]
       ].forEach(function (pair) {
         var row = el('div');
         row.appendChild(el('dt', '', pair[0]));
@@ -878,7 +1177,7 @@
   }
 
   /* ---------------------------------------------------------------- */
-  /* Charts (uPlot)                                                    */
+  /* Chart (uPlot): one metric at a time                               */
   /* ---------------------------------------------------------------- */
 
   /* Resolve the theme colours once per theme through a probe element. */
@@ -886,13 +1185,13 @@
     if (state.colors) { return state.colors; }
     var probe = el('span');
     probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
-    dom.stack.appendChild(probe);
+    dom.frame.appendChild(probe);
     var out = {};
-    ['ink', 'ink-2', 'ink-3', 'line', 'sheet', 'accent', 'v41', 'fail'].forEach(function (name) {
+    ['ink', 'ink-2', 'ink-3', 'line', 'line-strong', 'sheet', 'accent', 'v41', 'fail'].forEach(function (name) {
       probe.style.color = 'var(--' + name + ')';
       out[name] = root.getComputedStyle(probe).color;
     });
-    dom.stack.removeChild(probe);
+    dom.frame.removeChild(probe);
     state.colors = out;
     return out;
   }
@@ -929,36 +1228,50 @@
     return max;
   }
 
-  function chartDefs() {
+  function chartDef(view) {
     var f = F();
-    return [
-      { id: 'traffic', host: dom.chartTraffic, name: I.s('chart.traffic'), series: [['rps41', 'v41'], ['rps42', 'v42'], ['rpsSyn', 'syn']],
-        max: niceMax(seriesMax(['rps41', 'rps42', 'rpsSyn']), 10) },
-      { id: 'errors', host: dom.chartErrors, name: I.s('chart.errors'), series: [['errTotal', 'total'], ['err41', 'v41'], ['err42', 'v42']],
-        max: niceMax(seriesMax(['errTotal', 'err41', 'err42']), 2), limit: A.slo.errorRatio * 100, limitText: f.pct(A.slo.errorRatio * 100) },
-      { id: 'latency', host: dom.chartLatency, name: I.s('chart.latency'), series: [['p9541', 'v41'], ['p9542', 'v42']],
-        max: niceMax(seriesMax(['p9541', 'p9542']), 600), limit: A.slo.p95Ms, limitText: f.ms(A.slo.p95Ms) },
-      { id: 'saturation', host: dom.chartSaturation, name: I.s('chart.saturation'), series: [['saturation', 'sat']],
-        max: niceMax(seriesMax(['saturation']), 100) }
-    ];
+    var C = I.get('chart');
+    if (view === 'traffic') {
+      var series = [['rps41', 'v41'], ['rps42', 'v42']];
+      if (state.hasSyn) { series.push(['rpsSyn', 'syn']); }
+      return { id: view, name: C.traffic.name, unit: C.traffic.unit, series: series, max: niceMax(seriesMax(['rps41', 'rps42', 'rpsSyn']), 10) };
+    }
+    if (view === 'latency') {
+      return {
+        id: view, name: C.latency.name, unit: C.latency.unit, series: [['p9541', 'v41'], ['p9542', 'v42']],
+        max: niceMax(seriesMax(['p9541', 'p9542']), 600), limit: A.slo.p95Ms, limitText: f.ms(A.slo.p95Ms)
+      };
+    }
+    var errMax = Math.min(100, niceMax(seriesMax(['errTotal', 'err41', 'err42']), 2));
+    var errTotalMax = seriesMax(['errTotal']);
+    if (errMax >= 100 && errTotalMax > 0 && errTotalMax <= 25) {
+      errMax = Math.min(100, niceMax(errTotalMax * 1.5, 10));
+    }
+    return {
+      id: 'errors', name: C.errors.name, unit: C.errors.unit, series: [['errTotal', 'total'], ['err41', 'v41'], ['err42', 'v42']],
+      max: errMax, limit: A.slo.errorRatio * 100, limitText: f.pct(A.slo.errorRatio * 100)
+    };
   }
 
-  function destroyCharts() {
-    state.charts.forEach(function (c) { c.u.destroy(); });
-    state.charts = [];
+  function destroyChart() {
+    if (state.chart) {
+      state.chart.u.destroy();
+      state.chart = null;
+    }
   }
 
   function axisWidth() {
-    return dom.stack.clientWidth < 520 ? 40 : 46;
+    return dom.chartWrap.clientWidth < 520 ? 40 : 46;
   }
 
-  function buildCharts() {
+  function buildChart() {
     var UPlot = root.uPlot;
-    destroyCharts();
-    if (!UPlot || !state.run) { return; }
+    destroyChart();
+    if (!UPlot || !state.run || CHART_VIEWS.indexOf(state.view) < 0) { return; }
     var c = colors();
     var f = F();
     var run = state.run;
+    var def = chartDef(state.view);
     var n = Math.min(run.ticks, run.viewEnd / TICK);
     var xs = run.series.t.slice(0, n);
     xs.push(run.viewEnd);
@@ -967,102 +1280,119 @@
       v41: { stroke: c.v41, width: 1.5, dash: [5, 3] },
       v42: { stroke: c.accent, width: 2.25 },
       syn: { stroke: c['ink-3'], width: 1.5, dash: [1.5, 3], cap: 'round' },
-      total: { stroke: c.ink, width: 1.25, fill: alpha(c.fail, 0.16) },
-      sat: { stroke: c.ink, width: 1.5, fill: alpha(c.ink, 0.07) }
+      total: { stroke: c.ink, width: 1.25, fill: alpha(c.fail, 0.16) }
     };
+    var marks = state.moments.map(function (m) { return m.t; });
     state.axis = axisWidth();
 
-    chartDefs().forEach(function (def) {
-      var data = [xs];
-      var seriesOpts = [{}];
-      def.series.forEach(function (pair) {
-        var col = run.series[pair[0]].slice(0, n);
-        col.push(col[n - 1]);
-        data.push(col);
-        var s = { points: { show: false }, spanGaps: false };
-        Object.keys(style[pair[1]]).forEach(function (k) { s[k] = style[pair[1]][k]; });
-        if (stepped) { s.paths = stepped; }
-        seriesOpts.push(s);
-      });
-      var yMax = def.max;
-      var opts = {
-        width: Math.max(120, def.host.clientWidth),
-        height: Math.max(60, def.host.clientHeight),
-        padding: [8, PAD_RIGHT, 8, 0],
-        legend: { show: false },
-        cursor: { show: false },
-        select: { show: false },
-        scales: {
-          x: { time: false, range: [0, run.viewEnd] },
-          y: { range: [0, yMax] }
-        },
-        axes: [
-          { show: false },
-          {
-            size: state.axis,
-            gap: 6,
-            font: '500 condensed 11px "Martian Mono", ui-monospace, monospace',
-            stroke: c['ink-3'],
-            splits: function () { return [0, yMax / 2, yMax]; },
-            values: function (u, vals) {
-              return vals.map(function (v) { return f.d(v, v % 1 === 0 ? 0 : 1); });
-            },
-            grid: { stroke: c.line, width: 1 },
-            ticks: { show: false }
-          }
-        ],
-        series: seriesOpts,
-        hooks: {
-          draw: [function (u) {
-            if (def.limit == null || def.limit > yMax) { return; }
-            var ctx = u.ctx;
-            var pr = UPlot.pxRatio || root.devicePixelRatio || 1;
+    var data = [xs];
+    var seriesOpts = [{}];
+    def.series.forEach(function (pair) {
+      var col = run.series[pair[0]].slice(0, n);
+      col.push(col[n - 1]);
+      data.push(col);
+      var s = { points: { show: false }, spanGaps: false };
+      Object.keys(style[pair[1]]).forEach(function (k) { s[k] = style[pair[1]][k]; });
+      if (stepped) { s.paths = stepped; }
+      seriesOpts.push(s);
+    });
+    var yMax = def.max;
+    var opts = {
+      width: Math.max(120, dom.chart.clientWidth),
+      height: Math.max(120, dom.chart.clientHeight),
+      padding: [10, PAD_RIGHT, 8, 0],
+      legend: { show: false },
+      cursor: { show: false },
+      select: { show: false },
+      scales: {
+        x: { time: false, range: [0, run.viewEnd] },
+        y: { range: [0, yMax] }
+      },
+      axes: [
+        { show: false },
+        {
+          size: state.axis,
+          gap: 6,
+          font: '500 condensed 11px "Martian Mono", ui-monospace, monospace',
+          stroke: c['ink-3'],
+          splits: function () { return [0, yMax / 2, yMax]; },
+          values: function (u, vals) {
+            return vals.map(function (v) { return f.d(v, v % 1 === 0 ? 0 : 1); });
+          },
+          grid: { stroke: c.line, width: 1 },
+          ticks: { show: false }
+        }
+      ],
+      series: seriesOpts,
+      hooks: {
+        draw: [function (u) {
+          var ctx = u.ctx;
+          var pr = UPlot.pxRatio || root.devicePixelRatio || 1;
+          ctx.save();
+          /* A faint line per key moment ties the numbered pins above to the curve. */
+          ctx.lineWidth = pr;
+          ctx.strokeStyle = alpha(c['line-strong'], 0.55);
+          ctx.setLineDash([2 * pr, 3 * pr]);
+          marks.forEach(function (t) {
+            if (t <= 0 || t >= run.viewEnd) { return; }
+            var x = Math.round(u.valToPos(t, 'x', true)) + 0.5;
+            ctx.beginPath();
+            ctx.moveTo(x, u.bbox.top);
+            ctx.lineTo(x, u.bbox.top + u.bbox.height);
+            ctx.stroke();
+          });
+          if (def.limit != null && def.limit <= yMax) {
             var y = Math.round(u.valToPos(def.limit, 'y', true)) + 0.5;
-            ctx.save();
             ctx.beginPath();
             ctx.setLineDash([4 * pr, 3 * pr]);
-            ctx.lineWidth = pr;
             ctx.strokeStyle = c.fail;
             ctx.moveTo(u.bbox.left, y);
             ctx.lineTo(u.bbox.left + u.bbox.width, y);
             ctx.stroke();
-            ctx.restore();
-          }]
-        }
-      };
-      def.host.textContent = '';
-      def.host.setAttribute('role', 'img');
-      def.host.setAttribute('aria-label', I.t('chart.aria', def.name));
-      var u = new UPlot(opts, data, def.host);
-      u.over.appendChild(el('div', 'veil'));
-      var label = null;
-      if (def.limit != null && def.limit <= yMax) {
-        label = el('span', 'limit-label', I.t('limit.slo', def.limitText));
-        u.over.appendChild(label);
+          }
+          ctx.restore();
+        }]
       }
-      state.charts.push({ u: u, def: def, label: label });
-    });
+    };
+    dom.chart.textContent = '';
+    dom.chart.setAttribute('role', 'img');
+    dom.chart.setAttribute('aria-label', I.t('chart.aria', def.name));
+    var u = new UPlot(opts, data, dom.chart);
+    u.over.appendChild(el('div', 'veil'));
+    u.over.appendChild(el('div', 'playhead'));
+    var label = null;
+    if (def.limit != null && def.limit <= yMax) {
+      label = el('span', 'limit-label', I.t('limit.slo', def.limitText));
+      u.over.appendChild(label);
+    }
+    state.chart = { u: u, def: def, label: label };
     settlePlot();
   }
 
-  function placeLimitLabels() {
-    state.charts.forEach(function (c) {
-      if (!c.label) { return; }
-      var y = c.u.valToPos(c.def.limit, 'y');
-      c.label.style.top = y + 'px';
-      c.label.classList.toggle('is-below', y < 18);
-    });
+  function placeLimitLabel() {
+    var c = state.chart;
+    if (!c || !c.label) { return; }
+    var y = c.u.valToPos(c.def.limit, 'y');
+    c.label.style.top = y + 'px';
+    c.label.classList.toggle('is-below', y < 18);
   }
 
-  /* The DOM tracks and the playhead take their box from uPlot's plot area. */
+  /* Pins, phases and the time ruler take their box from uPlot's plot area. */
   function measurePlot() {
-    var first = state.charts[0];
-    if (!first) { return; }
-    var o = first.u.over.getBoundingClientRect();
-    var s = dom.stack.getBoundingClientRect();
+    if (!state.chart) { return; }
+    var o = state.chart.u.over.getBoundingClientRect();
+    var s = dom.chartWrap.getBoundingClientRect();
+    if (o.width <= 0) { return; }
     state.plot = { left: o.left - s.left, width: o.width };
-    dom.stack.style.setProperty('--plot-left', state.plot.left + 'px');
-    dom.stack.style.setProperty('--plot-width', state.plot.width + 'px');
+    dom.chartWrap.style.setProperty('--plot-left', state.plot.left + 'px');
+    dom.chartWrap.style.setProperty('--plot-width', state.plot.width + 'px');
+  }
+
+  function renderTimeline() {
+    renderPins();
+    renderPhases();
+    renderRuler();
+    markPhase();
   }
 
   /*
@@ -1071,35 +1401,72 @@
    * microtask has run and redraws what depends on the plot width.
    */
   function settlePlot() {
-    placeLimitLabels();
+    placeLimitLabel();
     measurePlot();
+    renderTimeline();
     var token = state.settle = (state.settle || 0) + 1;
     Promise.resolve().then(function () {
-      if (token !== state.settle || !state.charts.length) { return; }
+      if (token !== state.settle || !state.chart) { return; }
       var before = state.plot.left + ':' + state.plot.width;
-      placeLimitLabels();
+      placeLimitLabel();
       measurePlot();
-      if (state.plot.left + ':' + state.plot.width !== before) {
-        renderRuler();
-        renderPhases();
-      }
+      if (state.plot.left + ':' + state.plot.width !== before) { renderTimeline(); }
     });
   }
 
-  function resizeCharts() {
-    if (!state.run) { return; }
+  function resizeChart() {
+    if (!state.run || !state.chart) { return; }
     if (axisWidth() !== state.axis) {
-      buildCharts();
-    } else {
-      state.charts.forEach(function (c) {
-        var w = Math.max(120, c.def.host.clientWidth);
-        var h = Math.max(60, c.def.host.clientHeight);
-        if (c.u.width !== w || c.u.height !== h) { c.u.setSize({ width: w, height: h }); }
-      });
-      settlePlot();
+      buildChart();
+      return;
     }
-    renderRuler();
-    renderPhases();
+    var w = Math.max(120, dom.chart.clientWidth);
+    var h = Math.max(120, dom.chart.clientHeight);
+    if (state.chart.u.width !== w || state.chart.u.height !== h) { state.chart.u.setSize({ width: w, height: h }); }
+    settlePlot();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* View tabs                                                         */
+  /* ---------------------------------------------------------------- */
+
+  function applyView() {
+    var view = state.view;
+    var panel = PANEL_OF[view];
+    VIEWS.forEach(function (id) {
+      var tab = dom.tab[id];
+      var on = id === view;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      var isFocus = id === state.focus;
+      tab.classList.toggle('is-focus', isFocus);
+      dom.tabNote[id].textContent = isFocus ? I.t('tab.focus') : '';
+    });
+    dom.viewChart.hidden = panel !== 'chart';
+    dom.viewPods.hidden = panel !== 'pods';
+    dom.viewCompare.hidden = panel !== 'compare';
+    revealInStrip(dom.tabs, dom.tab[view]);
+    if (panel === 'chart') {
+      var C = I.get('chart')[view];
+      dom.viewChart.setAttribute('aria-labelledby', 'tab-' + view);
+      dom.chartTitle.textContent = C.name;
+      dom.chartUnit.textContent = C.unit;
+      dom.chartFocus.hidden = view !== state.focus;
+      buildChart();
+    } else {
+      destroyChart();
+    }
+  }
+
+  function setView(view, opts) {
+    if (VIEWS.indexOf(view) < 0) { return; }
+    if (view !== state.view) {
+      state.view = view;
+      applyView();
+      state.tick = -1;
+      setTime(state.t);
+    }
+    if (opts && opts.focus) { dom.tab[view].focus({ preventScroll: true }); }
   }
 
   /* ---------------------------------------------------------------- */
@@ -1122,6 +1489,13 @@
     return phases[phases.length - 1];
   }
 
+  function markPhase() {
+    var time = clamp(state.tick, 0, state.run.ticks - 1) * TICK;
+    state.phaseNodes.forEach(function (p) {
+      p.node.classList.toggle('is-current', time >= p.from && time < p.to);
+    });
+  }
+
   function readoutItem(kind, label, value) {
     var span = el('span');
     if (kind) { span.appendChild(swatch(kind)); }
@@ -1130,9 +1504,34 @@
     return span;
   }
 
-  function setReadout(node, items) {
-    node.textContent = '';
-    items.forEach(function (it) { node.appendChild(readoutItem(it[0], it[1], it[2])); });
+  /* The line above the chart is its legend and its readout in one. */
+  function renderReadout(i) {
+    var s = state.run.series;
+    var f = F();
+    var items;
+    if (state.view === 'traffic') {
+      items = [['v41', 'v41', f.rps(s.rps41[i])], ['v42', 'v42', f.rps(s.rps42[i])]];
+      if (state.hasSyn) { items.push(['syn', I.t('read.syn'), f.rps(s.rpsSyn[i])]); }
+      items.push(['', I.t('read.sat'), f.pct(s.saturation[i], 0)]);
+      items.push(['', I.t('read.pods'), String(s.ready41[i] + s.ready42[i])]);
+    } else if (state.view === 'latency') {
+      items = [['v41', 'v41', f.ms(s.p9541[i])], ['v42', 'v42', f.ms(s.p9542[i])], ['limit', I.t('legend.limit'), f.ms(A.slo.p95Ms)]];
+    } else {
+      items = [
+        ['total', I.t('legend.total'), f.pct(s.errTotal[i], s.errTotal[i] ? 1 : 0)],
+        ['v41', 'v41', f.pct(s.err41[i], s.err41[i] ? 1 : 0)],
+        ['v42', 'v42', f.pct(s.err42[i], s.err42[i] ? 1 : 0)],
+        ['limit', I.t('legend.limit'), f.pct(A.slo.errorRatio * 100)]
+      ];
+    }
+    dom.readout.textContent = '';
+    var curPhase = phaseAt(i * TICK);
+    if (curPhase) {
+      var phaseChip = el('span', 'readout-phase', I.t('phase', curPhase.id, curPhase.weight));
+      phaseChip.dataset.kind = PHASE_KIND[curPhase.id] || 'idle';
+      dom.readout.appendChild(phaseChip);
+    }
+    items.forEach(function (it) { dom.readout.appendChild(readoutItem(it[0], it[1], it[2])); });
   }
 
   function renderTick() {
@@ -1141,17 +1540,12 @@
     var f = F();
     var i = clamp(state.tick, 0, run.ticks - 1);
     var time = i * TICK;
-    var total = I.t('read.total');
 
-    var traffic = [['v41', 'v41', f.rps(s.rps41[i])], ['v42', 'v42', f.rps(s.rps42[i])]];
-    if (s.rpsSyn[i] > 0) { traffic.push(['syn', I.t('read.syn'), f.rps(s.rpsSyn[i])]); }
-    setReadout(dom.readTraffic, traffic);
-    setReadout(dom.readErrors, [['total', total, f.pct(s.errTotal[i], s.errTotal[i] ? 1 : 0)], ['v41', 'v41', f.pct(s.err41[i], s.err41[i] ? 1 : 0)], ['v42', 'v42', f.pct(s.err42[i], s.err42[i] ? 1 : 0)]]);
-    setReadout(dom.readLatency, [['v41', 'v41', f.ms(s.p9541[i])], ['v42', 'v42', f.ms(s.p9542[i])]]);
-    setReadout(dom.readSaturation, [['', '', f.pct(s.saturation[i], 0)], ['', '', I.t('read.ready', s.ready41[i] + s.ready42[i])]]);
+    if (state.chart) { renderReadout(i); }
 
-    /* Pods at the playhead */
+    /* Traffic split and pods at the playhead */
     var states = I.get('podState');
+    var share42 = Math.round(s.share42[i] * 100);
     ['v41', 'v42'].forEach(function (version) {
       var cells = state.cells[version];
       var found = [];
@@ -1167,30 +1561,31 @@
       var ready = version === 'v41' ? s.ready41[i] : s.ready42[i];
       var pods = version === 'v41' ? s.pods41[i] : s.pods42[i];
       var rps = version === 'v41' ? s.rps41[i] : s.rps42[i];
-      var syn = s.rpsSyn[i];
+      var syn = version === 'v42' ? s.rpsSyn[i] : 0;
       var load = version === 'v41' ? s.load41[i] : s.load42[i];
       var text;
       if (pods === 0) {
         text = I.t('now.none');
+      } else if (rps > 0) {
+        text = I.t('now.ready', ready, pods) + ', ' + I.t('now.load', load, f);
+      } else if (syn > 0 && load > 0) {
+        text = I.t('now.ready', ready, pods) + ', ' + I.t('now.loadSyn', load, f);
       } else {
-        text = I.t('now.ready', ready, pods) + ', ' + ((rps > 0 || (syn > 0 && load > 0)) ? I.t('now.load', load, f) : I.t('now.noTraffic'));
+        text = I.t('now.ready', ready, pods) + ', ' + I.t('now.noTraffic');
       }
-      dom.nowStats[version].textContent = text;
+      dom.splitStats[version].textContent = text;
+      dom.splitPct[version].textContent = f.pct(version === 'v42' ? share42 : 100 - share42, 0);
       var counts = {};
       found.forEach(function (st) { if (st) { counts[st] = (counts[st] || 0) + 1; } });
-      dom.nowCells[version].setAttribute('aria-label', I.t('pods.aria', version, ready, pods) + (pods ? ' (' + Object.keys(counts).map(function (k) { return counts[k] + ' ' + states[k]; }).join(', ') + ')' : ''));
+      dom.splitCells[version].setAttribute('aria-label', I.t('pods.aria', version, ready, pods) + (pods ? ' (' + Object.keys(counts).map(function (k) { return counts[k] + ' ' + states[k]; }).join(', ') + ')' : ''));
     });
-    dom.nowShare.textContent = f.pct(Math.round(s.share42[i] * 100), 0);
-    dom.nowBar.style.setProperty('--share', String(s.share42[i]));
+    dom.splitBar.style.setProperty('--share', String(s.share42[i]));
+    dom.splitTime.textContent = I.t('card.at', f.clock(time));
 
-    /* Phase and time */
+    /* Phase */
     var ph = phaseAt(time);
-    var phaseLabel = I.t('phase', ph.id, ph.weight);
-    dom.transportPhase.textContent = '';
-    dom.transportPhase.appendChild(doc.createTextNode(I.s('track.phase') + ': '));
-    dom.transportPhase.appendChild(el('b', '', phaseLabel));
-    dom.nowTime.textContent = I.t('now.time', f.clock(time)) + ', ' + phaseLabel;
-    dom.scrub.setAttribute('aria-valuetext', f.clock(time) + ', ' + phaseLabel);
+    dom.scrub.setAttribute('aria-valuetext', f.clock(time) + ', ' + I.t('phase', ph.id, ph.weight));
+    markPhase();
 
     /* Event log: what has happened, what is current, what is still ahead */
     var current = null;
@@ -1205,7 +1600,7 @@
     });
     if (current !== state.currentEventTime) {
       state.currentEventTime = current;
-      if (firstCurrent) { keepInView(dom.log, firstCurrent); }
+      if (firstCurrent && !dom.viewPods.hidden) { keepInView(dom.log, firstCurrent); }
     }
   }
 
@@ -1226,14 +1621,12 @@
     var end = run.viewEnd;
     state.t = clamp(time, 0, end);
     var p = state.t / end;
-    dom.stack.style.setProperty('--p', p.toFixed(5));
+    dom.frame.style.setProperty('--p', p.toFixed(5));
     dom.scrub.style.setProperty('--fill', (p * 100).toFixed(3) + '%');
     var second = Math.floor(state.t);
     if (second !== state.second) {
       state.second = second;
-      var text = F().clock(state.t);
-      dom.flag.textContent = text;
-      dom.clock.textContent = text;
+      dom.clock.textContent = F().clock(state.t);
     }
     var tick = Math.floor(state.t / TICK + 1e-9);
     if (String(tick) !== dom.scrub.value) { dom.scrub.value = String(tick); }
@@ -1241,10 +1634,11 @@
       state.tick = tick;
       renderTick();
     }
+    updateMomentUI(false);
   }
 
   /* ---------------------------------------------------------------- */
-  /* Transport                                                         */
+  /* Transport and stepping                                            */
   /* ---------------------------------------------------------------- */
 
   function updatePlayButton() {
@@ -1253,16 +1647,15 @@
     dom.play.setAttribute('aria-label', I.t(state.playing ? 'pause' : (atEnd ? 'replay' : 'play')));
   }
 
+  function updateSpeedButton() {
+    var text = String(state.speed).replace('.', F().d(0.5, 1).charAt(1)) + '×';
+    dom.speed.textContent = text;
+    dom.speed.setAttribute('aria-label', I.t('speed.label', text));
+  }
+
   function nextEventTime(from) {
     for (var i = 0; i < state.eventTimes.length; i++) {
       if (state.eventTimes[i] > from + 0.001) { return state.eventTimes[i]; }
-    }
-    return null;
-  }
-
-  function prevEventTime(from) {
-    for (var i = state.eventTimes.length - 1; i >= 0; i--) {
-      if (state.eventTimes[i] < from - 0.001) { return state.eventTimes[i]; }
     }
     return null;
   }
@@ -1305,8 +1698,15 @@
     }
   }
 
+  function cancelGlide() {
+    if (!state.glide) { return; }
+    root.cancelAnimationFrame(state.glide.raf);
+    state.glide = null;
+  }
+
   function play() {
     if (state.playing) { return; }
+    cancelGlide();
     if (state.t >= state.run.viewEnd - 0.001) { setTime(0); }
     state.playing = true;
     updatePlayButton();
@@ -1324,9 +1724,68 @@
 
   function jump(time) {
     pause(false);
+    cancelGlide();
     setTime(time);
     updatePlayButton();
     writeHash();
+  }
+
+  function glideFrame(now) {
+    var g = state.glide;
+    if (!g) { return; }
+    var p = clamp((now - g.start) / GLIDE_MS, 0, 1);
+    var eased = 1 - Math.pow(1 - p, 3);
+    if (p >= 1) {
+      state.glide = null;
+      setTime(g.to);
+      updatePlayButton();
+      writeHash();
+      return;
+    }
+    setTime(g.from + (g.to - g.from) * eased);
+    g.raf = root.requestAnimationFrame(glideFrame);
+  }
+
+  function goToMoment(index, animate) {
+    var i = clamp(index, 0, state.moments.length - 1);
+    var target = state.moments[i].t;
+    pause(false);
+    cancelGlide();
+    if (!animate || state.reduced || Math.abs(target - state.t) < 0.5) {
+      jump(target);
+      return;
+    }
+    state.glide = { index: i, from: state.t, to: target, start: root.performance.now(), raf: 0 };
+    updateMomentUI(false);
+    state.glide.raf = root.requestAnimationFrame(glideFrame);
+  }
+
+  function stepNext() {
+    var i = shownIndex();
+    goToMoment(i >= state.moments.length - 1 ? 0 : i + 1, true);
+  }
+
+  function stepPrev() {
+    var i = shownIndex();
+    if (!state.glide && state.t > state.moments[i].t + 0.5) {
+      goToMoment(i, true);
+    } else if (i > 0) {
+      goToMoment(i - 1, true);
+    }
+  }
+
+  /*
+   * On phones the stepper sticks to the lower screen edge and can be tapped
+   * before the card has scrolled in. A tap then brings the card into view.
+   * It never pulls the reader back up from the chart further down.
+   */
+  function revealCard() {
+    var bar = dom.prev.parentNode;
+    if (root.getComputedStyle(bar).position !== 'sticky') { return; }
+    var card = dom.card.getBoundingClientRect();
+    var visible = (root.innerHeight || doc.documentElement.clientHeight) - bar.getBoundingClientRect().height;
+    if (card.top < visible - 96) { return; }
+    root.scrollTo({ top: root.pageYOffset + card.top - 72, behavior: state.reduced ? 'auto' : 'smooth' });
   }
 
   /* ---------------------------------------------------------------- */
@@ -1360,22 +1819,37 @@
   function renderRun() {
     var run = state.run;
     syncControls();
+    renderBrief();
     renderVerdict();
-    buildCharts();
-    renderRuler();
-    renderPhases();
+    renderMoments();
+    renderSplit();
     renderPods();
-    renderNowSkeleton();
     renderLog();
     renderScore();
     renderManifest();
     dom.scrub.max = String(run.viewEnd / TICK);
     dom.clockEnd.textContent = I.t('clock.of', F().clock(run.viewEnd));
+    applyView();
   }
 
+  function resetPlayhead(time) {
+    state.tick = -1;
+    state.second = -1;
+    state.momentShown = -1;
+    state.currentEventTime = null;
+    setTime(time);
+    updatePlayButton();
+  }
+
+  /*
+   * Loads a run. Every run starts parked on its first key moment and on the
+   * metric that explains it; nothing plays by itself. opts.keepView leaves the
+   * open tab alone, opts.t restores an exact time from the URL.
+   */
   function setConfig(next, opts) {
     opts = opts || {};
     pause(false);
+    cancelGlide();
     var merged = {};
     var base = state.cfg || {};
     ['strategy', 'scenario', 'traffic', 'drain'].forEach(function (k) {
@@ -1385,25 +1859,27 @@
     state.cfg = { strategy: norm.strategy, scenario: norm.scenario, traffic: norm.traffic, drain: norm.drain };
     state.run = getRun(state.cfg);
     state.cmp = getCompare(state.cfg);
+    state.moments = buildMoments(state.run);
+    state.focus = focusOf(state.run);
     var times = {};
     state.eventTimes = [];
     state.run.events.forEach(function (e) {
       if (e.t <= state.run.viewEnd && !times[e.t]) { times[e.t] = true; state.eventTimes.push(e.t); }
     });
     state.eventTimes.sort(function (a, b) { return a - b; });
+    var syn = state.run.series.rpsSyn;
+    state.hasSyn = false;
+    for (var i = 0; i < syn.length && !state.hasSyn; i++) { state.hasSyn = syn[i] > 0; }
+    if (!opts.keepView || !state.view) { state.view = state.focus; }
     renderRun();
-    state.tick = -1;
-    state.second = -1;
-    state.currentEventTime = null;
-    setTime(opts.t != null ? opts.t : parkTime(state.run, opts.park));
-    updatePlayButton();
+    resetPlayhead(opts.t != null ? opts.t : 0);
     if (opts.write !== false) { writeHash(); }
   }
 
   function loadPreset(id, opts) {
     var preset = presetById(id);
     if (!preset || !state.ready) { return false; }
-    setConfig(preset.cfg, { park: preset.park });
+    setConfig(preset.cfg);
     if (opts && opts.scroll) {
       dom.frame.scrollIntoView({ block: 'start', behavior: state.reduced ? 'auto' : 'smooth' });
     }
@@ -1417,19 +1893,17 @@
   function refreshTexts() {
     if (!state.ready) { return; }
     renderPresets();
-    renderLegends();
+    renderLegend();
     renderAssumptions();
     renderRun();
-    state.tick = -1;
-    state.second = -1;
-    setTime(state.t);
-    updatePlayButton();
+    updateSpeedButton();
+    resetPlayhead(state.t);
   }
 
   function refreshTheme() {
     if (!state.ready) { return; }
     state.colors = null;
-    buildCharts();
+    buildChart();
   }
 
   /* ---------------------------------------------------------------- */
@@ -1437,16 +1911,17 @@
   /* ---------------------------------------------------------------- */
 
   function seekFromPointer(e) {
-    var rect = dom.stack.getBoundingClientRect();
+    var rect = dom.chartWrap.getBoundingClientRect();
     var x = e.clientX - rect.left - state.plot.left;
     var frac = clamp(x / state.plot.width, 0, 1);
     var ticks = state.run.viewEnd / TICK;
+    cancelGlide();
     setTime(Math.round(frac * ticks) * TICK);
     updatePlayButton();
   }
 
   function insidePlot(e) {
-    var rect = dom.stack.getBoundingClientRect();
+    var rect = dom.chartWrap.getBoundingClientRect();
     var x = e.clientX - rect.left - state.plot.left;
     return x >= -8 && x <= state.plot.width + 8;
   }
@@ -1456,6 +1931,8 @@
       var b = e.target.closest('.preset');
       if (b) { loadPreset(b.dataset.preset); }
     });
+
+    dom.paramsToggle.addEventListener('click', function () { setParams(!state.paramsOpen); });
 
     dom.controls.addEventListener('change', function (e) {
       var name = e.target.name;
@@ -1469,41 +1946,54 @@
     });
     dom.controls.addEventListener('submit', function (e) { e.preventDefault(); });
 
+    dom.prev.addEventListener('click', function () { stepPrev(); revealCard(); });
+    dom.next.addEventListener('click', function () { stepNext(); revealCard(); });
+    dom.moments.addEventListener('click', function (e) {
+      var b = e.target.closest('.moment-chip');
+      if (b) { goToMoment(Number(b.dataset.index), true); }
+    });
+
     dom.play.addEventListener('click', function () {
       if (state.playing) { pause(true); } else { play(); }
     });
-    dom.prev.addEventListener('click', function () {
-      var t = prevEventTime(state.t);
-      jump(t == null ? 0 : t);
-    });
-    dom.next.addEventListener('click', function () {
-      var t = nextEventTime(state.t);
-      jump(t == null ? state.run.viewEnd : t);
-    });
-    dom.speed.addEventListener('change', function (e) {
-      state.speed = Number(e.target.value) || 1;
+    dom.speed.addEventListener('click', function () {
+      state.speed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
+      updateSpeedButton();
       schedule();
     });
     dom.scrub.addEventListener('input', function () {
       pause(false);
+      cancelGlide();
       setTime(Number(dom.scrub.value) * TICK);
       updatePlayButton();
     });
     dom.scrub.addEventListener('change', writeHash);
 
+    dom.tabs.addEventListener('click', function (e) {
+      var tab = e.target.closest('[role="tab"]');
+      if (tab) { setView(tab.dataset.view); }
+    });
+    dom.tabs.addEventListener('keydown', function (e) {
+      var i = VIEWS.indexOf(state.view);
+      var n = VIEWS.length;
+      var to = e.key === 'ArrowRight' ? (i + 1) % n
+        : e.key === 'ArrowLeft' ? (i + n - 1) % n
+          : e.key === 'Home' ? 0
+            : e.key === 'End' ? n - 1 : -1;
+      if (to < 0) { return; }
+      e.preventDefault();
+      setView(VIEWS[to], { focus: true });
+    });
+
     dom.log.addEventListener('click', function (e) {
       var b = e.target.closest('.log-jump');
       if (b) { jump(Number(b.dataset.t)); }
-    });
-    dom.ruler.addEventListener('click', function (e) {
-      var m = e.target.closest('.marker');
-      if (m) { jump(Number(m.dataset.t)); }
     });
     dom.scorecard.addEventListener('click', function (e) {
       var b = e.target.closest('.score-pick');
       if (b && b.dataset.strategy !== state.cfg.strategy) {
         var id = b.dataset.strategy;
-        setConfig({ strategy: id });
+        setConfig({ strategy: id }, { keepView: true });
         var again = dom.scorecard.querySelector('[data-strategy="' + id + '"]');
         if (again) { again.focus({ preventScroll: true }); }
       }
@@ -1511,7 +2001,7 @@
 
     /* Keyboard: only while focus is inside the lab frame. */
     dom.frame.addEventListener('keydown', function (e) {
-      if (e.metaKey || (e.ctrlKey && !e.altKey)) { return; }
+      if (e.metaKey || e.altKey || e.ctrlKey) { return; }
       var tag = e.target.tagName;
       if (tag === 'TEXTAREA' || (tag === 'INPUT' && e.target.type === 'text')) { return; }
       if (e.key === 'k' || e.key === 'K') {
@@ -1519,38 +2009,43 @@
         if (state.playing) { pause(true); } else { play(); }
       } else if (e.key === 'j' || e.key === 'J' || e.key === '[') {
         e.preventDefault();
-        dom.prev.click();
+        stepPrev();
       } else if (e.key === 'l' || e.key === 'L' || e.key === ']') {
         e.preventDefault();
-        dom.next.click();
+        stepNext();
       }
     });
 
-    /* Pointer scrubbing on the track stack. Touch only seeks on a tap or a
+    /* Pointer scrubbing on the chart. Touch only seeks on a tap or a
        horizontal drag, so vertical page scrolling keeps working. */
     var drag = null;
-    dom.stack.addEventListener('pointerdown', function (e) {
+    dom.chartWrap.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) { return; }
-      if (e.target.closest('.track-head, .marker, .legend') || !insidePlot(e)) { return; }
+      var pin = e.target.closest('.pin');
+      if (pin) {
+        goToMoment(Number(pin.dataset.index), true);
+        return;
+      }
+      if (!state.chart || !insidePlot(e)) { return; }
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: e.pointerType !== 'touch' };
       if (drag.active) {
         pause(false);
-        try { dom.stack.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+        try { dom.chartWrap.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
         seekFromPointer(e);
         e.preventDefault();
       }
     });
-    dom.stack.addEventListener('pointermove', function (e) {
+    dom.chartWrap.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) { return; }
       if (!drag.active) {
         if (Math.abs(e.clientX - drag.x) < 8) { return; }
         drag.active = true;
         pause(false);
-        try { dom.stack.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+        try { dom.chartWrap.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
       }
       seekFromPointer(e);
     });
-    dom.stack.addEventListener('pointerup', function (e) {
+    dom.chartWrap.addEventListener('pointerup', function (e) {
       if (!drag || e.pointerId !== drag.id) { return; }
       if (!drag.active && Math.abs(e.clientX - drag.x) < 8 && Math.abs(e.clientY - drag.y) < 8) {
         pause(false);
@@ -1559,7 +2054,7 @@
       drag = null;
       writeHash();
     });
-    dom.stack.addEventListener('pointercancel', function () { drag = null; });
+    dom.chartWrap.addEventListener('pointercancel', function () { drag = null; });
 
     root.addEventListener('hashchange', function () {
       var h = readHash();
@@ -1571,11 +2066,11 @@
       if (pending) { return; }
       pending = root.requestAnimationFrame(function () {
         pending = 0;
-        resizeCharts();
+        resizeChart();
       });
     }
     if (root.ResizeObserver) {
-      new root.ResizeObserver(scheduleResize).observe(dom.stack);
+      new root.ResizeObserver(scheduleResize).observe(dom.chartWrap);
     }
     root.addEventListener('resize', scheduleResize);
 
@@ -1593,9 +2088,7 @@
     /* Canvas text needs the fonts; redraw once they are available. */
     if (doc.fonts && doc.fonts.load) {
       Promise.all([doc.fonts.load('500 11px "Martian Mono"'), doc.fonts.load('16px "Schibsted Grotesk"')]).then(function () {
-        buildCharts();
-        renderRuler();
-        renderPhases();
+        buildChart();
       }, function () { /* fallback fonts stay in place */ });
     }
   }
@@ -1615,49 +2108,64 @@
     ensureModel();
 
     dom.presets = $('presets');
+    dom.question = $('brief-question');
+    dom.setup = $('brief-setup');
+    dom.paramsToggle = $('params-toggle');
     dom.controls = $('lab-controls');
-    dom.hint = $('ctl-hint');
     dom.verdict = $('verdict');
     dom.verdictIcon = $('verdict-icon');
     dom.verdictState = $('verdict-state');
     dom.verdictHeadline = $('verdict-headline');
     dom.verdictDetail = $('verdict-detail');
     dom.verdictFigures = $('verdict-figures');
-    dom.play = $('btn-play');
     dom.prev = $('btn-prev');
     dom.next = $('btn-next');
-    dom.speed = dom.frame.querySelector('.speed');
+    dom.nextLabel = $('btn-next-label');
+    dom.nextIcon = $('btn-next-icon');
+    dom.moments = $('moments');
+    dom.stepCount = $('step-count');
+    dom.card = $('moment-card');
+    dom.cardIcon = $('moment-icon');
+    dom.cardStep = $('moment-step');
+    dom.cardTitle = $('moment-title');
+    dom.cardText = $('moment-text');
+    dom.cardNotes = $('moment-notes');
+    dom.split = $('split');
+    dom.splitTime = $('split-time');
+    dom.play = $('btn-play');
+    dom.speed = $('btn-speed');
     dom.scrub = $('scrub');
     dom.clock = $('clock');
     dom.clockEnd = $('clock-end');
-    dom.transportPhase = $('transport-phase');
-    dom.stack = $('stack');
-    dom.ruler = $('ruler');
+    dom.tabs = $('view-tabs');
+    dom.tab = {};
+    dom.tabNote = {};
+    VIEWS.forEach(function (id) {
+      dom.tab[id] = $('tab-' + id);
+      dom.tabNote[id] = dom.tab[id].querySelector('.tab-note');
+    });
+    dom.viewChart = $('view-chart');
+    dom.viewPods = $('view-pods');
+    dom.viewCompare = $('view-compare');
+    dom.chartTitle = $('chart-title');
+    dom.chartUnit = $('chart-unit');
+    dom.chartFocus = $('chart-focus');
+    dom.readout = $('readout');
+    dom.chartWrap = $('chart-wrap');
+    dom.pins = $('pins');
+    dom.chart = $('chart');
     dom.phases = $('phases');
+    dom.ruler = $('ruler');
     dom.pods = $('pods');
     dom.podLegend = $('pod-legend');
-    dom.seriesLegend = $('series-legend');
-    dom.chartTraffic = $('chart-traffic');
-    dom.chartErrors = $('chart-errors');
-    dom.chartLatency = $('chart-latency');
-    dom.chartSaturation = $('chart-saturation');
-    dom.readTraffic = $('read-traffic');
-    dom.readErrors = $('read-errors');
-    dom.readLatency = $('read-latency');
-    dom.readSaturation = $('read-saturation');
-    dom.gridlines = $('gridlines');
-    dom.flag = $('playhead-flag');
-    dom.now = $('now');
     dom.log = $('log');
+    dom.scoreSummary = $('score-summary');
     dom.scorecard = $('scorecard');
     dom.manifest = $('manifest');
     dom.manifestFile = $('manifest-file');
     dom.assumptions = $('assumptions');
 
-    /* Two small containers the markup does not carry. */
-    dom.scoreSummary = el('p', 'score-summary');
-    dom.scoreSummary.setAttribute('role', 'status');
-    dom.scorecard.parentNode.insertBefore(dom.scoreSummary, dom.scorecard);
+    /* One small container the markup does not carry. */
     dom.manifestLegend = el('p', 'code-legend');
     dom.manifest.parentNode.appendChild(dom.manifestLegend);
 
@@ -1667,15 +2175,20 @@
 
     state.ready = true;
     renderPresets();
-    renderLegends();
+    renderLegend();
     renderAssumptions();
+    setParams(false);
+    updateSpeedButton();
     wire();
 
     var fromHash = readHash();
     if (fromHash) {
       setConfig(fromHash.cfg, { t: fromHash.t, write: false });
+      requestAnimationFrame(function () {
+        dom.frame.scrollIntoView({ behavior: 'instant', block: 'start' });
+      });
     } else {
-      setConfig(PRESETS[0].cfg, { park: PRESETS[0].park, write: false });
+      setConfig(PRESETS[0].cfg, { write: false });
     }
     return true;
   }
@@ -1691,11 +2204,29 @@
     /* The verdict for any configuration, without touching the page. */
     verdictOf: function (cfg) {
       ensureModel();
-      return verdictFor(getRun(cfg), true);
+      return verdictFor(getRun(Sim.normalizeConfig(cfg)), true);
+    },
+    /* The key moments of any configuration in the current language, without touching the page. */
+    momentsOf: function (cfg) {
+      ensureModel();
+      var run = getRun(Sim.normalizeConfig(cfg));
+      return buildMoments(run).map(function (m) {
+        var tx = momentText(m, run);
+        return { t: m.t, kind: m.kind, level: m.level, label: tx.label, title: tx.title, text: tx.text, notes: tx.notes };
+      });
+    },
+    /* The metric a configuration opens on. */
+    focusOf: function (cfg) {
+      ensureModel();
+      return focusOf(getRun(Sim.normalizeConfig(cfg)));
     },
     /* Read-only view for tests and the command palette. */
     snapshot: function () {
-      return state.ready ? { key: keyOf(state.cfg), t: state.t, playing: state.playing, viewEnd: state.run.viewEnd, plot: state.plot, reduced: state.reduced } : null;
+      return state.ready ? {
+        key: keyOf(state.cfg), t: state.t, playing: state.playing, viewEnd: state.run.viewEnd, plot: state.plot,
+        reduced: state.reduced, view: state.view, focus: state.focus, moment: shownIndex(), moments: state.moments.length,
+        speed: state.speed, paramsOpen: state.paramsOpen
+      } : null;
     }
   };
 }(typeof globalThis !== 'undefined' ? globalThis : this));

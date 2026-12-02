@@ -1172,7 +1172,12 @@
 
     /* Sandbox: one conceptual flow per case study. `src` points at the
      * sentence a stage is taken from; `fault` is the guardrail that halts
-     * the run at the gate stage `at` while the fault switch is on. */
+     * the run at the gate stage `at` while the fault switch is on.
+     * `scene` is the wording of the system schematic that schematic.js
+     * draws: `zones` are the short names of the seven stages (a `|` breaks
+     * the name into two lines), `parts` name the drawn components in the
+     * words of the case study, `flag` is the item the guardrail holds back
+     * and `protect` says what stays untouched behind it. */
     sims: [
       {
         slug: 'network-source-of-truth-idoit',
@@ -1191,6 +1196,30 @@
           label: { de: 'Pflegeweg eines Feldes ist unklar', en: 'Maintenance path of a field is unclear' },
           message: { de: 'Die Daten werden nicht zur Grundlage für Automatisierung, solange Bedeutung und Pflegeweg offen sind.', en: 'The data does not become a basis for automation while meaning and maintenance path are open.' },
           src: { field: 'constraints', index: 2 }
+        },
+        scene: {
+          kind: 'nsot',
+          zones: [
+            { de: 'Verteilte Quellen', en: 'Scattered sources' },
+            { de: 'Fachlich sortieren', en: 'Sort conceptually' },
+            { de: 'Objekte &|Beziehungen', en: 'Objects &|relationships' },
+            { de: 'Pflegeweg &|Validierung', en: 'Ownership &|validation' },
+            { de: 'i-doit|Source of Truth', en: 'i-doit|Source of Truth' },
+            { de: 'Automatisierung,|nachgelagert', en: 'Automation,|downstream' },
+            { de: 'Belastbare|Datenbasis', en: 'Reliable data|foundation' }
+          ],
+          parts: {
+            sources: [{ de: 'Systeme', en: 'Systems' }, { de: 'Exporte', en: 'Exports' }, { de: 'Pflegekontexte', en: 'Maintenance contexts' }],
+            bins: [{ de: 'Gerät', en: 'Device' }, { de: 'Beziehung', en: 'Relationship' }, { de: 'Betriebsnotiz', en: 'Operations note' }, { de: 'Attribut', en: 'Attribute' }],
+            object: { de: 'Objekt', en: 'Object' },
+            relation: { de: 'Beziehung', en: 'Relationship' },
+            store: [{ de: 'Datenmodell', en: 'Data model' }, { de: 'Pflegeprozess', en: 'Maintenance process' }, { de: 'Schnittstellen', en: 'Interfaces' }],
+            tools: ['REST API', 'Ansible'],
+            uses: [{ de: 'Betrieb', en: 'Operations' }, { de: 'Dokumentation', en: 'Documentation' }, { de: 'Automatisierung', en: 'Automation' }]
+          },
+          flag: { de: 'Feld: Pflegeweg unklar', en: 'Field: path unclear' },
+          protect: { de: 'i-doit und die Automatisierung bleiben unberührt.', en: 'i-doit and the automation stay untouched.' },
+          shield: [4, 5]
         }
       },
       {
@@ -1210,6 +1239,40 @@
           label: { de: 'Inventardaten sind nicht plausibel', en: 'Inventory data is not plausible' },
           message: { de: 'Die Eingabe wird zurückgewiesen; es folgt weder Abfrage noch Änderung.', en: 'The input is rejected; neither query nor change follows.' },
           src: { field: 'constraints', index: 2 }
+        },
+        scene: {
+          kind: 'ansible',
+          zones: [
+            { de: 'Wiederkehrende|Aufgabe', en: 'Recurring task' },
+            { de: 'Nach Risiko|sortieren', en: 'Sort by risk' },
+            { de: 'Inventardaten|validieren', en: 'Validate|inventory data' },
+            { de: 'Vorabprüfung', en: 'Pre-check' },
+            { de: 'Kleines Playbook', en: 'Small playbook' },
+            { de: 'Zustand prüfen', en: 'Verify the state' },
+            { de: 'Nachvollziehbarer|Change', en: 'Traceable|change' }
+          ],
+          parts: {
+            taskRow: { de: 'Aufgabe', en: 'Task' },
+            inputRow: { de: 'Eingabe', en: 'Input' },
+            tasks: [{ de: 'Abfragen', en: 'Queries' }, { de: 'Änderungen', en: 'Changes' }],
+            inputs: [{ de: 'Inventardaten', en: 'Inventory data' }, 'Git · YAML'],
+            lanes: [
+              { text: { de: 'sicher standardisierbar', en: 'safe to standardize' }, to: { de: 'automatisieren', en: 'automate' } },
+              { text: { de: 'braucht bewusste Prüfung', en: 'needs deliberate review' }, to: { de: 'bleibt manuell', en: 'stays manual' } }
+            ],
+            subs: [
+              { de: 'nur lesend', en: 'read-only' },
+              { de: 'klein · prüfbar', en: 'small · verifiable' },
+              { de: 'erwarteter Zustand', en: 'expected state' },
+              { de: 'dokumentiert · prüfbar', en: 'documented · verifiable' }
+            ],
+            ops: [{ de: 'lesen', en: 'read' }, { de: 'ändern', en: 'change' }, { de: 'prüfen', en: 'verify' }],
+            devices: { de: 'Netzwerkgeräte', en: 'Network devices' },
+            vendors: 'Aruba · HPE/H3C'
+          },
+          flag: { de: 'Inventar: nicht plausibel', en: 'Inventory: not plausible' },
+          protect: { de: 'Die Netzwerkgeräte bleiben unberührt: weder Abfrage noch Änderung.', en: 'The network devices stay untouched: neither query nor change.' },
+          shield: [3, 4, 5]
         }
       },
       {
@@ -1229,6 +1292,37 @@
           label: { de: 'Annahme hält dem Test nicht stand', en: 'Assumption does not survive the test' },
           message: { de: 'Die Annahme geht zurück in die Vorbereitung, bevor daraus eine Änderung wird.', en: 'The assumption goes back into preparation before it becomes a change.' },
           src: { field: 'problem' }
+        },
+        scene: {
+          kind: 'lab',
+          zones: [
+            { de: 'Betriebsfrage|wählen', en: 'Choose the|question' },
+            { de: 'Szenario|abstrahieren', en: 'Abstract the|scenario' },
+            { de: 'Lab aufbauen', en: 'Build the lab' },
+            { de: 'Bausteine|kombinieren', en: 'Combine|building blocks' },
+            { de: 'Annahme im Lab|testen', en: 'Test the|assumption' },
+            { de: 'Dokumentieren', en: 'Document' },
+            { de: 'Vorbereitete|Änderung', en: 'Prepared|change' }
+          ],
+          parts: {
+            asks: [{ de: 'Betriebsfrage', en: 'Operational question' }, { de: 'Designannahme', en: 'Design assumption' }, { de: 'Automatisierungsidee', en: 'Automation idea' }],
+            production: { de: 'Produktion', en: 'Production' },
+            outside: { de: 'bleibt außen vor', en: 'stays outside' },
+            locked: [{ de: 'Netzpläne', en: 'Network diagrams' }, { de: 'Gerätenamen', en: 'Device names' }, { de: 'Gerätezustände', en: 'Device states' }],
+            boundary: { de: 'Abstraktionsgrenze', en: 'Abstraction boundary' },
+            lab: { de: 'Virtuelles Lab', en: 'Virtual lab' },
+            tools: ['EVE-NG', 'GNS3'],
+            core: 'Core',
+            dist: ['Dist A', 'Dist B'],
+            segments: { de: 'Segmente', en: 'Segments' },
+            docs: { de: 'Doku + Testschritte', en: 'Docs + test steps' },
+            prepared: { de: 'im Lab geprüft', en: 'tested in the lab' },
+            safe: { de: 'Produktion unberührt', en: 'Production untouched' },
+            back: { de: 'zurück in die Vorbereitung', en: 'back into preparation' }
+          },
+          flag: { de: 'Annahme hält nicht', en: 'Assumption fails' },
+          protect: { de: 'Die Annahme bleibt im Lab, die Produktion bleibt unberührt.', en: 'The assumption stays in the lab; production stays untouched.' },
+          shield: [1]
         }
       }
     ]
@@ -1319,12 +1413,30 @@
       logFaultOn: 'Störfall aktiv: {label}',
       logFaultOff: 'Störfall deaktiviert.',
       simOpenCase: 'Case Study lesen',
+      simScene: 'Systemschema',
+      simSceneAria: 'Systemschema zum Ablauf „{name}“. {state}',
+      hudIdle: 'Bereit',
+      hudRunning: 'Läuft · {i}/{n}',
+      hudPaused: 'Pausiert · {i}/{n}',
+      hudHalted: 'Guardrail-Stopp · {i}/{n}',
+      hudDone: 'Abgeschlossen · {n}/{n}',
+      hudArmed: 'Störfall aktiv',
+      capIdle: 'Das Schema läuft mit jeder Stufe mit. Ein Klick auf eine Stufe zeigt ihre Details.',
+      capArmed: 'Störfall aktiv: {label}. Der Prüfpunkt an Stufe {i} hält den Lauf an.',
+      capArmedLate: 'Störfall aktiv: {label}. Stufe {i} ist in diesem Lauf schon passiert; der Prüfpunkt greift beim nächsten Lauf.',
+      capHalted: 'Guardrail greift an Stufe {i}: {label}. {protect}',
+      capDone: 'Alle {n} Stufen durchlaufen. Der Prüfpunkt an Stufe {i} hat den Weg freigegeben.',
+      scStop: 'Stopp',
+      scProtected: 'Geschützt',
+      scCleared: 'Freigegeben',
+      scUntouched: 'Unberührt',
+      scKeyIdle: 'offen',
 
       caseRead: 'Case lesen',
       caseRun: 'In der Sandbox durchspielen',
       caseRunShort: 'Durchspielen',
       caseGate: 'Guardrail',
-      caseFlow: 'Ablauf in sieben Stufen, Prüfpunkt an Stufe {i}',
+      caseFlow: 'Ablauf in sieben Stufen von „{from}“ zu „{to}“, Prüfpunkt an Stufe {i}',
       caseAnon: 'Anonymisiert',
       casePrev: 'Vorherige Case Study',
       caseNext: 'Nächste Case Study',
@@ -1480,12 +1592,30 @@
       logFaultOn: 'Fault active: {label}',
       logFaultOff: 'Fault switched off.',
       simOpenCase: 'Read the case study',
+      simScene: 'System schematic',
+      simSceneAria: 'System schematic for the flow “{name}”. {state}',
+      hudIdle: 'Ready',
+      hudRunning: 'Running · {i}/{n}',
+      hudPaused: 'Paused · {i}/{n}',
+      hudHalted: 'Guardrail stop · {i}/{n}',
+      hudDone: 'Complete · {n}/{n}',
+      hudArmed: 'Fault active',
+      capIdle: 'The schematic follows every stage. Click a stage to see its details.',
+      capArmed: 'Fault active: {label}. The checkpoint at stage {i} will halt the run.',
+      capArmedLate: 'Fault active: {label}. Stage {i} has already passed in this run; the checkpoint holds on the next run.',
+      capHalted: 'Guardrail holds at stage {i}: {label}. {protect}',
+      capDone: 'All {n} stages passed. The checkpoint at stage {i} cleared the way.',
+      scStop: 'Stop',
+      scProtected: 'Protected',
+      scCleared: 'Cleared',
+      scUntouched: 'Untouched',
+      scKeyIdle: 'open',
 
       caseRead: 'Read the case',
       caseRun: 'Run it in the sandbox',
       caseRunShort: 'Run it',
       caseGate: 'Guardrail',
-      caseFlow: 'Flow in seven stages, checkpoint at stage {i}',
+      caseFlow: 'Flow in seven stages from “{from}” to “{to}”, checkpoint at stage {i}',
       caseAnon: 'Anonymized',
       casePrev: 'Previous case study',
       caseNext: 'Next case study',

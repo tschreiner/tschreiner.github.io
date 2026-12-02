@@ -39,7 +39,9 @@
     --amber: light-dark(#b45309, #f59e0b);
     --amber-ink: light-dark(#92400e, #f59e0b);
     --amber-wash: light-dark(#fdf0d9, #2e2008);
+    --on-amber: light-dark(#ffffff, #070a0f);
     --ok: light-dark(#0f6b4a, #5fd3a3);
+    --ok-wash: light-dark(#e3f5ec, #0c2b20);
     --scrim: light-dark(rgb(12 18 32 / 0.45), rgb(2 4 8 / 0.7));
     --shadow-color: light-dark(rgb(12 18 32 / 0.07), transparent);
     /* Logo plates keep their colour in both schemes: the marks need it. */
@@ -379,22 +381,26 @@
   .sim-case:hover { border-color: var(--cyan); color: var(--ink); }
   .sim-case[aria-selected="true"] { border-color: var(--cyan); background: var(--cyan-wash); color: var(--ink); }
   .sim-case-num { display: grid; place-items: center; flex: none; min-width: 2rem; height: 1.7rem; padding: 0 0.3rem; border: 1px solid currentColor; border-radius: 6px; font: 600 0.82rem/1 var(--font-mono); }
-  .sim-body { display: grid; gap: 1.25rem; padding: clamp(1rem, 0.7rem + 1.4vw, 1.75rem); border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+  .sim-body { display: grid; gap: 1.1rem; padding: clamp(1rem, 0.7rem + 1.4vw, 1.75rem); border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
   .sim-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
   .sim-name { font-size: 1.4rem; }
 
-  .sim-track { display: grid; gap: 0; }
+  /* Seven columns at every width. Below 62rem the rail is a compact row of
+   * glyph buttons; the stage names then stand in the schematic underneath. */
+  .sim-track { --glyph: 34px; --link-gap: 5px; --node-pad: 0.35rem; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; }
   .sim-stage { position: relative; --p: 0; }
   .sim-node {
-    display: flex; align-items: center; gap: 0.85rem; width: 100%; min-height: 60px; padding: 0.4rem 0.5rem 0.4rem 0;
-    border: 0; border-radius: 10px; background: transparent; color: var(--ink); text-align: left;
+    display: flex; flex-direction: column; align-items: center; justify-content: start; gap: 0.35rem; width: 100%; min-height: 52px; padding: var(--node-pad) 0;
+    border: 0; border-radius: 10px; background: transparent; color: var(--ink); text-align: center;
   }
+  /* Marks the inspected stage while its name is not on show. */
+  .sim-node[aria-pressed="true"]::after { content: ""; width: 1rem; height: 3px; border-radius: 2px; background: var(--ink); }
   .sim-glyph {
-    position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+    position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: var(--glyph); height: var(--glyph);
     border: 1.5px solid var(--line-2); border-radius: 50%; background: var(--layer-1); color: var(--ink-3);
     transition: border-color 0.2s, background-color 0.2s, color 0.2s;
   }
-  .sim-glyph .ico { width: 20px; height: 20px; }
+  .sim-glyph .ico { width: 16px; height: 16px; }
   /* Checkpoints read as guardrails even before a run. */
   .sim-stage[data-kind="gate"] .sim-glyph { border-color: var(--amber); color: var(--amber-ink); }
   .sim-stage[data-kind="gate"] .sim-kind { color: var(--amber-ink); }
@@ -406,13 +412,14 @@
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
     opacity: 0;
   }
-  .sim-text { display: grid; gap: 0.1rem; min-width: 0; }
+  .sim-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sim-kind { font: 500 0.74rem/1.4 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); }
   .sim-label { font-weight: 600; line-height: 1.25; color: var(--ink-2); }
   /* Connector to the next stage */
   .sim-stage:not(:last-child)::after {
-    content: ""; position: absolute; left: 21px; top: 52px; bottom: -8px; width: 2px;
-    background: linear-gradient(to bottom, var(--cyan) calc(var(--p) * 100%), var(--line-2) 0);
+    content: ""; position: absolute; top: calc(var(--node-pad) + var(--glyph) / 2 - 1px); height: 2px;
+    left: calc(50% + var(--glyph) / 2 + var(--link-gap)); right: calc(-50% + var(--glyph) / 2 + var(--link-gap));
+    background: linear-gradient(to right, var(--cyan) calc(var(--p) * 100%), var(--line-2) 0);
   }
   .sim-node:hover .sim-glyph { border-color: var(--cyan); }
   .sim-node[aria-pressed="true"] .sim-label { color: var(--ink); text-decoration: underline; text-decoration-color: var(--cyan); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
@@ -422,29 +429,164 @@
   .sim-stage[data-state="done"] .sim-glyph { border-color: var(--cyan); background: var(--cyan-wash); color: var(--cyan); }
   .sim-stage[data-state="halted"] .sim-glyph { border-color: var(--amber); background: var(--amber-wash); color: var(--amber-ink); }
   .sim-stage[data-state="halted"] .sim-label { color: var(--amber-ink); }
-  .sim-stage[data-state="halted"]::after, .sim-stage[data-state="skipped"]::after { background: repeating-linear-gradient(to bottom, var(--line-2) 0 4px, transparent 4px 8px); }
+  .sim-stage[data-state="halted"]::after, .sim-stage[data-state="skipped"]::after { background: repeating-linear-gradient(to right, var(--line-2) 0 4px, transparent 4px 8px); }
   .sim-stage[data-state="skipped"] .sim-glyph { border-style: dashed; border-color: var(--line-2); color: var(--ink-3); }
   .sim-stage[data-state="skipped"] .sim-label, .sim-stage[data-state="skipped"] .sim-kind { color: var(--ink-3); }
 
   @media (min-width: 62rem) {
     .sim-cases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .sim-track { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-    .sim-node { flex-direction: column; align-items: center; justify-content: start; gap: 0.6rem; padding: 0.4rem 0.3rem; text-align: center; height: 100%; }
-    .sim-text { justify-items: center; }
-    .sim-label { font-size: 0.92rem; }
-    .sim-stage:not(:last-child)::after {
-      left: calc(50% + 30px); right: calc(-50% + 30px); top: 28px; bottom: auto; width: auto; height: 2px;
-      background: linear-gradient(to right, var(--cyan) calc(var(--p) * 100%), var(--line-2) 0);
-    }
-    .sim-stage[data-state="halted"]::after, .sim-stage[data-state="skipped"]::after { background: repeating-linear-gradient(to right, var(--line-2) 0 4px, transparent 4px 8px); }
+    .sim-track { --glyph: 38px; --link-gap: 8px; --node-pad: 0.35rem; }
+    .sim-glyph .ico { width: 18px; height: 18px; }
   }
 
   .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; }
+  .sim-controls [data-sim="play"] { min-width: 8.75rem; justify-content: center; }
   .sim-controls .switch { margin-left: 0.4rem; }
   .sim-status { min-height: 1.6em; padding-left: 0.8rem; border-left: 3px solid var(--line-2); font-weight: 600; }
   .sim-status[data-tone="ok"] { border-color: var(--ok); }
   .sim-status[data-tone="warn"] { border-color: var(--amber); }
   .sim[data-status="running"] .sim-status { border-color: var(--cyan); }
+
+  /* System schematic. schematic.js draws one SVG per flow; every state is an
+   * attribute (data-state, data-gate on a cell, data-fault and data-status
+   * on the figure), so both colour schemes and the fault look are token
+   * swaps in here. Sizes inside .sc are SVG units and scale with the box. */
+  .sim-viz { display: grid; gap: 0.6rem; min-width: 0; }
+  .sim-viz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; min-height: 1.9rem; }
+  .sim-viz-hud { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .sim-viz[data-status="running"] [data-viz-hud] { border-color: var(--cyan); background: var(--cyan-wash); color: var(--ink); }
+  .sim-viz[data-status="done"] [data-viz-hud] { border-color: var(--ok); color: var(--ok); }
+  .sim-viz[data-status="halted"] [data-viz-hud] { border-color: var(--amber); background: var(--amber); color: var(--on-amber); }
+  .sim-viz-canvas {
+    padding: clamp(0rem, -0.7rem + 2.6vw, 0.6rem); border: 1px solid var(--line); border-radius: 10px;
+    background: radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 20px 20px var(--bg);
+    transition: border-color 0.2s;
+  }
+  .sim-viz[data-fault="armed"] .sim-viz-canvas, .sim-viz[data-fault="halted"] .sim-viz-canvas { border-color: var(--amber); }
+  .sim-viz-cap { min-height: 1.5em; font-size: 0.9rem; color: var(--ink-2); }
+  .sim-viz[data-fault="armed"] .sim-viz-cap, .sim-viz[data-fault="late"] .sim-viz-cap, .sim-viz[data-fault="halted"] .sim-viz-cap { color: var(--amber-ink); }
+  .sim-viz[data-status="done"] .sim-viz-cap { color: var(--ok); }
+  @media (max-width: 64rem) {
+    .sim-viz-cap { min-height: 3.2em; }
+  }
+  @media (max-width: 56rem) {
+    .sim-status { min-height: 3.2em; }
+  }
+  @media (max-width: 32rem) {
+    .sim-viz-head { min-height: 3.15rem; align-content: start; }
+    .sim-viz-cap { min-height: 4.8em; }
+  }
+  @media (max-width: 22.5rem) {
+    .sim-status { min-height: 4.8em; }
+    .sim-viz-cap { min-height: 6.4em; }
+  }
+
+  .sc { display: block; width: 100%; height: auto; margin-inline: auto; }
+  .sc[data-cols="4"] { max-width: 56rem; }
+  .sc[data-cols="2"] { max-width: 25rem; }
+  .sc text { stroke: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
+
+  /* A cell takes its colours from these properties; states only swap them. */
+  .sc-cell {
+    --c-edge: var(--line-2); --c-fill: var(--layer-1); --c-line: var(--ink-3); --c-ink: var(--ink-2);
+    --c-name: var(--ink); --c-soft: var(--ink-3); --c-acc: var(--ink-2); --c-acct: var(--ink-2);
+    cursor: pointer;
+  }
+  .sc-cell[data-state="active"] { --c-edge: var(--cyan); --c-fill: var(--cyan-wash); --c-line: var(--ink-2); --c-ink: var(--ink); --c-soft: var(--ink-2); --c-acc: var(--cyan); --c-acct: var(--cyan-strong); }
+  .sc-cell[data-state="done"] { --c-edge: var(--cyan); --c-acc: var(--cyan); --c-acct: var(--cyan-strong); }
+  .sc-cell[data-state="skipped"] { --c-line: var(--line-2); --c-ink: var(--ink-3); --c-name: var(--ink-3); --c-acc: var(--line-2); --c-acct: var(--ink-3); }
+  /* Checkpoints read as guardrails even before a run. */
+  .sc-gate[data-gate="idle"], .sc-gate[data-gate="armed"] { --c-acc: var(--amber); --c-acct: var(--amber-ink); }
+  .sc-gate[data-gate="armed"] { --c-edge: var(--amber); --c-fill: var(--amber-wash); --c-line: var(--ink-2); --c-ink: var(--ink); }
+  .sc-cell[data-state="halted"] { --c-edge: var(--amber); --c-fill: var(--amber-wash); --c-line: var(--ink-2); --c-ink: var(--ink); --c-acc: var(--amber); --c-acct: var(--amber-ink); }
+  /* Verified: a cleared checkpoint at once, the whole path when the run is through. */
+  .sc-gate[data-gate="pass"], .sim-viz[data-status="done"] .sc-cell { --c-edge: var(--ok); --c-acc: var(--ok); --c-acct: var(--ok); }
+  /* What the guardrail keeps untouched while the fault is on. */
+  .sim-viz[data-fault="armed"] .sc-shielded, .sim-viz[data-fault="halted"] .sc-shielded { --c-edge: var(--ok); }
+
+  .sc-box { fill: var(--c-fill); stroke: var(--c-edge); stroke-width: 1.25; transition: fill 0.2s, stroke 0.2s; }
+  .sc-cell[data-state="active"] .sc-box, .sc-cell[data-state="halted"] .sc-box, .sc-gate[data-gate="armed"] .sc-box { stroke-width: 2; }
+  .sc-cell[data-state="skipped"] .sc-box { stroke-dasharray: 3 4; }
+  .sim-viz[data-fault="armed"] .sc-shielded .sc-box, .sim-viz[data-fault="halted"] .sc-shielded .sc-box { stroke-dasharray: 6 4; stroke-width: 1.5; }
+  .sc-mark { fill: none; stroke: var(--line-2); stroke-width: 1.5; }
+  .sc-cell[data-selected] .sc-mark { stroke: var(--ink); }
+  .sc-no { font: 500 9.5px var(--font-mono); letter-spacing: 0.06em; fill: var(--c-soft); }
+  .sc-name { font: 600 13px var(--font-display); font-stretch: 84%; fill: var(--c-name); }
+  .sc-t { font: 500 10.5px var(--font-body); fill: var(--c-ink); }
+  .sc-mono { font-family: var(--font-mono); font-size: 10px; }
+  .sc-small { font-size: 10.5px; }
+  .sc-strong { font-weight: 700; }
+  .sc-soft { fill: var(--c-soft); }
+  .sc-acct { fill: var(--c-acct); }
+  .sc-cap { font: 500 9.5px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--c-soft); }
+
+  .sc-body :where(rect, path, circle, ellipse) { fill: none; stroke: var(--c-line); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .sc-body .sc-acc { stroke: var(--c-acc); stroke-width: 1.5; }
+  .sc-body .sc-accf { fill: var(--c-acc); stroke: none; }
+  .sc-body .sc-dash { stroke-dasharray: 3 3; }
+  .sc-body .sc-cover { fill: var(--c-fill); }
+  .sc-body .sc-dots { stroke-width: 2; }
+  .sc-body .sc-bound { stroke: var(--c-acc); stroke-width: 1.5; stroke-dasharray: 6 3; }
+  .sc-body .sc-prod-box { stroke-dasharray: 2 3; }
+  .sc-body .sc-prod-lock { stroke: var(--c-ink); stroke-width: 1.4; }
+  .sc-body .sc-shield { fill: var(--c-fill); stroke: var(--c-acc); stroke-width: 1.75; }
+  .sc-body .sc-shield-mark { stroke: var(--c-acc); stroke-width: 2; }
+  .sc-body .sc-shield-bar { fill: var(--on-amber); stroke: none; }
+  .sc-gate[data-gate="halt"] .sc-shield { fill: var(--amber); }
+  .sc-body .sc-flag-box { fill: var(--layer-1); stroke: var(--amber); stroke-width: 1.5; }
+  .sc-flag-t { fill: var(--amber-ink); }
+  .sc-body .sc-stop-box { fill: var(--amber); stroke: none; }
+  .sc-stop-t { font: 700 10.5px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; fill: var(--on-amber); }
+  .sc-body .sc-back-arrow { stroke: var(--amber); stroke-width: 1.5; }
+
+  /* Everything that belongs to one state only is in the DOM and hidden;
+   * visibility (not display) keeps the labels measurable for the fit pass. */
+  .sc-mark, .sc-st > *, .sc-if-done, .sc-g, .sc-flag, .sc-stop, .sc-back, .sc-tag, .sc-gate-safe, .sc-prod-safe, .sc-bar, .sc-rail, .sc-prog { visibility: hidden; }
+  .sc-cell:hover .sc-mark, .sc-cell[data-selected] .sc-mark,
+  .sc-cell[data-state="active"] .sc-st-active, .sc-cell[data-state="done"] .sc-st-done, .sc-cell[data-state="halted"] .sc-st-halted,
+  .sc-cell[data-state="skipped"] .sc-st-skipped, .sc-cell[data-state="done"] .sc-if-done,
+  .sc-gate[data-gate="idle"] .sc-g-idle, .sc-gate[data-gate="pass"] .sc-g-pass, .sc-gate[data-gate="armed"] .sc-g-armed, .sc-gate[data-gate="halt"] .sc-g-halt,
+  .sc-gate[data-gate="armed"] .sc-flag, .sc-gate[data-gate="halt"] .sc-flag, .sc-gate[data-gate="halt"] .sc-stop, .sc-gate[data-gate="halt"] .sc-back,
+  .sc-gate[data-gate="armed"] .sc-gate-safe, .sc-gate[data-gate="halt"] .sc-gate-safe,
+  .sc-link[data-state="blocked"] .sc-bar { visibility: visible; }
+  .sc-st-active { fill: var(--cyan); }
+  .sc-st-ring { fill: none; stroke: var(--c-acc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sc-st-disc { fill: var(--amber); }
+  .sc-st-ink { fill: none; stroke: var(--on-amber); stroke-width: 1.8; stroke-linecap: round; }
+  .sc-st-skipped { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-linecap: round; }
+
+  .sc-tag-box { fill: var(--layer-1); stroke: var(--ok); stroke-width: 1.25; }
+  .sc-tag-ico { fill: none; stroke: var(--ok); stroke-width: 1.3; stroke-linejoin: round; }
+  .sc-tag-t { font: 700 10.5px var(--font-body); fill: var(--ok); }
+  .sim-viz[data-fault="armed"] .sc-shielded .sc-tag, .sim-viz[data-fault="halted"] .sc-shielded .sc-tag,
+  .sim-viz[data-fault="armed"] .sc-prod-safe, .sim-viz[data-fault="halted"] .sc-prod-safe { visibility: visible; }
+  .sim-viz[data-fault="armed"] .sc-shielded .sc-tag-halt, .sim-viz[data-fault="halted"] .sc-shielded .sc-tag-armed,
+  .sim-viz[data-fault="armed"] .sc-shielded .sc-st > *, .sim-viz[data-fault="halted"] .sc-shielded .sc-st > *,
+  .sim-viz[data-fault="armed"] .sc-prod-out, .sim-viz[data-fault="halted"] .sc-prod-out { visibility: hidden; }
+  .sim-viz[data-fault="armed"] .sc-prod-box, .sim-viz[data-fault="halted"] .sc-prod-box { fill: var(--ok-wash); stroke: var(--ok); stroke-width: 1.5; }
+  .sim-viz[data-fault="armed"] .sc-prod-lock, .sim-viz[data-fault="halted"] .sc-prod-lock { stroke: var(--ok); stroke-width: 1.5; }
+  .sim-viz[data-fault="armed"] .sc-prod-safe, .sim-viz[data-fault="halted"] .sc-prod-safe { fill: var(--ok); }
+
+  .sc-link { --l: var(--line-2); }
+  .sc-link[data-state="live"], .sc-link[data-state="done"] { --l: var(--cyan); }
+  .sim-viz[data-status="done"] .sc-link { --l: var(--ok); }
+  .sc-wire { fill: none; stroke: var(--l); stroke-width: 1.5; }
+  .sc-link[data-state="live"] .sc-wire, .sc-link[data-state="done"] .sc-wire { stroke-width: 2; }
+  .sc-link[data-state="skipped"] .sc-wire, .sc-link[data-state="blocked"] .sc-wire { stroke-dasharray: 2 3; }
+  .sc-head { fill: var(--l); }
+  .sc-bar { fill: none; stroke: var(--amber); stroke-width: 4; stroke-linecap: round; }
+  .sc-rail { fill: var(--line-2); }
+  .sc-prog { fill: var(--cyan); transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+  .sc-key-t { font: 500 10px var(--font-mono); fill: var(--ink-2); }
+  .sc-key-s { fill: var(--layer-1); stroke: var(--line-2); stroke-width: 1.25; }
+  .sc-key-active { fill: var(--cyan-wash); stroke: var(--cyan); stroke-width: 2; }
+  .sc-key-done { stroke: var(--cyan); }
+  .sim-viz[data-status="done"] .sc-key-done { stroke: var(--ok); }
+  .sc-key-gate { stroke: var(--amber); }
+  .sc-key-stop { fill: var(--amber); stroke: var(--amber); }
+  .sc-key-safe { stroke: var(--ok); stroke-dasharray: 3 2.5; }
+
   .sim-grid { display: grid; gap: 1rem; }
   .sim-box { display: grid; gap: 0.7rem; align-content: start; min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--layer-1); }
   .sim-h { font: 500 0.76rem/1.5 var(--font-mono); font-stretch: normal; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
@@ -456,7 +598,7 @@
   .sim-fault { display: grid; gap: 0.5rem; padding: 0.8rem 0.9rem; border: 1px solid var(--amber); border-radius: 8px; background: var(--amber-wash); }
   .sim-fault .quote { border-color: var(--amber); color: var(--ink); }
   .sim-fault .sim-detail-src { color: var(--ink-2); }
-  .sim-log { display: grid; gap: 0.2rem; align-content: start; height: 11rem; overflow: auto; overscroll-behavior: contain; font: 400 0.82rem/1.55 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .sim-log { display: grid; gap: 0.2rem; align-content: start; min-height: 8rem; max-height: 22rem; overflow: auto; overscroll-behavior: contain; font: 400 0.82rem/1.55 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
   .sim-log li[data-empty] { color: var(--ink-3); }
   .sim-log li[data-tone="warn"] { color: var(--amber-ink); }
   .sim-log li[data-tone="ok"] { color: var(--ok); }
@@ -466,7 +608,7 @@
     .sim-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
     .sim-detail { min-height: 16.5rem; }
     .sim-logbox { grid-template-rows: auto minmax(0, 1fr); }
-    .sim-log { height: auto; min-height: 11rem; max-height: 22rem; }
+    .sim-log { min-height: 11rem; }
   }
 
   /* ---------- 03 Praxis: case cards ---------- */
@@ -481,6 +623,9 @@
   .case-flow i + i { margin-left: calc((100% - 7 * 0.7rem) / 6); }
   .case-flow i[data-kind="gate"] { border-color: var(--amber); border-radius: 2px; rotate: 45deg; background: var(--amber-wash); }
   .case-flow { background: linear-gradient(var(--line-2), var(--line-2)) center / 100% 1px no-repeat; }
+  .case-path { display: grid; gap: 0.45rem; }
+  .case-ends { display: flex; justify-content: space-between; gap: 1rem; font: 500 0.74rem/1.4 var(--font-mono); color: var(--ink-3); }
+  .case-ends span:last-child { text-align: right; color: var(--ink-2); }
   .case-gate { display: grid; gap: 0.1rem; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 8px; font-size: 0.93rem; color: var(--ink-2); }
   .case-gate-k { font: 500 0.74rem/1.5 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber-ink); }
   .case-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.25rem; }
@@ -679,6 +824,13 @@
   @media (prefers-reduced-motion: no-preference) {
     html { scroll-behavior: smooth; }
     .station[data-flash]::before { animation: flash 1.6s ease-out; }
+    /* Schematic: progress, flow and guardrail only move when motion is welcome. */
+    .sc-cell[data-state="active"] .sc-rail, .sc-cell[data-state="active"] .sc-prog { visibility: visible; }
+    .sim-viz[data-status="running"] .sc-link[data-state="live"] .sc-wire { stroke-dasharray: 4 3; animation: sc-march 0.45s linear infinite; }
+    .sim-viz[data-status="running"] .sc-gate[data-gate="armed"] .sc-shield { stroke-dasharray: 4 3; animation: sc-march 0.7s linear infinite; }
+    .sim-viz[data-status="running"] .sc-cell[data-state="active"] .sc-st-active { transform-box: fill-box; transform-origin: center; animation: sc-beat 1.1s ease-in-out infinite; }
+    @keyframes sc-march { to { stroke-dashoffset: -7; } }
+    @keyframes sc-beat { 50% { transform: scale(1.5); } }
     @keyframes flash { from { box-shadow: 0 0 0 0 var(--amber); } to { box-shadow: 0 0 0 14px transparent; } }
   }
   /* Tilt only where a fine pointer hovers and motion is welcome. */

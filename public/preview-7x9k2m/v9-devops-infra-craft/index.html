@@ -58,6 +58,8 @@
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M11 7H6.500A1.500 1.500 0 0 0 5 8.500v9A1.500 1.500 0 0 0 6.500 19h9a1.500 1.500 0 0 0 1.500-1.500V13"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4.500h10V9"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14.500h10V20H7z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.500v13M15 5.500v13"/></symbol>
 </svg>
 
 <a class="skip" href="#main" data-t="skip">Zum Inhalt springen</a>
@@ -133,7 +135,7 @@
     <div class="wrap">
       <header class="sec-head bench-head">
         <h2 id="bench-h"><span data-t="benchTitle">Wie ich Systeme denke</span> <span class="bench-sub" data-t="benchSub">Packet to Pod im Schnittbild</span></h2>
-        <p data-t="benchIntro">Eine technische Spielerei mit ernstem Kern: Eine Anfrage läuft durch die fünf Ebenen eines Referenzmodells, von der Edge bis zur Datenbank. Vier Befunde zeigen, wie ich Fehler eingrenze: Symptom, Messung, Ursache, Fix.</p>
+        <p class="bench-intro" data-t="benchIntro">Eine technische Spielerei mit ernstem Kern: Eine Anfrage läuft durch die fünf Ebenen eines Referenzmodells, von der Edge bis zur Datenbank. Vier Befunde zeigen, wie ich Fehler eingrenze: Symptom, Messung, Ursache, Fix.</p>
         <p class="bench-note"><span class="chip chip-accent" data-t="benchKind">Interaktive Referenzarchitektur</span> <span data-t="benchNote">Illustrativ: Adressen aus Dokumentationsbereichen, Ausgaben offline verfasst, kein reales System.</span></p>
       </header>
 
@@ -163,12 +165,15 @@
               <div class="labels" id="labels" role="group" aria-label="Ebenen" data-t-aria="layers"></div>
               <svg class="marks" id="marks" aria-hidden="true" focusable="false"></svg>
             </div>
+            <div class="hopdock"><div class="hopbar" id="hopbar" role="group" aria-label="Hops der Anfrage durchgehen" data-t-aria="hopbarAria" data-fresh="true"></div></div>
             <figcaption class="sr-only" data-t="stageAlt"></figcaption>
           </figure>
         </div>
         <div class="side-col">
-          <article class="card finding" id="finding"></article>
-          <section class="card inspector" id="inspector" aria-live="off"></section>
+          <div class="side" id="side">
+            <header class="side-strip" id="finding"></header>
+            <section class="side-body" id="inspector" aria-label="Details zum gewählten Hop oder zur gewählten Ebene" data-t-aria="paneAria" aria-live="off"></section>
+          </div>
         </div>
       </div>
 

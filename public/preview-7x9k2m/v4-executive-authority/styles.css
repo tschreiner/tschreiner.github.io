@@ -666,7 +666,7 @@ kbd {
   .tabs--case { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.cmp-frame { border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-bg); overflow: hidden; }
+.cmp-frame { border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-bg); overflow: hidden; overflow: clip; }
 .tabs--phase { display: flex; gap: 0; padding: 0 6px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs--phase .tab {
   display: inline-flex;
@@ -699,7 +699,7 @@ kbd {
 .cmp-col + .cmp-col { border-top: 1px solid var(--line); }
 .cmp-col-label { margin-bottom: 12px; font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
 .cmp-col p { max-width: 62ch; }
-.cmp-impact { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--ink-2); }
+.cmp-col .cmp-impact, .cmp-impact { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--ink-2); max-width: none; }
 .cmp-impact strong { color: var(--ink); }
 .pts { display: grid; gap: 10px; }
 .pts li { position: relative; padding-left: 28px; max-width: 62ch; }
@@ -716,7 +716,7 @@ ol.pts li::before { content: counter(pt, decimal-leading-zero); top: 0.28em; wid
 }
 
 .matrix { display: grid; }
-.matrix-col { display: grid; gap: 18px; align-content: start; padding: 22px 18px; min-width: 0; color: var(--c1); }
+.matrix-col { --mx: 18px; --my: 22px; display: grid; gap: 18px; align-content: start; padding: var(--my) var(--mx); min-width: 0; color: var(--c1); }
 .matrix-col + .matrix-col { border-top: 1px solid var(--line); }
 .matrix-col h3 .linklike { color: var(--c1); }
 .matrix-col h3 .linklike:hover { color: var(--accent); }
@@ -726,13 +726,141 @@ ol.pts li::before { content: counter(pt, decimal-leading-zero); top: 0.28em; wid
 .matrix-col .pts li::before { background: var(--line-strong); }
 .matrix-block p, .matrix-block li { font-size: 0.9375rem; }
 @media (min-width: 1040px) {
-  .matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .matrix-col { padding: 26px 24px; }
-  .matrix-col + .matrix-col { border-top: 0; border-left: 1px solid var(--line); }
+  .matrix-col { --mx: 24px; --my: 26px; }
+  .matrix:not(.matrix--fig) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .matrix:not(.matrix--fig) > .matrix-col + .matrix-col { border-top: 0; border-left: 1px solid var(--line); }
   /* Title, first and second block share row lines across the three columns. */
   @supports (grid-template-rows: subgrid) {
-    .matrix-col { grid-row: span 3; grid-template-rows: subgrid; }
+    .matrix:not(.matrix--fig) > .matrix-col { grid-row: span 3; grid-template-rows: subgrid; }
   }
+}
+
+/* ------------------------------------------- schematics (schematics.js) */
+/* One sheet per case study and phase. Solid: in place. Dashed: missing or open. Accent: the decision. */
+.fig {
+  --sch-plate: var(--band);
+  --sch-fill: var(--panel);
+  --sch-accent: var(--accent);
+  --sch-wash: var(--accent-wash);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  margin: 0;
+}
+dialog .fig { --sch-plate: var(--surface-2); --sch-fill: var(--surface); }
+.fig-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.fig-title b { font-weight: 600; color: var(--ink); }
+.fig-plate { display: grid; place-items: center; padding: 10px; background: var(--sch-plate); }
+.fig-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 11px 12px; border-top: 1px solid var(--line); font-size: 0.6875rem; line-height: 1.3; color: var(--ink-2); }
+.lg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.lg-line { width: 18px; border-top: 1px solid var(--ink-2); }
+.lg-line.is-dash { border-top: 1px dashed var(--ink-3); }
+.lg-line.is-acc { border-top-color: var(--accent); }
+.lg-box { width: 13px; height: 10px; border: 1px solid var(--accent); background: var(--accent-wash); }
+.lg-key { display: inline-grid; place-items: center; width: 26px; height: 15px; background: var(--ink-2); color: var(--panel-bg); font: 600 0.625rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.lg-key.is-acc { background: var(--accent); }
+
+.sch { display: block; width: 100%; max-width: 376px; height: auto; }
+.sch :is(path, rect, circle) { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+.sch .x { shape-rendering: crispEdges; }
+.sch-l { fill: none; }
+/* Inside a filtered matrix column the drawing follows the column's own ink (--c1, --c2). */
+.sch-b { fill: var(--sch-fill); stroke: var(--c2, var(--ink-2)); }
+.sch-b.s-soft { stroke: var(--line-strong); }
+.sch-b.s-dash { fill: var(--sch-plate); stroke: var(--ink-3); stroke-dasharray: 3 3; }
+.sch-b.s-acc { fill: var(--sch-wash); stroke: var(--sch-accent); }
+.sch-b.s-accdash { fill: var(--sch-plate); stroke: var(--sch-accent); stroke-dasharray: 3 3; }
+.sch .c-2 { stroke: var(--c2, var(--ink-2)); }
+.sch .c-3 { stroke: var(--ink-3); }
+.sch .c-a { stroke: var(--sch-accent); }
+.sch .c-f { stroke: var(--line-strong); }
+.sch .d { stroke-dasharray: 3 3; }
+.sch circle.c-3 { fill: var(--sch-plate); }
+.sch-k { fill: var(--c2, var(--ink-2)); stroke: none; }
+.sch-k.is-acc { fill: var(--sch-accent); }
+.sch text { font-family: var(--font-text); font-variant-numeric: tabular-nums; }
+.sch-th { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: -0.01em; fill: var(--c1, var(--ink)); }
+.sch-tn { font-size: 11px; font-weight: 600; fill: var(--c1, var(--ink)); }
+.sch-tb { font-size: 10.5px; fill: var(--c2, var(--ink-2)); }
+.sch text.sch-tm { font-family: var(--font-mono); font-size: 9px; font-weight: 500; letter-spacing: 0.07em; fill: var(--ink-3); }
+.sch text.sch-tk { font-family: var(--font-mono); font-size: 8.5px; font-weight: 600; fill: var(--sch-plate); }
+.sch text.t-1 { fill: var(--c1, var(--ink)); }
+.sch text.t-2 { fill: var(--c2, var(--ink-2)); }
+.sch text.t-a { fill: var(--sch-accent); }
+[data-fitem][data-state="dim"] .fig { --sch-accent: var(--ink-3); --sch-wash: var(--sch-fill); }
+
+/* Lists whose items carry the tag they have in the schematic. */
+.pts.pts--keyed li { padding-left: 40px; }
+.pts.pts--keyed li::before { content: attr(data-k); top: 0.3em; display: grid; place-items: center; width: 28px; height: 16px; background: var(--c2, var(--ink-2)); color: var(--panel-bg); font: 600 0.625rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.pts.pts--keyed.pts--acc li::before { background: var(--accent); }
+[data-fitem][data-state="dim"] .pts.pts--keyed li::before { background: var(--ink-3); }
+
+/*
+ * Single. The frame, not the viewport, decides the arrangement: beside the rail it is
+ * narrower at 1100px than it is at 1000px without one.
+ * Narrow: text, sheet, text. Medium: the sheet stands beside the list it tags, the
+ * paragraph runs full width. Wide: both text parts stack beside the sheet, and from
+ * 960px the footer joins them. The steps follow the measured heights of text and
+ * sheet, so the two sides come out about equally tall and neither runs empty.
+ */
+.cmp-panel { container: cmp / inline-size; }
+.cmp-split--fig > .cmp-fig, .cmp-split--fig > .cmp-fig + .cmp-col { border-top: 1px solid var(--line); }
+@container cmp (min-width: 700px) {
+  .fig-cap { flex-wrap: nowrap; }
+}
+@container cmp (min-width: 700px) and (max-width: 819.98px) {
+  .cmp-split--fig { grid-template-columns: minmax(0, 1fr) clamp(348px, 44%, 368px); grid-template-rows: auto 1fr auto; }
+  .cmp-split--fig > .cmp-fig { grid-column: 2; border-left: 1px solid var(--line); }
+  /* List first: sheet beside it, then paragraph and footer across. */
+  .cmp-split--fig[data-list="1"] > .cmp-col:first-child { grid-column: 1; grid-row: 1; }
+  .cmp-split--fig[data-list="1"] > .cmp-fig { grid-row: 1; border-top: 0; }
+  .cmp-split--fig[data-list="1"] > :is(.cmp-fig + .cmp-col, .cmp-foot) { grid-column: 1 / -1; }
+  /* List second: paragraph across, then list and footer beside the sheet. */
+  .cmp-split--fig[data-list="2"] > .cmp-col:first-child { grid-column: 1 / -1; grid-row: 1; }
+  .cmp-split--fig[data-list="2"] > .cmp-fig { grid-row: 2 / span 2; }
+  .cmp-split--fig[data-list="2"] > :is(.cmp-fig + .cmp-col, .cmp-foot) { grid-column: 1; }
+}
+@container cmp (min-width: 820px) {
+  .cmp-split--fig { grid-template-columns: minmax(0, 1fr) clamp(354px, 40%, 396px); grid-template-rows: auto 1fr auto; }
+  .cmp-split--fig > .cmp-col { grid-column: 1; }
+  .cmp-split--fig > .cmp-foot { grid-column: 1 / -1; }
+  .cmp-split--fig > .cmp-fig { grid-column: 2; grid-row: 1 / span 2; border-top: 0; border-left: 1px solid var(--line); }
+}
+@container cmp (min-width: 960px) {
+  .cmp-split--fig > .cmp-foot { grid-column: 1; }
+  .cmp-split--fig > .cmp-fig { grid-row: 1 / -1; }
+}
+
+/* Side by side: the sheets form one strip across the columns; caption and legend are set once. */
+/* No caption or legend here, so the plate is the whole figure and takes its full height. */
+.matrix-fig { grid-template-rows: 1fr; margin-inline: calc(-1 * var(--mx)); border-block: 1px solid var(--line); }
+.matrix-fig .fig-plate { padding: 6px 4px; }
+.matrix-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.matrix-legend :is(.fig-cap, .fig-legend) { padding: 0; border: 0; }
+@container cmp (min-width: 660px) and (max-width: 889.98px) {
+  .matrix--fig > .matrix-col { grid-template-columns: 332px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--mx); }
+  .matrix--fig > .matrix-col > * { grid-column: 2; }
+  .matrix--fig > .matrix-col > .matrix-fig { grid-column: 1; grid-row: 1 / -1; margin: calc(-1 * var(--my)) 0 calc(-1 * var(--my)) calc(-1 * var(--mx)); border-block: 0; border-right: 1px solid var(--line); }
+  .matrix--fig > .matrix-col > .matrix-fig > .fig-plate { align-items: start; }
+  .matrix--fig > .matrix-col > .matrix-fig .sch { position: sticky; top: calc(var(--header-h) + 12px); }
+}
+/* A schematic per column needs more room than text alone, so the three go side by side later. */
+@container cmp (min-width: 890px) {
+  .matrix--fig { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .matrix--fig > .matrix-col + .matrix-col { border-top: 0; border-left: 1px solid var(--line); }
+  @supports (grid-template-rows: subgrid) {
+    .matrix--fig > .matrix-col { grid-row: span 4; grid-template-rows: subgrid; }
+  }
+}
+
+/* Case reader: problem and solution as a pair. */
+.fig--framed { border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel-bg); overflow: hidden; }
+.fig-pair { display: grid; gap: 8px; }
+.fig-pair-arrow { display: grid; place-items: center; color: var(--accent); }
+.fig-pair-arrow .icon { rotate: 90deg; }
+@media (min-width: 760px) {
+  .fig-pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; }
+  .fig-pair-arrow .icon { rotate: none; }
 }
 
 /* ----------------------------------------------------------- 04 · career */
@@ -1070,7 +1198,9 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background-co
   .station-details > summary .icon, .disclosure > summary .icon { transition: rotate 0.2s var(--ease); }
   .link-arrow .icon { transition: translate 0.2s var(--ease); }
   .link-arrow:hover .icon { translate: 3px 0; }
+  .sch { animation: sch-in 0.28s var(--ease) both; }
 }
+@keyframes sch-in { from { opacity: 0; } }
 
 /* ------------------------------------------------------------------- print */
 #print-sheet { display: none; }

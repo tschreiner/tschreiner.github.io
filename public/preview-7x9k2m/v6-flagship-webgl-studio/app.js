@@ -30,6 +30,7 @@
   const FIELD_LIMITS = { name: 120, email: 180, subject: 180, message: 4000 };
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const wideQuery = window.matchMedia('(min-width: 980px)');
 
   // Orthographic node layout for the 2D fallback; mirrors webgl-scene.js when that script is present.
@@ -650,7 +651,28 @@
             <div class="case-stage" id="case-stage" role="tabpanel" data-case-stage>
               <div class="case-head" data-case-head></div>
               <div class="steps" role="tablist" aria-label="${esc(u.work.sections)}">${steps}</div>
-              <div class="step-viewport"><div class="step-panel" id="step-panel" role="tabpanel" tabindex="0" data-step-panel></div></div>
+              <div class="step-panel" id="step-panel" role="tabpanel" tabindex="0" data-step-panel>
+                <header class="step-head" data-step-head></header>
+                <figure class="plan" data-step-plan hidden>
+                  <div class="plan-head">
+                    <p class="label plan-sheet" data-plan-sheet></p>
+                    <div class="seg plan-flip" role="group" aria-label="${esc(u.work.flip)}">
+                      <button type="button" data-flip="problem">${esc(labels.problem.nav)}</button>
+                      <button type="button" data-flip="solution">${esc(labels.solution.nav)}</button>
+                    </div>
+                  </div>
+                  <div class="plan-canvas" data-plan-canvas></div>
+                  <figcaption class="plan-foot">
+                    <p class="plan-title" data-plan-title></p>
+                    <ul class="plan-legend">
+                      <li><span class="plan-swatch" aria-hidden="true"></span>${esc(u.work.legendSolid)}</li>
+                      <li><span class="plan-swatch is-dashed" aria-hidden="true"></span>${esc(u.work.legendDashed)}</li>
+                      <li>${icon('lock')}${esc(u.work.abstract)}</li>
+                    </ul>
+                  </figcaption>
+                </figure>
+                <div class="step-body" data-step-body></div>
+              </div>
               <div class="step-controls">
                 <button type="button" class="tool tool-icon" data-step-dir="-1" aria-label="${esc(u.work.prev)}">${icon('arrow-left')}</button>
                 <button type="button" class="tool tool-icon" data-step-dir="1" aria-label="${esc(u.work.next)}">${icon('arrow-right')}</button>
@@ -678,6 +700,56 @@
       return `<p>${esc(project.result)}</p><p class="impact"><strong>${esc(labels.impact)}</strong> ${esc(project.impact)}</p>`;
     }
     return `<p>${esc(project[key])}</p>`;
+  }
+
+  // ------------------------------------------------------------------ case drawings (case-visuals.js)
+
+  const CV = window.TSCaseVisuals || null;
+  const caseFigure = (project, phase) => (CV ? CV.figure(project.key, phase, state.locale) : null);
+
+  // Numbered list beside a drawing. The numbers repeat the markers in the SVG; hovering links both.
+  function planKey(items, linked, short) {
+    const rows = items
+      .map((text, index) => {
+        const n = index + 1;
+        return `<li${n <= linked ? ` data-part-ref="${n}"` : ''}><span class="plan-key-n" aria-hidden="true">${n}</span><span>${esc(text)}</span></li>`;
+      })
+      .join('');
+    return `<ol class="plan-key${short ? ' is-short' : ''}">${rows}</ol>`;
+  }
+
+  // Stage narrative of one phase. Without a drawing the phase falls back to the plain text lists.
+  function phaseBody(project, phase, fig) {
+    const u = t();
+    const labels = L(D.projectLabels);
+    const parts = fig ? fig.parts : [];
+    const legend = parts.length
+      ? `<div class="step-sub"><h5 class="label">${esc(u.work.inPlan)}</h5>${planKey(parts.map((part) => part.label), parts.length, true)}</div>`
+      : '';
+    if (phase === 'approach') {
+      const list = fig ? planKey(project.approach, parts.length, false) : numList(project.approach);
+      return `<div class="step-sub"><h5 class="label">${esc(labels.sections.role.title)}</h5><p>${esc(project.role)}</p></div><div class="step-sub"><h5 class="label">${esc(labels.sections.approach.title)}</h5>${list}</div>`;
+    }
+    if (phase === 'result') {
+      const list = fig ? planKey(project.lessons, parts.length, false) : checkList(project.lessons);
+      return `${stepBody(project, 'result')}<div class="step-sub"><h5 class="label">${esc(labels.sections.lessons.title)}</h5>${list}</div>`;
+    }
+    return `<p>${esc(project[phase])}</p>${legend}`;
+  }
+
+  // Static figure for the reader: one drawing with its caption.
+  function readerFigure(project, phase, label) {
+    const fig = caseFigure(project, phase);
+    if (!fig) return '';
+    return `<figure class="plan reader-plan"><div class="plan-head"><p class="label plan-sheet">${icon(UI.stepIcons[phase])}<span>${esc(label)}</span></p></div><div class="plan-canvas">${fig.svg}</div><figcaption class="plan-foot"><p class="plan-title">${esc(fig.title)}</p></figcaption></figure>`;
+  }
+
+  // Legend rows and the numbered parts of the drawing light each other up.
+  function lightPart(scope, n) {
+    if (!scope) return;
+    $$('.is-lit', scope).forEach((node) => node.classList.remove('is-lit'));
+    if (!n) return;
+    $$('[data-part="' + n + '"], [data-part-ref="' + n + '"]', scope).forEach((node) => node.classList.add('is-lit'));
   }
 
   // Act 04 — Werdegang & Hintergrund: the filtered timeline flows into the background and DRK spread.
@@ -1127,20 +1199,69 @@
     if (count) count.textContent = pad(state.stepIndex + 1) + ' / ' + pad(total);
     const bar = $('[data-step-progress]');
     if (bar) bar.style.setProperty('--p', ((state.stepIndex + 1) / total).toFixed(4));
+    const phase = UI.steps[state.stepIndex];
+    $$('[data-flip]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.flip === phase)));
   }
 
-  function paintStepPanel() {
+  // The drawing of the phase on stage. Painters always read the current state, so a swap that
+  // finishes late can never paint an outdated phase.
+  let stageMemo = { id: '', fig: null };
+  function stageFigure() {
     const project = model().projects[state.caseIndex];
-    const key = UI.steps[state.stepIndex];
+    const phase = UI.steps[state.stepIndex];
+    const id = project.key + ':' + phase + ':' + state.locale;
+    if (stageMemo.id !== id) stageMemo = { id, fig: caseFigure(project, phase) };
+    return stageMemo.fig;
+  }
+
+  // Heading and narrative of the current phase.
+  function paintStepText() {
+    const fig = stageFigure();
+    const project = model().projects[state.caseIndex];
+    const phase = UI.steps[state.stepIndex];
     const labels = L(D.projectLabels).sections;
     const panel = $('[data-step-panel]');
     if (!panel) return;
     panel.setAttribute('aria-labelledby', 'step-tab-' + state.stepIndex);
-    panel.innerHTML = `
+    $('[data-step-head]', panel).innerHTML = `
       <p class="label step-kicker">${pad(state.stepIndex + 1)} / ${pad(UI.steps.length)}</p>
-      <h4 class="step-title">${esc(labels[key].title)}</h4>
-      <div class="step-body">${stepBody(project, key)}</div>`;
+      <h4 class="step-title">${esc(labels[phase].title)}</h4>`;
+    $('[data-step-body]', panel).innerHTML = phaseBody(project, phase, fig);
   }
+
+  // The drawing of the current phase. `previous` is a snapshot of the drawing it replaces: boxes
+  // both drawings share then glide to their new place instead of being cut.
+  function paintPlan(previous) {
+    const fig = stageFigure();
+    const u = t();
+    const phase = UI.steps[state.stepIndex];
+    const plan = $('[data-step-plan]');
+    if (!plan) return;
+    litPart = '';
+    plan.hidden = !fig;
+    if (!fig) return;
+    const canvas = $('[data-plan-canvas]', plan);
+    canvas.innerHTML = fig.svg;
+    $('[data-plan-sheet]', plan).innerHTML =
+      `${icon(UI.stepIcons[phase])}<span>${esc(fmt(u.work.sheet, { n: pad(state.stepIndex + 1), total: pad(UI.steps.length) }))}</span>`;
+    $('[data-plan-title]', plan).textContent = fig.title;
+    if (previous !== undefined && canMove()) CV.enter(canvas, previous, gsap);
+  }
+
+  function paintStepPanel() {
+    paintStepText();
+    paintPlan();
+  }
+
+  // Same, with the drawing building up; used after a swap.
+  function enterStepPanel() {
+    paintStepText();
+    paintPlan(null);
+  }
+
+  // Motion inside the drawings needs full motion and no system-level reduce-motion request.
+  const canMove = () => canAnimate() && !reducedMotion.matches;
+  const MORPH_PHASES = ['problem', 'solution'];
 
   // Direction-aware swap: content leaves towards one side and the new content enters from the other.
   function swap(targets, paint, direction) {
@@ -1162,7 +1283,7 @@
           { opacity: 0, x: 28 * direction },
           { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out', stagger: 0.04, clearProps: 'opacity,transform' },
         );
-        const items = $$('.step-body li', list[list.length > 1 ? 1 : 0]);
+        const items = $$('[data-step-body] li');
         if (items.length) {
           gsap.from(items, { opacity: 0, y: 10, duration: 0.5, ease: 'power3.out', stagger: 0.05, delay: 0.12, clearProps: 'opacity,transform' });
         }
@@ -1176,9 +1297,24 @@
     const next = ((index % total) + total) % total;
     if (next === state.stepIndex) return;
     const direction = opts.direction || (next > state.stepIndex ? 1 : -1);
+    const from = UI.steps[state.stepIndex];
     state.stepIndex = next;
     paintStepTabs();
-    swap([$('[data-step-panel]')], paintStepPanel, direction);
+    const canvas = $('[data-plan-canvas]');
+    if (stageFigure() && canvas && canMove() && MORPH_PHASES.indexOf(from) >= 0 && MORPH_PHASES.indexOf(UI.steps[next]) >= 0) {
+      // Problem <-> solution: the sheet stays, the drawing morphs with a ghost cross-fade, and text updates immediately with a crisp fade-in.
+      paintPlan(CV.snapshot(canvas));
+      paintStepText();
+      const textTargets = [$('[data-step-head]'), $('[data-step-body]')].filter(Boolean);
+      gsap.killTweensOf(textTargets);
+      gsap.fromTo(
+        textTargets,
+        { opacity: 0, x: 14 * direction },
+        { opacity: 1, x: 0, duration: 0.32, ease: 'power3.out', clearProps: 'opacity,transform' },
+      );
+    } else {
+      swap([$('[data-step-panel]')], enterStepPanel, direction);
+    }
     if (opts.focusTab) {
       const tab = $('[data-step="' + next + '"]');
       if (tab) tab.focus({ preventScroll: true });
@@ -1201,7 +1337,7 @@
       [$('[data-case-head]'), $('[data-step-panel]'), $('[data-case-foot]')],
       () => {
         paintCaseShell();
-        paintStepPanel();
+        enterStepPanel();
       },
       direction,
     );
@@ -1528,7 +1664,15 @@
   }
 
   // Escape closes a dialog without closeDialog().
-  dialogs.forEach((dialog) => dialog.addEventListener('close', releaseScroll));
+  dialogs.forEach((dialog) =>
+    dialog.addEventListener('close', () => {
+      releaseScroll();
+      if (dialog === dom.caseDialog && document.activeElement === document.body) {
+        const trigger = $('[data-open-case]');
+        if (trigger) trigger.focus({ preventScroll: true });
+      }
+    }),
+  );
 
   // Full-screen monograph reader: contents rail, all eight sections, then the neighbouring cases.
   function caseDialogHtml() {
@@ -1538,18 +1682,30 @@
     const labels = L(D.projectLabels);
     const total = m.projects.length;
     const order = ['problem', 'context', 'role', 'constraints', 'approach', 'solution', 'result', 'lessons'];
+    // Problem and solution side by side open the monograph; approach and result carry their own drawing.
+    const before = readerFigure(project, 'problem', labels.sections.problem.title);
+    const after = readerFigure(project, 'solution', labels.sections.solution.title);
+    const compare =
+      before && after
+        ? `<section class="case-section reader-compare" id="rd-compare" tabindex="-1" aria-labelledby="rd-compare-title"><p class="label">${icon('scale')}<span>${esc(u.work.figure)}</span></p><h3 id="rd-compare-title">${esc(u.work.compare)}</h3><div class="compare-grid">${before}<span class="compare-arrow" aria-hidden="true">${icon('arrow-right')}</span>${after}</div></section>`
+        : '';
+    const inline = { approach: 1, result: 1 };
     const sections = order
       .map(
         (key, index) =>
-          `<section class="case-section" id="rd-${key}" tabindex="-1"><p class="label">${pad(index + 1)}</p><h3>${esc(labels.sections[key].title)}</h3>${stepBody(project, key)}</section>`,
+          `<section class="case-section" id="rd-${key}" tabindex="-1"><p class="label">${pad(index + 1)}</p><h3>${esc(labels.sections[key].title)}</h3>${stepBody(project, key)}${inline[key] ? readerFigure(project, key, labels.sections[key].title) : ''}</section>`,
       )
       .join('');
-    const toc = order
-      .map(
-        (key, index) =>
-          `<li><button type="button" data-reader-target="rd-${key}"><span class="toc-num" aria-hidden="true">${pad(index + 1)}</span>${esc(labels.sections[key].nav)}</button></li>`,
-      )
-      .join('');
+    const toc =
+      (compare
+        ? `<li><button type="button" data-reader-target="rd-compare"><span class="toc-num" aria-hidden="true">${icon('scale')}</span>${esc(u.work.compareNav)}</button></li>`
+        : '') +
+      order
+        .map(
+          (key, index) =>
+            `<li><button type="button" data-reader-target="rd-${key}"><span class="toc-num" aria-hidden="true">${pad(index + 1)}</span>${esc(labels.sections[key].nav)}</button></li>`,
+        )
+        .join('');
     const chips = project.technologies.map((label) => `<li class="chip">${esc(label)}</li>`).join('');
     const prev = m.projects[(state.dialogCase - 1 + total) % total];
     const next = m.projects[(state.dialogCase + 1) % total];
@@ -1575,6 +1731,7 @@
                 <h2 class="case-dialog-title" id="case-dialog-title">${esc(project.title)}</h2>
                 <p class="lede">${esc(project.description)}</p>
               </header>
+              ${compare}
               ${sections}
               <section class="case-section"><p class="label">${esc(u.work.note)}</p>${paragraphs(project.body)}</section>
               <footer class="reader-foot">
@@ -2189,7 +2346,34 @@
     dom.menu.innerHTML = renderMenu();
     dom.palette.setAttribute('aria-label', u.palette.title);
     dom.palette.innerHTML = renderPalette();
-    if (dom.caseDialog.open) dom.caseDialog.innerHTML = caseDialogHtml();
+    if (dom.caseDialog.open) {
+      const prevBody = $('[data-reader-body]', dom.caseDialog);
+      const prevScroll = prevBody ? prevBody.scrollTop : 0;
+      let anchorId = '';
+      let anchorOffset = 0;
+      if (prevBody && prevScroll > 0) {
+        const bodyTop = prevBody.getBoundingClientRect().top;
+        const sections = $$('.case-section[id]', prevBody);
+        const topSec = sections.find((sec) => sec.getBoundingClientRect().bottom > bodyTop + 16) || sections[0];
+        if (topSec) {
+          anchorId = topSec.id;
+          anchorOffset = topSec.getBoundingClientRect().top - bodyTop;
+        }
+      }
+      dom.caseDialog.innerHTML = caseDialogHtml();
+      const nextBody = $('[data-reader-body]', dom.caseDialog);
+      if (nextBody) {
+        nextBody.scrollTop = prevScroll;
+        if (anchorId) {
+          const nextSec = nextBody.querySelector('#' + CSS.escape(anchorId));
+          if (nextSec) {
+            const delta = nextSec.getBoundingClientRect().top - nextBody.getBoundingClientRect().top - anchorOffset;
+            nextBody.scrollTop = Math.max(0, nextBody.scrollTop + delta);
+          }
+        }
+        nextBody.focus({ preventScroll: true });
+      }
+    }
 
     dom.stage = $('[data-stage]');
     dom.labels = $$('[data-node]');
@@ -2276,7 +2460,10 @@
         selectDomain(index === state.domain ? -1 : index);
       } else if (data.case != null) setCase(Number(data.case));
       else if (data.step != null) setStep(Number(data.step));
-      else if (data.stepDir != null) {
+      else if (data.flip) {
+        const index = UI.steps.indexOf(data.flip);
+        if (index >= 0) setStep(index, { announce: true });
+      } else if (data.stepDir != null) {
         const direction = Number(data.stepDir);
         setStep(state.stepIndex + direction, { direction, announce: true });
       } else if (data.caseTech != null) setCaseTech(data.caseTech);
@@ -2346,6 +2533,19 @@
     paintCareerLinks();
   }
   document.addEventListener('pointerover', (event) => linkTech(event, true));
+
+  // Legend rows and the numbered parts of a case drawing light each other up (pointer only; the
+  // numbers themselves already carry the link for everyone else).
+  let litPart = '';
+  document.addEventListener('pointerover', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const panel = target && event.pointerType !== 'touch' ? target.closest('[data-step-panel]') : null;
+    const hit = panel ? target.closest('[data-part], [data-part-ref]') : null;
+    const next = hit ? hit.getAttribute('data-part') || hit.getAttribute('data-part-ref') : '';
+    if (next === litPart) return;
+    litPart = next;
+    lightPart($('[data-step-panel]'), next);
+  });
   document.addEventListener('pointerout', (event) => {
     if (event.target instanceof Element && event.target.closest('#career [data-tech]')) linkTech(event, false);
   });
@@ -2405,6 +2605,17 @@
     if (tab && tabKey(event, tab)) return;
     if (target.closest('[data-case-stage]') && !target.closest('input, textarea, [role="tab"]')) {
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        const flipBtn = target.closest('[data-flip]');
+        if (flipBtn) {
+          event.preventDefault();
+          const flips = $$('[data-flip]', flipBtn.parentElement);
+          const nextFlip = flips[(flips.indexOf(flipBtn) + (event.key === 'ArrowRight' ? 1 : -1) + flips.length) % flips.length];
+          if (nextFlip) {
+            nextFlip.focus({ preventScroll: true });
+            nextFlip.click();
+          }
+          return;
+        }
         event.preventDefault();
         const direction = event.key === 'ArrowRight' ? 1 : -1;
         setStep(state.stepIndex + direction, { direction, announce: true });

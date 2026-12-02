@@ -49,7 +49,7 @@
     route: null,
     notice: '',
     printAfterRender: false,
-    atlas: { pinned: null, hover: null, focus: null, trace: '' },
+    atlas: { pinned: null, focus: null, trace: '' },
     career: { filter: 'all', station: D.stations[0].key },
     cases: { slug: D.cases[0].slug },
     /* `body` only counts once the visitor has edited the draft by hand. */
@@ -292,6 +292,9 @@
     if (lang === state.lang || (lang !== 'de' && lang !== 'en')) return;
     var active = doc.activeElement;
     var focusKey = active && active.getAttribute ? active.getAttribute('data-fk') : null;
+    var prevScrollY = window.scrollY;
+    var stageBefore = doc.getElementById('atlas-stage');
+    var stageTop = stageBefore ? stageBefore.getBoundingClientRect().top : null;
     state.lang = lang;
     writeStore(LS.lang, lang);
     doc.documentElement.lang = lang;
@@ -300,9 +303,17 @@
     updateNav();
     setTitle();
     applyTheme();
+    window.scrollTo({ top: prevScrollY, behavior: 'instant' });
+    if (stageTop !== null) {
+      var stageAfter = doc.getElementById('atlas-stage');
+      if (stageAfter) {
+        var diff = stageAfter.getBoundingClientRect().top - stageTop;
+        if (Math.abs(diff) > 1) window.scrollBy({ top: diff, behavior: 'instant' });
+      }
+    }
     var back = focusKey ? doc.querySelector('[data-fk="' + focusKey + '"]') : null;
     if (back) {
-      back.focus();
+      back.focus({ preventScroll: true });
     } else if (!doc.activeElement || doc.activeElement === doc.body) {
       /* The focused element belonged to the rebuilt view; the page title is the closest stable target. */
       var title = main.querySelector('#page-title');
@@ -596,7 +607,6 @@
         state.atlas.trace = route.trace;
         state.atlas.pinned = null;
       }
-      state.atlas.hover = null;
       state.atlas.focus = null;
     }
     if (route.view === 'cases' && route.slug) state.cases.slug = route.slug;
@@ -614,6 +624,7 @@
     /* Staying on the overview keeps the drawn atlas and only moves its selection. An unknown
        address on either side renders again, so its notice appears and disappears with it. */
     if (prev && prev.view === 'overview' && route.view === 'overview' && atlasRt && !route.unknown && !prev.unknown) {
+      if (route.atlas) atlasRt.tab = itemKey(route.atlas);
       atlasSyncControls();
       atlasApplyState();
     } else {
@@ -622,8 +633,13 @@
     updateNav();
     var title = setTitle();
 
+    /* An address that names a technology, layer or source lands where the atlas answers it. */
+    var spot = route.view === 'overview' && atlasRt && !route.unknown ? atlasRouteSpot(route) : null;
     var target = main.querySelector(focusTargetFor(route)) || main.querySelector('#page-title');
-    if (target) {
+    if (spot) {
+      window.scrollTo(0, spot.y);
+      if (!initial) spot.focus.focus({ preventScroll: true });
+    } else if (target) {
       if (target.id === 'page-title') {
         if (!initial) window.scrollTo(0, 0);
       } else {
@@ -704,23 +720,108 @@
     );
   }
 
+  /* Pills carry the company without its legal form. */
+  function sourceShort(station) {
+    return station.company.replace(/\s+(GmbH|UG \(haftungsbeschränkt\))$/, '');
+  }
+
+  function sourcePill(value, label, kind) {
+    var count = value ? traceSet(value).nodes.length : D.atlas.nodes.length;
+    return (
+      '<label class="chip"><input type="radio" name="atlas-source" value="' + esc(value) + '"' +
+      (state.atlas.trace === value ? ' checked' : '') + ' /><span>' +
+      (kind ? '<span class="sr-only">' + esc(kind) + ': </span>' : '') + esc(label) +
+      ' <b>' + count + '<span class="sr-only"> ' + esc(tr('Technologien im Atlas', 'technologies in the atlas')) + '</span></b></span></label>'
+    );
+  }
+
+  /* The proof marker in words: which kind of source names a technology, and how often. */
+  function proofText(node) {
+    var stations = nodeStations(node).length;
+    var cases = nodeCases(node).length;
+    var named = [];
+    if (stations) named.push(plural(stations, 'CV-Station', 'CV-Stationen', 'CV station', 'CV stations'));
+    if (cases) named.push(plural(cases, 'Case Study', 'Case Studies', 'case study', 'case studies'));
+    return named.length
+      ? tr('Genannt in ', 'Named in ') + named.join(tr(' und ', ' and '))
+      : tr(
+          'Im Kompetenzprofil geführt; in CV-Stationen und Case Studies nicht namentlich genannt',
+          'Listed in the skill profile; not named in CV stations or case studies'
+        );
+  }
+
+  function nodeAria(node) {
+    var links = nodeLinks[node.id];
+    function names(list) {
+      return list
+        .map(function (link) {
+          return nodeLabel(nodeById[link.id]);
+        })
+        .join(', ');
+    }
+    var text = nodeLabel(node) + ', ' + tr('Ebene', 'layer') + ' ' + L(layerById[node.layer].label) + '. ';
+    if (links.up.length) text += tr('Vorgelagert: ', 'Upstream: ') + names(links.up) + '. ';
+    if (links.down.length) text += tr('Nachgelagert: ', 'Downstream: ') + names(links.down) + '. ';
+    if (links.peer.length) text += tr('Gleiche Ebene: ', 'Same layer: ') + names(links.peer) + '. ';
+    if (!links.up.length && !links.down.length && !links.peer.length) text += tr('Keine belegte Verbindung. ', 'No evidenced connection. ');
+    return text + proofText(node) + '.';
+  }
+
+  function techChip(node) {
+    var count = sourceCount(node);
+    return (
+      '<li><button class="tech" type="button" tabindex="-1" data-node="' + node.id + '" data-evidence="' + (count > 0) +
+      '" aria-pressed="false" aria-label="' + esc(nodeAria(node)) + '" title="' + esc(proofText(node)) + '">' +
+      '<span class="tech-led"></span><span class="tech-name">' + esc(nodeLabel(node)) + '</span>' +
+      (count ? '<span class="tech-count">' + count + '</span>' : '') +
+      '<span class="tech-mark" aria-hidden="true"></span></button></li>'
+    );
+  }
+
   function atlasSection(h) {
-    var evidenced = D.atlas.nodes.filter(nodeHasEvidence).length;
-    var options =
-      '<option value="">' + esc(tr('Keine Quelle gewählt', 'No source selected')) + '</option>' +
-      '<optgroup label="Case Studies">' +
+    var filter =
+      '<fieldset class="atlas-filter" id="atlas-filter">' +
+      '<legend class="label">' +
+      esc(tr('Quelle wählen: Der Atlas hebt ihren Technologie-Fußabdruck hervor', 'Select a source: the atlas highlights its technology footprint')) +
+      '</legend>' +
+      '<div class="filter-grid">' +
+      '<div class="filter-all">' + sourcePill('', tr('Alle', 'All'), '') + '</div>' +
+      '<span class="filter-cap label" aria-hidden="true">Case Studies</span>' +
+      '<div class="filter-pills">' +
       D.cases
         .map(function (item) {
-          return '<option value="case:' + item.slug + '">' + esc(L(item.title)) + '</option>';
+          return sourcePill('case:' + item.slug, L(item.title), 'Case Study');
         })
         .join('') +
-      '</optgroup><optgroup label="' + esc(tr('CV-Stationen', 'CV stations')) + '">' +
+      '</div>' +
+      '<span class="filter-cap label" aria-hidden="true">' + esc(tr('Stationen', 'Stations')) + '</span>' +
+      '<div class="filter-pills">' +
       D.stations
         .map(function (station) {
-          return '<option value="station:' + station.key + '">' + esc(station.company) + '</option>';
+          return sourcePill('station:' + station.key, sourceShort(station), tr('CV-Station', 'CV station'));
         })
         .join('') +
-      '</optgroup>';
+      '</div>' +
+      '</div>' +
+      '</fieldset>';
+
+    var lanes = D.atlas.layers
+      .map(function (layer, index) {
+        var nodes = nodesByLayer[layer.id];
+        return (
+          '<div class="lane" data-lane="' + layer.id + '">' +
+          '<button class="lane-head" type="button" tabindex="-1" data-layer="' + layer.id + '" aria-pressed="false" aria-label="' +
+          esc(
+            tr('Ebene', 'Layer') + ' ' + pad2(index + 1) + ': ' + L(layer.label) + ', ' +
+              plural(nodes.length, 'Technologie', 'Technologien', 'technology', 'technologies')
+          ) +
+          '"><span class="lane-idx">' + pad2(index + 1) + '</span><span class="lane-name">' + esc(L(layer.label)) + '</span>' +
+          '<span class="lane-count">' + nodes.length + '</span></button>' +
+          '<ul class="lane-chips">' + nodes.map(techChip).join('') + '</ul>' +
+          '</div>'
+        );
+      })
+      .join('');
 
     return (
       '<section class="section atlas" id="atlas" aria-labelledby="atlas-title">' +
@@ -728,52 +829,44 @@
       '<h2 class="h2" id="atlas-title" tabindex="-1">' + esc(h.mapTitle) + '</h2>' +
       '<p class="copy">' + esc(h.mapText) + '</p>' +
       '</div>' +
-      '<div class="atlas-tools">' +
-      '<div class="field-inline"><label class="label" for="atlas-trace">' +
-      esc(tr('Quelle im Atlas nachverfolgen', 'Trace a source in the atlas')) + '</label>' +
-      '<select class="select" id="atlas-trace">' + options + '</select></div>' +
+      filter +
+      '<div class="deck panel" id="atlas-deck" role="group" aria-label="' + esc(tr('Technologien nach Ebene', 'Technologies by layer')) +
+      '" aria-describedby="atlas-help">' +
+      lanes +
+      '<div class="deck-foot">' +
       '<ul class="legend" aria-label="' + esc(tr('Legende', 'Legend')) + '">' +
-      '<li class="legend-item"><span class="legend-line" data-kind="up"></span>' + esc(tr('vorgelagert', 'upstream')) + '</li>' +
-      '<li class="legend-item"><span class="legend-line"></span>' + esc(tr('nachgelagert', 'downstream')) + '</li>' +
-      '<li class="legend-item"><span class="legend-dot"></span>' + esc(tr('in CV oder Case Study genannt', 'named in CV or case study')) + '</li>' +
+      '<li class="legend-item"><span class="legend-dot"></span>' +
+      esc(tr('in CV oder Case Study genannt, Zahl = Quellen', 'named in CV or case study, number = sources')) + '</li>' +
       '<li class="legend-item"><span class="legend-dot" data-kind="hollow"></span>' + esc(tr('nur im Kompetenzprofil', 'skill profile only')) + '</li>' +
       '</ul>' +
+      '<p class="deck-keys label" aria-hidden="true">' +
+      esc(tr('Pfeiltasten bewegen · Enter fixiert · Esc löst', 'Arrow keys move · Enter pins · Esc clears')) + '</p>' +
       '</div>' +
-      '<div class="atlas-grid">' +
-      '<div class="atlas-canvas well">' +
-      '<svg class="atlas-svg" id="atlas-svg" role="group" aria-labelledby="atlas-title" aria-describedby="atlas-help"></svg>' +
+      '</div>' +
       '<p class="sr-only" id="atlas-help">' +
       esc(
         tr(
-          'Interaktives Diagramm mit fünf Ebenen. Pfeiltasten bewegen den Fokus zwischen Knoten und Ebenen, Enter oder Leertaste fixiert die Auswahl, Escape löst sie. Der Inspektor daneben zeigt Details und Links. Alle Verbindungen stehen zusätzlich in der Tabelle unter dem Diagramm.',
-          'Interactive diagram with five layers. Arrow keys move focus between nodes and layers, Enter or Space pins the selection, Escape clears it. The inspector next to it shows details and links. All connections are also listed in the table below the diagram.'
+          'Fünf Ebenen mit ihren Technologien. Pfeiltasten bewegen den Fokus zwischen Technologien und Ebenen, Enter oder Leertaste fixiert die Auswahl, Escape löst sie. Der Fokus-Fluss darunter zeigt nur die direkten, belegten Verbindungen der Auswahl, der Inspektor Kompetenzfeld, Sprungziele und Quellen. Alle Verbindungen stehen zusätzlich in der Tabelle am Ende des Abschnitts.',
+          'Five layers with their technologies. Arrow keys move focus between technologies and layers, Enter or Space pins the selection, Escape clears it. The focus flow below shows only the direct, evidenced connections of the selection; the inspector shows the skill area, jump targets and sources. All connections are also listed in the table at the end of the section.'
         )
       ) +
       '</p>' +
+      '<div class="atlas-work" id="atlas-work">' +
+      '<div class="flow-stage panel" id="atlas-stage" role="group" aria-labelledby="atlas-stage-title">' +
+      '<div class="flow-head"><div class="flow-heading"><p class="label" id="atlas-stage-kicker"></p>' +
+      '<h3 class="flow-title" id="atlas-stage-title" tabindex="-1"></h3></div>' +
+      '<ul class="legend" id="atlas-stage-legend" aria-label="' + esc(tr('Linien', 'Lines')) + '"></ul></div>' +
+      '<div class="flow-canvas"><div class="flow-fit" id="atlas-canvas"><svg class="flow" id="atlas-flow" role="group"></svg></div></div>' +
+      '<div class="flow-foot" id="atlas-stage-foot"></div>' +
       '</div>' +
       '<aside class="inspector panel" id="atlas-inspector" aria-label="' + esc(tr('Inspektor', 'Inspector')) + '"></aside>' +
       '</div>' +
-      '<p class="atlas-hint" aria-hidden="true">' +
-      '<span class="keys"><kbd class="kbd">←</kbd><kbd class="kbd">→</kbd><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd></span>' +
-      '<span>' + esc(tr('bewegen', 'move')) + '</span>' +
-      '<kbd class="kbd">Enter</kbd><span>' + esc(tr('fixieren', 'pin')) + '</span>' +
-      '<kbd class="kbd">Esc</kbd><span>' + esc(tr('lösen', 'clear')) + '</span>' +
-      '<span>' +
-      esc(
-        tr(
-          D.atlas.layers.length + ' Ebenen, ' + D.atlas.nodes.length + ' Knoten, davon ' + evidenced + ' in CV oder Case Studies genannt, ' +
-            D.atlas.edges.length + ' belegte Verbindungen',
-          D.atlas.layers.length + ' layers, ' + D.atlas.nodes.length + ' nodes, ' + evidenced + ' of them named in CV or case studies, ' +
-            D.atlas.edges.length + ' evidenced connections'
-        )
-      ) +
-      '</span></p>' +
       evidenceTable() +
       '<p class="notice mt-4">' +
       esc(
         tr(
-          'Der Atlas zeigt Arbeitsfelder und Technologien aus Kompetenzprofil, CV und Case Studies. Eine Verbindung erscheint nur, wenn eine CV-Station oder Case Study beide Technologien in einer Aussage nennt. Er bildet keine reale Produktionsarchitektur ab.',
-          'The atlas shows work areas and technologies from the skill profile, CV and case studies. A connection only appears when a CV station or case study names both technologies in one statement. It does not depict a real production architecture.'
+          'Der Atlas zeigt Arbeitsfelder und Technologien aus Kompetenzprofil, CV und Case Studies. Eine Verbindung erscheint nur, wenn eine CV-Station oder Case Study beide Felder gemeinsam nennt. Er bildet keine reale Produktionsarchitektur ab.',
+          'The atlas shows work areas and technologies from the skill profile, CV and case studies. A connection only appears when a CV station or case study mentions both together. It does not depict a real production architecture.'
         )
       ) +
       '</p>' +
@@ -804,9 +897,9 @@
 
   function evidenceTable() {
     var rows = D.atlas.edges
-      .map(function (edge) {
+      .map(function (edge, index) {
         return (
-          '<tr><td>' + esc(nodeLabel(nodeById[edge.from])) + '</td><td>' + esc(nodeLabel(nodeById[edge.to])) +
+          '<tr data-edge="' + index + '" tabindex="-1"><td>' + esc(nodeLabel(nodeById[edge.from])) + '</td><td>' + esc(nodeLabel(nodeById[edge.to])) +
           (edge.peer ? ' <span class="label">(' + esc(tr('gleiche Ebene', 'same layer')) + ')</span>' : '') +
           '</td><td>' + edge.evidence.map(evidenceHtml).join('') + '</td></tr>'
         );
@@ -872,7 +965,7 @@
     );
   }
 
-  /* ---------- Atlas: layout ------------------------------------------------------- */
+  /* ---------- Atlas: model -------------------------------------------------------- */
 
   var atlasRt = null;
   var atlasDrawQueued = false;
@@ -881,563 +974,1088 @@
     return !!a && !!b && a.type === b.type && a.id === b.id;
   }
 
+  function itemKey(item) {
+    return item ? item.type + ':' + item.id : '';
+  }
+
+  /* A keyboard preview wins over the pin; without either, the stage shows the source or the overview. */
   function atlasCurrent() {
-    return state.atlas.hover || state.atlas.focus || state.atlas.pinned;
+    return state.atlas.focus || state.atlas.pinned;
   }
 
-  function permute(arr, n, visit) {
-    if (n >= arr.length - 1) {
-      visit(arr);
-      return;
-    }
-    for (var i = n; i < arr.length; i += 1) {
-      var a = arr[n];
-      arr[n] = arr[i];
-      arr[i] = a;
-      permute(arr, n + 1, visit);
-      arr[i] = arr[n];
-      arr[n] = a;
-    }
+  function itemName(item) {
+    return item.type === 'node' ? nodeLabel(nodeById[item.id]) : L(layerById[item.id].label);
   }
 
-  /* Lane order with the fewest line crossings; exhaustive, because a lane group holds a handful of lines. */
-  function bestOrder(list, cost) {
-    if (list.length < 2 || list.length > 6) return list.slice();
-    var best = list.slice();
-    var bestCost = Infinity;
-    permute(list.slice(), 0, function (perm) {
-      var total = 0;
-      for (var i = 0; i < perm.length; i += 1) {
-        for (var j = i + 1; j < perm.length; j += 1) total += cost(perm[i], perm[j]);
-      }
-      if (total < bestCost) {
-        bestCost = total;
-        best = perm.slice();
-      }
-    });
-    return best;
+  function sourceCount(node) {
+    return nodeStations(node).length + nodeCases(node).length;
   }
 
-  /* Horizontal lanes: `p` runs above `q`. A line enters a lane from above at `a` and leaves it downwards at `b`. */
-  function channelCost(p, q) {
-    return (q.a > p.lo && q.a < p.hi ? 1 : 0) + (p.b > q.lo && p.b < q.hi ? 1 : 0);
-  }
-
-  function within(channel, seg) {
-    if (channel > seg.top && channel < seg.bot) return 1;
-    return channel === seg.top || channel === seg.bot ? 0.5 : 0;
-  }
-
-  /* Vertical lanes: `p` runs left of `q`. */
-  function corridorCost(p, q) {
-    return (
-      (p.entry === 'R' ? within(p.top, q) : 0) +
-      (p.exit === 'R' ? within(p.bot, q) : 0) +
-      (q.entry === 'L' ? within(q.top, p) : 0) +
-      (q.exit === 'L' ? within(q.bot, p) : 0)
-    );
-  }
-
-  function roundedPath(points, radius) {
-    var pts = points.filter(function (point, index) {
-      return index === 0 || point[0] !== points[index - 1][0] || point[1] !== points[index - 1][1];
-    });
-    var d = 'M' + pts[0][0] + ' ' + pts[0][1];
-    for (var i = 1; i < pts.length - 1; i += 1) {
-      var p0 = pts[i - 1];
-      var p1 = pts[i];
-      var p2 = pts[i + 1];
-      var d1 = Math.abs(p1[0] - p0[0]) + Math.abs(p1[1] - p0[1]);
-      var d2 = Math.abs(p2[0] - p1[0]) + Math.abs(p2[1] - p1[1]);
-      var r = Math.min(radius, d1 / 2, d2 / 2);
-      var ax = p1[0] - Math.sign(p1[0] - p0[0]) * r;
-      var ay = p1[1] - Math.sign(p1[1] - p0[1]) * r;
-      var bx = p1[0] + Math.sign(p2[0] - p1[0]) * r;
-      var by = p1[1] + Math.sign(p2[1] - p1[1]) * r;
-      d += 'L' + ax + ' ' + ay + 'Q' + p1[0] + ' ' + p1[1] + ' ' + bx + ' ' + by;
-    }
-    var last = pts[pts.length - 1];
-    return d + 'L' + last[0] + ' ' + last[1];
+  function nodeOrder(a, b) {
+    return D.atlas.nodes.indexOf(nodeById[a.id]) - D.atlas.nodes.indexOf(nodeById[b.id]);
   }
 
   /*
-   * Geometry for a given pixel width. Five columns keep each technology in its own
-   * column; narrower canvases wrap a layer into rows of three or two. Lines are routed
-   * at right angles: out of the bottom of a node, along a lane between the rows, down a
-   * gutter between the columns and into the top of the target.
+   * Footprint of one source. A technology belongs to it when the source lists it or when
+   * one of its statements evidences a connection that ends there.
    */
-  function atlasLayout(W) {
-    var A = D.atlas;
-    var mx = 24;
-    var aw = W - mx * 2;
-    var cols = aw / 5 >= 132 ? 5 : aw / 3 >= 132 ? 3 : 2;
-    var cp = aw / cols;
-    var nw = Math.min(Math.round(cp - (cols === 5 ? 18 : 22)), 158);
-    var nh = 42;
-    var headH = 30;
-    var rowGap = 32;
-    var bandGap = 40;
-    var bandPad = 12;
-    var pos = {};
-    var rows = [];
-    var bands = [];
-    var y = 0.5;
-
-    A.layers.forEach(function (layer, layerPos) {
-      var list = nodesByLayer[layer.id];
-      var groups = [];
-      if (cols === 5) groups.push(list);
-      else for (var i = 0; i < list.length; i += cols) groups.push(list.slice(i, i + cols));
-      var top = y;
-      var rowY = top + headH;
-      var firstRow = rows.length;
-      groups.forEach(function (group, groupPos) {
-        var row = { index: rows.length, band: layerPos, first: groupPos === 0, top: rowY, bottom: rowY + nh, nodes: [] };
-        group.forEach(function (node, nodePos) {
-          var col = cols === 5 ? node.col : nodePos;
-          var x = Math.round(mx + col * cp + (cp - nw) / 2);
-          pos[node.id] = { id: node.id, x: x, y: rowY, w: nw, h: nh, cx: x + nw / 2, row: row.index, col: col };
-          row.nodes.push(node.id);
-        });
-        rows.push(row);
-        rowY += nh + rowGap;
+  function traceSet(value) {
+    var parts = (value === undefined ? state.atlas.trace : value).split(':');
+    var kind = parts[0];
+    var id = parts[1];
+    var source = kind === 'case' ? caseBySlug[id] : stationByKey[id];
+    var keys = source ? techKeys(source) : [];
+    var edges = [];
+    var ends = {};
+    D.atlas.edges.forEach(function (edge, index) {
+      var named = edge.evidence.some(function (ev) {
+        return ev.kind === kind && ev.id === id;
       });
-      var bottom = rowY - rowGap + bandPad;
-      bands.push({ id: layer.id, top: top, bottom: bottom, firstRow: firstRow });
-      y = bottom + bandGap;
+      if (!named) return;
+      edges.push(index);
+      ends[edge.from] = true;
+      ends[edge.to] = true;
     });
-
-    var corr = [];
-    for (var k = 0; k <= cols; k += 1) corr.push(k === 0 ? 9 : k === cols ? W - 9 : mx + k * cp);
-
-    var recs = [];
-    var load = corr.map(function () {
-      return 0;
+    var nodes = [];
+    D.atlas.nodes.forEach(function (node) {
+      if (ends[node.id] || intersects(nodeKeys(node), keys)) nodes.push(node.id);
     });
-    var outgoing = {};
-    var incoming = {};
+    return { kind: kind, id: id, source: source, nodes: nodes, edges: edges };
+  }
 
-    A.edges.forEach(function (edge, index) {
-      var a = pos[edge.from];
-      var b = pos[edge.to];
-      var rec = { i: index, edge: edge, a: a, b: b, peer: !!edge.peer || b.row <= a.row };
-      recs.push(rec);
-      if (rec.peer) return;
-      rec.span = b.row - a.row;
-      if (rec.span > 1) {
-        var best = 0;
-        var bestCost = Infinity;
-        corr.forEach(function (x, corridor) {
-          var cost = Math.abs(a.cx - x) + Math.abs(b.cx - x) + load[corridor] * 36;
-          if (cost < bestCost - 0.5) {
-            bestCost = cost;
-            best = corridor;
-          }
-        });
-        rec.k = best;
-        load[best] += 1;
+  function atlasHash() {
+    var pinned = state.atlas.pinned;
+    if (pinned) return '#/atlas/' + pinned.type + '/' + pinned.id;
+    return state.atlas.trace ? '#/atlas/trace/' + state.atlas.trace.replace(':', '/') : '#/atlas';
+  }
+
+  /* Evidenced connections grouped by the pair of layers they join, in flow direction. */
+  function layerFlows() {
+    var flows = [];
+    var byKey = {};
+    D.atlas.edges.forEach(function (edge, index) {
+      var from = nodeById[edge.from].layer;
+      var to = nodeById[edge.to].layer;
+      var key = from + '>' + to;
+      if (!byKey[key]) {
+        byKey[key] = { from: from, to: to, edges: [] };
+        flows.push(byKey[key]);
       }
-      (outgoing[edge.from] = outgoing[edge.from] || []).push(rec);
-      (incoming[edge.to] = incoming[edge.to] || []).push(rec);
+      byKey[key].edges.push(index);
     });
+    return flows;
+  }
 
-    corr.forEach(function (x, corridor) {
-      var list = recs.filter(function (rec) {
-        return rec.k === corridor;
-      });
-      if (!list.length) return;
-      list.forEach(function (rec) {
-        rec.top = rec.a.row;
-        rec.bot = rec.b.row - 1;
-        rec.entry = rec.a.cx < x ? 'L' : 'R';
-        rec.exit = rec.b.cx < x ? 'L' : 'R';
-      });
-      var order = bestOrder(list, corridorCost);
-      var room = corridor === 0 || corridor === cols ? 10 : cp - nw - 8;
-      var step = order.length > 1 ? Math.min(5, room / (order.length - 1)) : 0;
-      order.forEach(function (rec, n) {
-        rec.vx = Math.round((x + (n - (order.length - 1) / 2) * step) * 2) / 2;
-      });
-    });
+  /* ---------- Atlas: scenes ------------------------------------------------------- */
 
-    function spread(list, node, key) {
-      list.sort(function (p, q) {
-        return p[key] - q[key] || p.i - q.i;
-      });
-      var n = list.length;
-      var step = n > 1 ? Math.min(16, (node.w - 34) / (n - 1)) : 0;
-      return list.map(function (rec, index) {
-        return Math.round(node.cx + (index - (n - 1) / 2) * step);
+  /*
+   * A scene is what the focus flow draws for the current selection: cards in ranks (the
+   * flow direction) and slots (the position across it), plus the evidenced links between
+   * them. Every scene is a star or a small forest, so its links cannot cross.
+   */
+
+  /* A same-layer partner sits a little further away, so the dashed line between the two stays readable. */
+  var PEER_GAP = 1.4;
+
+  function flowCard(key, rank, slot, tone, full) {
+    return { key: key, rank: rank, slot: slot, tone: tone, full: full, lines: null, meta: [], metaV: null, act: null, aria: '' };
+  }
+
+  function nodeFlowCard(node, rank, slot, tone, role) {
+    var card = flowCard('node:' + node.id, rank, slot, tone, nodeLabel(node));
+    if (node.label2) card.lines = [node.label, node.label2];
+    if (tone !== 'active') {
+      card.act = { type: 'node', id: node.id };
+      card.aria = nodeLabel(node) + (role ? ', ' + role : '') + '. ' + tr('Im Fokus-Fluss zeigen', 'Show in the focus flow');
+    }
+    return card;
+  }
+
+  function jumpChip(type, id, label, dir, count, countLabel) {
+    return (
+      '<button class="jump" type="button" data-act="pin" data-type="' + type + '" data-id="' + id + '"' + (dir ? ' data-dir="' + dir + '"' : '') + '>' +
+      esc(label) + (count ? ' <b>' + count + '<span class="sr-only"> ' + esc(countLabel) + '</span></b>' : '') + '</button>'
+    );
+  }
+
+  function nodeJumps(ids, dir) {
+    return ids
+      .map(function (id) {
+        return jumpChip('node', id, nodeLabel(nodeById[id]), dir);
+      })
+      .join('');
+  }
+
+  function evidenceButton(count) {
+    if (!count) return '';
+    return (
+      '<div class="btn-row"><button class="btn btn-small" type="button" data-act="evidence">' +
+      esc(tr('Belege in der Tabelle zeigen', 'Show evidence in the table') + ' (' + count + ')') + '</button></div>'
+    );
+  }
+
+  function flowNote(text) {
+    return '<p class="flow-note">' + esc(text) + '</p>';
+  }
+
+  function flowAlso(label, chips) {
+    return chips ? '<div class="flow-also"><span class="label">' + esc(label) + '</span><div class="jumps">' + chips + '</div></div>' : '';
+  }
+
+  function headsFor(middle) {
+    return [tr('Vorgelagert · Input', 'Upstream · Input'), middle, tr('Nachgelagert · Wirkung', 'Downstream · Effect')];
+  }
+
+  function sceneNode(node) {
+    var links = nodeLinks[node.id];
+    var layer = layerById[node.layer];
+    var layerNo = tr('Ebene', 'Layer') + ' ' + pad2(layerIndex(layer.id) + 1);
+    var self = 'node:' + node.id;
+    var cards = [];
+    var flows = [];
+    var hits = [];
+    var total = links.up.length + links.down.length + links.peer.length;
+
+    var active = nodeFlowCard(node, 1, 0, 'active');
+    active.meta = [layerNo + ' · ' + L(layer.label), L(layer.label), layerNo];
+    cards.push(active);
+
+    function side(list, tone, rank, role, short, ghost) {
+      var sorted = list.slice().sort(nodeOrder);
+      if (!sorted.length) {
+        cards.push(flowCard(tone + ':none', rank, 0, 'ghost', ghost));
+        return;
+      }
+      sorted.forEach(function (link, index) {
+        var other = nodeById[link.id];
+        var card = nodeFlowCard(other, rank, index - (sorted.length - 1) / 2, tone, role);
+        card.meta = [L(layerById[other.layer].label)];
+        card.metaV = [role, short];
+        cards.push(card);
+        flows.push(tone === 'up' ? { from: card.key, to: self, tone: 'up' } : { from: self, to: card.key, tone: 'down' });
+        hits.push(link.edge);
       });
     }
 
-    Object.keys(outgoing).forEach(function (id) {
-      var list = outgoing[id];
-      list.forEach(function (rec) {
-        rec.sortOut = rec.span > 1 ? rec.vx : rec.b.cx;
-      });
-      var xs = spread(list, pos[id], 'sortOut');
-      list.forEach(function (rec, index) {
-        rec.x1 = xs[index];
-      });
-    });
+    side(links.up, 'up', 0, tr('Vorgelagert', 'Upstream'), 'Input', tr('Kein belegter Input', 'No evidenced input'));
+    side(links.down, 'down', 2, tr('Nachgelagert', 'Downstream'), tr('Wirkung', 'Effect'), tr('Keine belegte Wirkung', 'No evidenced effect'));
 
-    Object.keys(incoming).forEach(function (id) {
-      var list = incoming[id];
-      list.forEach(function (rec) {
-        rec.sortIn = rec.span > 1 ? rec.vx : rec.a.cx;
+    links.peer
+      .slice()
+      .sort(nodeOrder)
+      .forEach(function (link, index) {
+        var card = nodeFlowCard(nodeById[link.id], 1, PEER_GAP + index, 'peer', tr('gleiche Ebene', 'same layer'));
+        card.meta = [tr('Gleiche Ebene', 'Same layer')];
+        cards.push(card);
+        flows.push({ from: self, to: card.key, tone: 'peer' });
+        hits.push(link.edge);
       });
-      var xs = spread(list, pos[id], 'sortIn');
-      list.forEach(function (rec, index) {
-        rec.x2 = xs[index];
-      });
-    });
 
-    /* A line between neighbouring rows that is almost vertical becomes exactly vertical. */
-    recs.forEach(function (rec) {
-      if (rec.peer || rec.span !== 1) return;
-      var gap = Math.abs(rec.x1 - rec.x2);
-      if (gap === 0 || gap > 20) return;
-      if (incoming[rec.edge.to].length === 1) rec.x2 = rec.x1;
-      else if (outgoing[rec.edge.from].length === 1) rec.x1 = rec.x2;
-      else if (gap <= 12) rec.x1 = rec.x2 = Math.round((rec.x1 + rec.x2) / 2);
-    });
+    var legend = [];
+    if (links.up.length) legend.push(['up', tr('vorgelagert', 'upstream')]);
+    if (links.down.length) legend.push(['down', tr('nachgelagert', 'downstream')]);
+    if (links.peer.length) legend.push(['peer', tr('gleiche Ebene', 'same layer')]);
 
-    var chans = rows.map(function () {
-      return [];
-    });
-    recs.forEach(function (rec) {
-      if (rec.peer) return;
-      if (rec.span === 1) {
-        if (Math.abs(rec.x1 - rec.x2) >= 1) {
-          rec.s1 = { a: rec.x1, b: rec.x2 };
-          chans[rec.a.row].push(rec.s1);
-        }
+    var foot;
+    if (total) {
+      var parts = [];
+      if (links.up.length) parts.push(links.up.length + ' ' + tr('vorgelagert', 'upstream'));
+      if (links.down.length) parts.push(links.down.length + ' ' + tr('nachgelagert', 'downstream'));
+      if (links.peer.length) parts.push(links.peer.length + ' ' + tr('auf gleicher Ebene', 'in the same layer'));
+      foot =
+        flowNote(
+          tr(
+            'Gezeigt sind nur die direkten Verbindungen, die eine CV-Station oder Case Study belegt: ',
+            'Shown are only the direct connections that a CV station or case study evidences: '
+          ) + parts.join(', ') + '.'
+        ) + evidenceButton(hits.length);
+    } else {
+      var fields = node.clusters
+        .map(function (id) {
+          return quote(clusterById[id].title);
+        })
+        .join(tr(' und ', ' and '));
+      var siblings = nodesByLayer[layer.id]
+        .filter(function (other) {
+          return other.id !== node.id;
+        })
+        .map(function (other) {
+          return other.id;
+        });
+      foot =
+        flowNote(
+          tr(
+            'Keine belegte Verbindung: Keine CV-Station oder Case Study nennt diese Technologie zusammen mit einer anderen aus dem Atlas. Deshalb zeichne ich hier keine Linie. Im Kompetenzprofil steht sie unter ',
+            'No evidenced connection: no CV station or case study names this technology together with another one from the atlas. That is why I draw no line here. In the skill profile it is listed under '
+          ) + fields + '.'
+        ) + flowAlso(tr('In derselben Ebene', 'In the same layer'), nodeJumps(siblings, ''));
+    }
+
+    return {
+      kicker: tr('Fokus-Fluss', 'Focus flow') + ' · ' + layerNo + ' · ' + L(layer.label),
+      title: nodeLabel(node),
+      heads: headsFor(tr('Aktiver Knoten', 'Active node')),
+      legend: legend,
+      cards: cards,
+      flows: flows,
+      foot: foot,
+      hits: hits,
+      aria: tr('Fokus-Fluss: ', 'Focus flow: ') + nodeAria(node)
+    };
+  }
+
+  function sceneLayer(layer) {
+    var layerNo = tr('Ebene', 'Layer') + ' ' + pad2(layerIndex(layer.id) + 1);
+    var self = 'layer:' + layer.id;
+    var cards = [];
+    var flows = [];
+    var hits = [];
+    var ups = [];
+    var downs = [];
+    var counts = { up: 0, down: 0, inner: 0 };
+
+    layerFlows().forEach(function (flow) {
+      if (flow.from !== layer.id && flow.to !== layer.id) return;
+      hits = hits.concat(flow.edges);
+      if (flow.from === flow.to) counts.inner += flow.edges.length;
+      else if (flow.to === layer.id) {
+        ups.push(flow);
+        counts.up += flow.edges.length;
       } else {
-        rec.s1 = { a: rec.x1, b: rec.vx };
-        rec.s2 = { a: rec.vx, b: rec.x2 };
-        chans[rec.a.row].push(rec.s1);
-        chans[rec.b.row - 1].push(rec.s2);
+        downs.push(flow);
+        counts.down += flow.edges.length;
       }
     });
 
-    chans.forEach(function (list, g) {
-      if (!list.length) return;
-      list.forEach(function (seg) {
-        seg.lo = Math.min(seg.a, seg.b);
-        seg.hi = Math.max(seg.a, seg.b);
+    var active = flowCard(self, 1, 0, 'active', L(layer.label));
+    active.meta = [plural(nodesByLayer[layer.id].length, 'Technologie', 'Technologien', 'technology', 'technologies')];
+    cards.push(active);
+
+    function side(list, tone, rank, prop, role, short, ghost) {
+      list.sort(function (a, b) {
+        return layerIndex(a[prop]) - layerIndex(b[prop]);
       });
-      var order = bestOrder(list, channelCost);
-      var next = rows[g + 1];
-      var zoneTop = next.first ? bands[rows[g].band].bottom + 10 : rows[g].bottom + 9;
-      var zoneBottom = next.first ? bands[next.band].top - 8 : next.top - 12;
-      var step = order.length > 1 ? Math.min(6, (zoneBottom - zoneTop) / (order.length - 1)) : 0;
-      var mid = (zoneTop + zoneBottom) / 2;
-      order.forEach(function (seg, n) {
-        seg.y = Math.round((mid + (n - (order.length - 1) / 2) * step) * 2) / 2;
+      if (!list.length) {
+        cards.push(flowCard(tone + ':none', rank, 0, 'ghost', ghost));
+        return;
+      }
+      list.forEach(function (flow, index) {
+        var other = layerById[flow[prop]];
+        var card = flowCard('layer:' + other.id, rank, index - (list.length - 1) / 2, tone, L(other.label));
+        card.meta = [tr('Ebene', 'Layer') + ' ' + pad2(layerIndex(other.id) + 1)];
+        card.metaV = [role, short];
+        card.act = { type: 'layer', id: other.id };
+        card.aria =
+          L(other.label) + ', ' + role + ', ' + plural(flow.edges.length, 'belegte Verbindung', 'belegte Verbindungen', 'evidenced connection', 'evidenced connections') +
+          '. ' + tr('Im Fokus-Fluss zeigen', 'Show in the focus flow');
+        cards.push(card);
+        flows.push(
+          tone === 'up'
+            ? { from: card.key, to: self, tone: 'up', count: flow.edges.length }
+            : { from: self, to: card.key, tone: 'down', count: flow.edges.length }
+        );
+      });
+    }
+
+    side(ups, 'up', 0, 'from', tr('Vorgelagert', 'Upstream'), 'Input', tr('Kein belegter Input', 'No evidenced input'));
+    side(downs, 'down', 2, 'to', tr('Nachgelagert', 'Downstream'), tr('Wirkung', 'Effect'), tr('Keine belegte Wirkung', 'No evidenced effect'));
+
+    var legend = [];
+    if (ups.length) legend.push(['up', tr('vorgelagert', 'upstream')]);
+    if (downs.length) legend.push(['down', tr('nachgelagert', 'downstream')]);
+
+    var foot;
+    if (hits.length) {
+      var parts = [];
+      if (counts.up) parts.push(counts.up + ' ' + tr('eingehend', 'incoming'));
+      if (counts.down) parts.push(counts.down + ' ' + tr('ausgehend', 'outgoing'));
+      if (counts.inner) parts.push(counts.inner + ' ' + tr('innerhalb der Ebene', 'within the layer'));
+      foot =
+        flowNote(
+          tr(
+            'Die Zahl an einer Linie nennt die belegten Verbindungen zwischen den Technologien zweier Ebenen. Diese Ebene: ',
+            'The number on a line counts the evidenced connections between the technologies of two layers. This layer: '
+          ) + parts.join(', ') + '.'
+        ) + evidenceButton(hits.length);
+    } else {
+      foot = flowNote(
+        tr(
+          'Keine belegte Verbindung: Keine CV-Station oder Case Study nennt eine Technologie dieser Ebene zusammen mit einer anderen aus dem Atlas. Deshalb zeichne ich hier keine Linie.',
+          'No evidenced connection: no CV station or case study names a technology of this layer together with another one from the atlas. That is why I draw no line here.'
+        )
+      );
+    }
+
+    var names = function (list, prop) {
+      return list
+        .map(function (flow) {
+          return L(layerById[flow[prop]].label);
+        })
+        .join(', ');
+    };
+
+    return {
+      kicker: tr('Fokus-Fluss', 'Focus flow') + ' · ' + layerNo,
+      title: L(layer.label),
+      heads: headsFor(tr('Aktive Ebene', 'Active layer')),
+      legend: legend,
+      cards: cards,
+      flows: flows,
+      foot: foot,
+      hits: hits,
+      aria:
+        tr('Fokus-Fluss: Ebene ', 'Focus flow: layer ') + L(layer.label) + '. ' +
+        (ups.length ? tr('Vorgelagert: ', 'Upstream: ') + names(ups, 'from') + '. ' : '') +
+        (downs.length ? tr('Nachgelagert: ', 'Downstream: ') + names(downs, 'to') + '. ' : '') +
+        (hits.length ? '' : tr('Keine belegte Verbindung.', 'No evidenced connection.'))
+    };
+  }
+
+  function sceneTrace(traced) {
+    var isCase = traced.kind === 'case';
+    var source = traced.source;
+    var edges = traced.edges.map(function (index) {
+      return D.atlas.edges[index];
+    });
+    var linked = {};
+    var children = {};
+    var hasParent = {};
+    var peers = {};
+    var hasPeer = false;
+
+    function push(map, key, value) {
+      (map[key] = map[key] || []).push(value);
+    }
+
+    edges.forEach(function (edge) {
+      linked[edge.from] = true;
+      linked[edge.to] = true;
+      if (edge.peer) {
+        hasPeer = true;
+        push(peers, edge.from, edge.to);
+        push(peers, edge.to, edge.from);
+      } else {
+        push(children, edge.from, edge.to);
+        hasParent[edge.to] = true;
+      }
+    });
+
+    var ids = traced.nodes.filter(function (id) {
+      return linked[id];
+    });
+    var loose = traced.nodes.filter(function (id) {
+      return !linked[id];
+    });
+
+    /* Rank: the longest evidenced path that leads to a technology; partners of one layer share theirs. */
+    var depth = {};
+    function setDepth(id, value) {
+      if (depth[id] !== undefined && depth[id] >= value) return;
+      depth[id] = value;
+      (children[id] || []).forEach(function (child) {
+        setDepth(child, value + 1);
+      });
+    }
+    ids.forEach(function (id) {
+      if (!hasParent[id]) setDepth(id, 0);
+    });
+    ids.forEach(function (id) {
+      (peers[id] || []).forEach(function (peer) {
+        var level = Math.max(depth[id] || 0, depth[peer] || 0);
+        depth[id] = level;
+        depth[peer] = level;
       });
     });
+
+    /* Slot: leaves take the next free position, a parent sits at the centre of its children. */
+    var slot = {};
+    var next = 0;
+    function place(id) {
+      if (slot[id] !== undefined) return slot[id];
+      slot[id] = next;
+      var kids = (children[id] || []).filter(function (child) {
+        return slot[child] === undefined;
+      });
+      kids.sort(function (a, b) {
+        return depth[b] - depth[a];
+      });
+      if (kids.length) {
+        var sum = 0;
+        var lane;
+        kids.forEach(function (child) {
+          var at = place(child);
+          sum += at;
+          if (lane === undefined && depth[child] > depth[id] + 1) lane = at;
+        });
+        slot[id] = lane === undefined ? sum / kids.length : lane;
+      } else {
+        next += 1;
+      }
+      (peers[id] || []).forEach(function (peer) {
+        if (slot[peer] !== undefined) return;
+        slot[peer] = next - 1 + PEER_GAP;
+        next = slot[peer] + 1;
+      });
+      return slot[id];
+    }
+    ids.forEach(function (id) {
+      if (!hasParent[id]) place(id);
+    });
+
+    var cards = [];
+    var flows = [];
+    function addCard(id, rank, position) {
+      var node = nodeById[id];
+      var card = nodeFlowCard(node, rank, position, 'flow', '');
+      card.meta = [L(layerById[node.layer].label)];
+      card.metaV = [L(layerById[node.layer].label), tr('Ebene', 'Layer') + ' ' + pad2(layerIndex(node.layer) + 1)];
+      cards.push(card);
+    }
+
+    if (ids.length) {
+      ids.forEach(function (id) {
+        addCard(id, depth[id] || 0, slot[id] || 0);
+      });
+      edges.forEach(function (edge) {
+        flows.push({ from: 'node:' + edge.from, to: 'node:' + edge.to, tone: edge.peer ? 'peer' : 'flow' });
+      });
+    } else if (loose.length) {
+      loose.forEach(function (id, index) {
+        addCard(id, 0, index);
+      });
+    } else {
+      cards.push(flowCard('none', 0, 0, 'ghost', tr('Keine Atlas-Technologie genannt', 'No atlas technology named')));
+    }
+
+    var foot;
+    if (edges.length) {
+      foot =
+        flowNote(
+          tr('Diese Quelle belegt ', 'This source evidences ') +
+            plural(edges.length, 'Verbindung', 'Verbindungen', 'connection', 'connections') + tr(' zwischen ', ' between ') +
+            plural(ids.length, 'Technologie', 'Technologien', 'technology', 'technologies') + '.'
+        ) +
+        flowAlso(tr('Ebenfalls genannt', 'Also named'), nodeJumps(loose, '')) +
+        evidenceButton(edges.length);
+    } else if (loose.length > 1) {
+      foot = flowNote(
+        tr('Diese Quelle nennt ', 'This source names ') + loose.length +
+          tr(
+            ' Technologien aus dem Atlas, belegt aber keine Verbindung zwischen ihnen. Deshalb zeichne ich hier keine Linie.',
+            ' technologies from the atlas but evidences no connection between them. That is why I draw no line here.'
+          )
+      );
+    } else if (loose.length === 1) {
+      foot = flowNote(
+        tr(
+          'Diese Quelle nennt eine Technologie aus dem Atlas. Eine Verbindung belegt sie damit nicht, deshalb zeichne ich hier keine Linie.',
+          'This source names one technology from the atlas. That evidences no connection, which is why I draw no line here.'
+        )
+      );
+    } else {
+      foot = flowNote(tr('Diese Quelle nennt keine Technologie aus dem Atlas.', 'This source names no technology from the atlas.'));
+    }
+
+    var legend = [];
+    if (edges.length > (hasPeer ? 1 : 0)) legend.push(['flow', tr('durch diese Quelle belegt', 'evidenced by this source')]);
+    if (hasPeer) legend.push(['peer', tr('gleiche Ebene', 'same layer')]);
+
+    var name = isCase ? L(source.title) : source.company;
+    return {
+      kicker: tr('Fokus-Fluss', 'Focus flow') + ' · ' + tr('Quelle', 'Source') + ' · ' + (isCase ? 'Case Study' : tr('CV-Station', 'CV station')),
+      title: name,
+      heads: null,
+      legend: legend,
+      cards: cards,
+      flows: flows,
+      foot: foot,
+      hits: traced.edges.slice(),
+      aria:
+        tr('Fokus-Fluss der Quelle ', 'Focus flow of the source ') + name + ': ' +
+        (edges.length
+          ? edges
+              .map(function (edge) {
+                return nodeLabel(nodeById[edge.from]) + (edge.peer ? ' ↔ ' : ' → ') + nodeLabel(nodeById[edge.to]);
+              })
+              .join(', ')
+          : tr('keine belegte Verbindung', 'no evidenced connection')) + '.'
+    };
+  }
+
+  /*
+   * Rest state: the layers and how many evidenced connections join them. The first rank is
+   * centred and the later ones start at the top, which lets the one link that skips a rank
+   * (Source of Truth to ITSM) pass below the rank in between instead of through it.
+   */
+  function sceneOverview() {
+    var layers = D.atlas.layers;
+    var all = layerFlows();
+    var cross = all.filter(function (flow) {
+      return flow.from !== flow.to;
+    });
+    var touched = {};
+    all.forEach(function (flow) {
+      touched[flow.from] = true;
+      touched[flow.to] = true;
+    });
+
+    var depth = {};
+    layers.forEach(function (layer) {
+      depth[layer.id] = 0;
+    });
+    for (var pass = 0; pass < layers.length; pass += 1) {
+      cross.forEach(function (flow) {
+        if (depth[flow.to] < depth[flow.from] + 1) depth[flow.to] = depth[flow.from] + 1;
+      });
+    }
+
+    var ranks = [];
+    layers.forEach(function (layer) {
+      if (!touched[layer.id]) return;
+      (ranks[depth[layer.id]] = ranks[depth[layer.id]] || []).push(layer);
+    });
+    var tallest = 1;
+    ranks.forEach(function (list) {
+      tallest = Math.max(tallest, list.length);
+    });
+
+    var cards = [];
+    function layerCard(layer, rank, position, tone) {
+      var count = nodesByLayer[layer.id].length;
+      var card = flowCard('layer:' + layer.id, rank, position, tone, L(layer.label));
+      card.meta = [plural(count, 'Technologie', 'Technologien', 'technology', 'technologies'), String(count)];
+      card.act = { type: 'layer', id: layer.id };
+      card.aria = L(layer.label) + ', ' + card.meta[0] + '. ' + tr('Im Fokus-Fluss zeigen', 'Show in the focus flow');
+      return card;
+    }
+    ranks.forEach(function (list, rank) {
+      list.forEach(function (layer, index) {
+        cards.push(layerCard(layer, rank, rank === 0 ? index + (tallest - list.length) / 2 : index, 'flow'));
+      });
+    });
+
+    var bands = layers
+      .filter(function (layer) {
+        return !touched[layer.id];
+      })
+      .map(function (layer) {
+        var card = layerCard(layer, 0, 0, 'band');
+        card.meta = [tr('im Kompetenzprofil, ohne belegte Verbindung', 'in the skill profile, no evidenced connection'), tr('ohne belegte Verbindung', 'no evidenced connection')];
+        card.aria = L(layer.label) + ', ' + card.meta[0] + '. ' + tr('Im Fokus-Fluss zeigen', 'Show in the focus flow');
+        return card;
+      });
+
+    return {
+      kicker: tr('Fokus-Fluss', 'Focus flow') + ' · ' + tr('Überblick', 'Overview'),
+      title: tr('Wie die Ebenen zusammenspielen', 'How the layers work together'),
+      heads: null,
+      legend: [['flow', tr('belegte Verbindungen zwischen zwei Ebenen', 'evidenced connections between two layers')]],
+      cards: cards,
+      bands: bands,
+      gapC: 34,
+      flows: cross.map(function (flow) {
+        return { from: 'layer:' + flow.from, to: 'layer:' + flow.to, tone: 'flow', count: flow.edges.length };
+      }),
+      foot: flowNote(
+        tr(
+          'Die Zahl an einer Linie nennt die belegten Verbindungen zwischen den Technologien zweier Ebenen. Wählen Sie oben eine Technologie oder Ebene: Der Fokus-Fluss zeigt dann nur deren direkte Verbindungen.',
+          'The number on a line counts the evidenced connections between the technologies of two layers. Select a technology or layer above: the focus flow then shows only its direct connections.'
+        )
+      ),
+      hits: [],
+      aria:
+        tr('Überblick über die Ebenen. Belegte Verbindungen: ', 'Overview of the layers. Evidenced connections: ') +
+        cross
+          .map(function (flow) {
+            return L(layerById[flow.from].label) + ' → ' + L(layerById[flow.to].label) + ' (' + flow.edges.length + ')';
+          })
+          .join(', ') + '.'
+    };
+  }
+
+  function buildScene(cur) {
+    if (cur) return cur.type === 'node' ? sceneNode(nodeById[cur.id]) : sceneLayer(layerById[cur.id]);
+    return state.atlas.trace ? sceneTrace(traceSet()) : sceneOverview();
+  }
+
+  /* ---------- Atlas: focus flow --------------------------------------------------- */
+
+  function r1(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  /* One line when it fits, otherwise the two lines the data names or a split at the space nearest the middle. */
+  function wrapLines(card, maxChars) {
+    var full = card.full;
+    if (full.length <= maxChars) return [full];
+    if (card.lines) return card.lines;
+    var best = -1;
+    for (var i = 0; i < full.length; i += 1) {
+      if (full.charAt(i) === ' ' && (best === -1 || Math.abs(i - full.length / 2) < Math.abs(best - full.length / 2))) best = i;
+    }
+    return best === -1 ? [full] : [full.slice(0, best), full.slice(best + 1)];
+  }
+
+  /*
+   * Geometry for a given pixel width. Wide canvases run the flow from left to right with
+   * ranks as columns; narrow ones run it from top to bottom with ranks as rows. Links are
+   * cubic curves that leave and enter a card at right angles, with the ports of a card
+   * ordered like the cards they lead to.
+   */
+  function flowLayout(scene, W) {
+    var cards = scene.cards;
+    var horizontal = W >= 540;
+    var rankCount = 1;
+    var minSlot = Infinity;
+    var maxSlot = -Infinity;
+    var perRank = {};
+    var rankOf = {};
+    cards.forEach(function (card) {
+      rankCount = Math.max(rankCount, card.rank + 1);
+      minSlot = Math.min(minSlot, card.slot);
+      maxSlot = Math.max(maxSlot, card.slot);
+      perRank[card.rank] = (perRank[card.rank] || 0) + 1;
+      rankOf[card.key] = card.rank;
+    });
+    /* Ranks that a link passes without stopping. Their cards keep the column width, so a lane beside them stays free. */
+    var passed = {};
+    scene.flows.forEach(function (flow) {
+      var low = Math.min(rankOf[flow.from], rankOf[flow.to]);
+      var high = Math.max(rankOf[flow.from], rankOf[flow.to]);
+      for (var rank = low + 1; rank < high; rank += 1) passed[rank] = true;
+    });
+    var ext = maxSlot - minSlot;
+    var cols = Math.max(3, rankCount);
+    var gapX = !horizontal && W < 340 ? 6 : 8;
+    var gapR = horizontal ? Math.max(44, Math.min(84, Math.round(W * 0.1))) : 40;
+    var cw = horizontal
+      ? Math.min(212, Math.floor((W - (cols - 1) * gapR - 2) / cols))
+      : Math.min(204, Math.floor((W - 2 - ext * gapX) / (ext + 1)));
+    var wide = Math.min(204, W - 2);
+    var compact = cw < 124;
+    /* Narrow multi-card rows on 320px screens tighten padding and let fitFlowText step down font-size first. */
+    var tight = cw < 84;
+    var pad = tight ? 5 : compact ? 8 : 14;
+    var titleSize = tight ? 11 : compact ? 12.5 : 13.5;
+
+    function textFor(card, w) {
+      var ghost = card.tone === 'ghost';
+      var inner = w - pad * 2 - (ghost ? 0 : 4);
+      var lines = wrapLines(card, Math.floor(inner / (ghost ? 6.3 : titleSize * 0.56)));
+      var options = (!horizontal && card.metaV) || card.meta;
+      var meta = '';
+      for (var i = 0; i < options.length && !meta; i += 1) {
+        if (options[i] && options[i].length * 6.7 <= inner) meta = options[i];
+      }
+      return { lines: lines, meta: meta, inner: inner };
+    }
+
+    var twoLines = false;
+    var anyMeta = false;
+    var boxes = cards.map(function (card) {
+      /* A card that has its row to itself may use the room, so its name stays on one line. */
+      var w = !horizontal && perRank[card.rank] === 1 && !passed[card.rank] ? Math.max(cw, wide) : cw;
+      var text = textFor(card, w);
+      if (text.lines.length > 1) twoLines = true;
+      if (text.meta) anyMeta = true;
+      return { card: card, w: w, lines: text.lines, meta: text.meta, inner: text.inner };
+    });
+
+    var ch = Math.max(42, 22 + (twoLines ? 34 : 17) + (anyMeta ? 17 : 0));
+    var headH = horizontal && scene.heads ? 30 : 0;
+    var byKey = {};
+    var pitch;
+    var total;
+    var x0;
+    var H;
+
+    if (horizontal) {
+      pitch = ch + (scene.gapC || 16);
+      total = rankCount * cw + (rankCount - 1) * gapR;
+      x0 = Math.round((W - total) / 2);
+      boxes.forEach(function (box) {
+        box.x = x0 + box.card.rank * (cw + gapR);
+        box.y = headH + 1 + Math.round((box.card.slot - minSlot) * pitch);
+      });
+      H = headH + 1 + Math.round(ext * pitch) + ch + 1;
+    } else {
+      pitch = cw + gapX;
+      total = Math.round(ext * pitch) + cw;
+      x0 = Math.round((W - total) / 2);
+      boxes.forEach(function (box) {
+        var centre = x0 + (box.card.slot - minSlot) * pitch + cw / 2;
+        box.x = Math.round(Math.max(1, Math.min(W - 1 - box.w, centre - box.w / 2)));
+        box.y = 1 + box.card.rank * (ch + gapR);
+      });
+      H = 1 + rankCount * ch + (rankCount - 1) * gapR + 1;
+    }
+
+    boxes.forEach(function (box) {
+      box.h = ch;
+      box.cx = box.x + box.w / 2;
+      box.cy = box.y + ch / 2;
+      byKey[box.card.key] = box;
+    });
+
+    var lay = { W: W, compact: compact, tight: tight, pad: pad, heads: [], links: [], boxes: boxes };
+
+    if (headH) {
+      scene.heads.forEach(function (text, rank) {
+        lay.heads.push({ x: x0 + rank * (cw + gapR) + cw / 2, y: 12, text: text });
+      });
+    }
+
+    /* Links */
+    var outs = {};
+    var ins = {};
+    var recs = [];
+    scene.flows.forEach(function (flow) {
+      var a = byKey[flow.from];
+      var b = byKey[flow.to];
+      if (!a || !b) return;
+      var rec = { flow: flow, a: a, b: b, same: a.card.rank === b.card.rank, o1: 0, o2: 0 };
+      recs.push(rec);
+      if (rec.same) return;
+      (outs[flow.from] = outs[flow.from] || []).push(rec);
+      (ins[flow.to] = ins[flow.to] || []).push(rec);
+    });
+
+    function spread(list, box, far, prop) {
+      var along = horizontal ? 'cy' : 'cx';
+      list.sort(function (p, q) {
+        return p[far][along] - q[far][along];
+      });
+      var edge = horizontal ? box.h : box.w;
+      var step = list.length > 1 ? Math.min(14, (edge - 24) / (list.length - 1)) : 0;
+      list.forEach(function (rec, index) {
+        rec[prop] = (index - (list.length - 1) / 2) * step;
+      });
+    }
+    Object.keys(outs).forEach(function (key) {
+      spread(outs[key], byKey[key], 'b', 'o1');
+    });
+    Object.keys(ins).forEach(function (key) {
+      spread(ins[key], byKey[key], 'a', 'o2');
+    });
+
+    /* True when a straight run at this position keeps clear of every card in the ranks between two cards. */
+    function laneFree(a, b, pos) {
+      return boxes.every(function (box) {
+        if (box.card.rank <= a.card.rank || box.card.rank >= b.card.rank) return true;
+        var low = horizontal ? box.y : box.x;
+        return pos < low - 10 || pos > low + (horizontal ? box.h : box.w) + 10;
+      });
+    }
 
     recs.forEach(function (rec) {
       var a = rec.a;
       var b = rec.b;
-      if (rec.peer) {
-        var left = a.x < b.x ? a : b;
-        var right = a.x < b.x ? b : a;
-        var py = left.y + left.h / 2;
-        if (left.row === right.row) rec.d = 'M' + (left.x + left.w) + ' ' + py + 'H' + right.x;
-        else rec.d = 'M' + left.cx + ' ' + (left.y + left.h) + 'L' + right.cx + ' ' + right.y;
-        rec.head = '';
-        return;
-      }
-      var pts = [[rec.x1, a.y + a.h]];
-      if (rec.span === 1) {
-        if (rec.s1) pts.push([rec.x1, rec.s1.y], [rec.x2, rec.s1.y]);
+      var x1;
+      var y1;
+      var x2;
+      var y2;
+      var d;
+      var arrow = '';
+      var bx;
+      var by;
+      var knee;
+      /* A link across several ranks bends once in a gap and runs straight past the ranks between. */
+      var far = !rec.same && b.card.rank - a.card.rank > 1;
+      if (rec.same) {
+        var first = (horizontal ? a.y <= b.y : a.x <= b.x) ? a : b;
+        var second = first === a ? b : a;
+        if (horizontal) {
+          x1 = x2 = r1(first.cx);
+          y1 = first.y + first.h;
+          y2 = second.y;
+        } else {
+          y1 = y2 = r1(first.cy);
+          x1 = first.x + first.w;
+          x2 = second.x;
+        }
+        d = 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
+      } else if (horizontal) {
+        x1 = a.x + a.w;
+        y1 = r1(a.cy + rec.o1);
+        x2 = b.x;
+        y2 = r1(b.cy + rec.o2);
+        var mx = r1((x1 + x2) / 2);
+        if (far && laneFree(a, b, y2)) {
+          knee = x1 + gapR;
+          mx = r1((x1 + knee) / 2);
+          d = 'M' + x1 + ' ' + y1 + 'C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + knee + ' ' + y2 + 'L' + (x2 - 7) + ' ' + y2;
+          bx = r1((knee + x2) / 2);
+          by = y2;
+        } else if (far && laneFree(a, b, y1)) {
+          knee = x2 - gapR;
+          mx = r1((knee + x2) / 2);
+          d = 'M' + x1 + ' ' + y1 + 'L' + knee + ' ' + y1 + 'C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + (x2 - 7) + ' ' + y2;
+          bx = r1((x1 + knee) / 2);
+          by = y1;
+        } else {
+          d = 'M' + x1 + ' ' + y1 + 'C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + (x2 - 7) + ' ' + y2;
+        }
+        arrow = 'M' + x2 + ' ' + y2 + 'l-8 -4v8z';
       } else {
-        pts.push([rec.x1, rec.s1.y], [rec.vx, rec.s1.y], [rec.vx, rec.s2.y], [rec.x2, rec.s2.y]);
+        x1 = r1(a.cx + rec.o1);
+        y1 = a.y + a.h;
+        x2 = r1(b.cx + rec.o2);
+        y2 = b.y;
+        var my = r1((y1 + y2) / 2);
+        if (far && laneFree(a, b, x2)) {
+          knee = y1 + gapR;
+          my = r1((y1 + knee) / 2);
+          d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + my + ' ' + x2 + ' ' + my + ' ' + x2 + ' ' + knee + 'L' + x2 + ' ' + (y2 - 7);
+          bx = x2;
+          by = r1((knee + y2) / 2);
+        } else if (far && laneFree(a, b, x1)) {
+          knee = y2 - gapR;
+          my = r1((knee + y2) / 2);
+          d = 'M' + x1 + ' ' + y1 + 'L' + x1 + ' ' + knee + 'C' + x1 + ' ' + my + ' ' + x2 + ' ' + my + ' ' + x2 + ' ' + (y2 - 7);
+          bx = x1;
+          by = r1((y1 + knee) / 2);
+        } else {
+          d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + my + ' ' + x2 + ' ' + my + ' ' + x2 + ' ' + (y2 - 7);
+        }
+        arrow = 'M' + x2 + ' ' + y2 + 'l-4 -8h8z';
       }
-      pts.push([rec.x2, b.y - 6.5]);
-      rec.d = roundedPath(pts, 6);
-      rec.head = 'M' + (rec.x2 - 4) + ' ' + (b.y - 7.5) + 'h8L' + rec.x2 + ' ' + (b.y - 0.5) + 'z';
-    });
-
-    return { W: W, height: Math.ceil(y - bandGap + 1), cols: cols, nw: nw, nh: nh, pos: pos, rows: rows, bands: bands, edges: recs };
-  }
-
-  function nodeAria(node) {
-    var links = nodeLinks[node.id];
-    function names(list) {
-      return list
-        .map(function (link) {
-          return nodeLabel(nodeById[link.id]);
-        })
-        .join(', ');
-    }
-    var text = nodeLabel(node) + ', ' + tr('Ebene', 'layer') + ' ' + L(layerById[node.layer].label) + '. ';
-    if (links.up.length) text += tr('Vorgelagert: ', 'Upstream: ') + names(links.up) + '. ';
-    if (links.down.length) text += tr('Nachgelagert: ', 'Downstream: ') + names(links.down) + '. ';
-    if (links.peer.length) text += tr('Gleiche Ebene: ', 'Same layer: ') + names(links.peer) + '. ';
-    if (!links.up.length && !links.down.length && !links.peer.length) text += tr('Keine belegte Verbindung. ', 'No evidenced connection. ');
-    text += nodeHasEvidence(node)
-      ? tr('In CV oder Case Study genannt.', 'Named in CV or case study.')
-      : tr('Nur im Kompetenzprofil geführt.', 'Listed in the skill profile only.');
-    return text;
-  }
-
-  function atlasMarkup(lay) {
-    var A = D.atlas;
-    var out = '';
-
-    lay.bands.forEach(function (band, index) {
-      out +=
-        '<rect class="a-band" data-band="' + band.id + '" x="0.5" y="' + band.top + '" width="' + (lay.W - 1) + '" height="' +
-        (band.bottom - band.top) + '" rx="5"/>';
-      /* The notch under a band marks the direction of flow into the next layer. */
-      if (index < lay.bands.length - 1) out += '<path class="a-flow-head" data-band="' + band.id + '" d="M28 ' + band.bottom + 'h12l-6 6z"/>';
-    });
-
-    out += '<g class="a-edges" aria-hidden="true">';
-    lay.edges.forEach(function (rec) {
-      out +=
-        '<g class="a-edge" data-edge="' + rec.i + '"' + (rec.edge.peer ? ' data-peer="true"' : '') + '><path class="a-line" d="' + rec.d + '"/>' +
-        (rec.head ? '<path class="a-head" d="' + rec.head + '"/>' : '') + '</g>';
-    });
-    out += '</g>';
-
-    A.layers.forEach(function (layer, index) {
-      var band = lay.bands[index];
-      var label = L(layer.label);
-      var width = Math.min(Math.round(39 + label.length * 7.4), lay.W - 32);
-      out +=
-        '<g class="a-layer" role="button" tabindex="-1" data-layer="' + layer.id + '" aria-pressed="false" aria-label="' +
-        esc(tr('Ebene', 'Layer') + ' ' + pad2(index + 1) + ': ' + label + ', ' + plural(nodesByLayer[layer.id].length, 'Knoten', 'Knoten', 'node', 'nodes')) + '">' +
-        '<rect class="a-focus" x="13" y="' + (band.top + 2.5) + '" width="' + (width + 6) + '" height="26" rx="5"/>' +
-        '<rect class="a-layer-plate" x="16" y="' + (band.top + 5.5) + '" width="' + width + '" height="20" rx="3"/>' +
-        '<rect class="a-layer-hit" x="16" y="' + (band.top + 5.5) + '" width="' + width + '" height="20" rx="3"/>' +
-        '<text class="a-layer-idx" x="23" y="' + (band.top + 19.5) + '">' + pad2(index + 1) + '</text>' +
-        '<text class="a-layer-label" x="45" y="' + (band.top + 19.5) + '">' + esc(label) + '</text>' +
-        '</g>';
-    });
-
-    A.nodes.forEach(function (node) {
-      var p = lay.pos[node.id];
-      var tx = p.x + 20;
-      var text = node.label2
-        ? '<text class="a-text" x="' + tx + '" y="' + (p.y + 17.5) + '">' + esc(node.label) + '</text>' +
-          '<text class="a-text" x="' + tx + '" y="' + (p.y + 32.5) + '">' + esc(node.label2) + '</text>'
-        : '<text class="a-text" x="' + tx + '" y="' + (p.y + p.h / 2 + 4.5) + '">' + esc(node.label) + '</text>';
-      out +=
-        '<g class="a-node" role="button" tabindex="-1" data-node="' + node.id + '" data-evidence="' + nodeHasEvidence(node) +
-        '" aria-pressed="false" aria-label="' + esc(nodeAria(node)) + '">' +
-        '<rect class="a-focus" x="' + (p.x - 3) + '" y="' + (p.y - 3) + '" width="' + (p.w + 6) + '" height="' + (p.h + 6) + '" rx="6"/>' +
-        '<rect class="a-box" x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="4"/>' +
-        '<path class="a-pin" d="M' + (p.x + p.w - 11) + ' ' + p.y + 'h7a4 4 0 0 1 4 4v7z"/>' +
-        '<circle class="a-led" cx="' + (p.x + 10.5) + '" cy="' + (p.y + p.h / 2) + '" r="3"/>' +
-        text +
-        '<text class="a-mark" x="' + (p.x + p.w - 6) + '" y="' + (p.y + 12.5) + '" text-anchor="end"></text>' +
-        '</g>';
-    });
-
-    return out;
-  }
-
-  /* Text widths differ between system fonts, so labels are measured and fitted after drawing. */
-  function fitAtlasText() {
-    var rt = atlasRt;
-    var lay = rt.layout;
-    var max = lay.nw - 28;
-    each(rt.svg.querySelectorAll('.a-text'), function (text) {
-      if (text.getComputedTextLength() > max) {
-        text.setAttribute('textLength', max);
-        text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      if (bx === undefined) {
+        bx = r1((x1 + x2) / 2);
+        by = r1((y1 + y2) / 2);
       }
+      lay.links.push({ d: d, arrow: arrow, tone: rec.flow.tone, count: rec.flow.count || 0, bx: bx, by: by });
     });
-    each(rt.svg.querySelectorAll('.a-layer'), function (group) {
-      var length = group.querySelector('.a-layer-label').getComputedTextLength();
-      if (!length) return;
-      var width = Math.min(Math.ceil(39 + length), lay.W - 32);
-      group.querySelector('.a-layer-plate').setAttribute('width', width);
-      group.querySelector('.a-layer-hit').setAttribute('width', width);
-      group.querySelector('.a-focus').setAttribute('width', width + 6);
+
+    /* Layers without any evidenced connection sit below the flow as a band of their own. */
+    (scene.bands || []).forEach(function (card) {
+      var w = Math.min(W - 2, Math.max(total, wide));
+      var text = textFor(card, w);
+      var box = { card: card, w: w, lines: text.lines, meta: text.meta, inner: text.inner };
+      box.h = 22 + text.lines.length * 17 + (text.meta ? 17 : 0);
+      box.x = Math.round((W - w) / 2);
+      box.y = H + 20;
+      box.cx = box.x + w / 2;
+      box.cy = box.y + box.h / 2;
+      boxes.push(box);
+      H = box.y + box.h + 1;
+    });
+
+    lay.H = H;
+    return lay;
+  }
+
+  function flowMarkup(lay) {
+    var html = '';
+    lay.heads.forEach(function (head) {
+      html += '<text class="f-head" x="' + r1(head.x) + '" y="' + head.y + '" text-anchor="middle">' + esc(head.text) + '</text>';
+    });
+
+    lay.links.forEach(function (link) {
+      html +=
+        '<g class="f-link" data-tone="' + link.tone + '"><path class="f-line"' + (link.tone === 'peer' ? '' : ' pathLength="1"') + ' d="' + link.d + '"/>' +
+        (link.arrow ? '<path class="f-arrow" d="' + link.arrow + '"/>' : '') + '</g>';
+    });
+    /* Counts come after every line, so no line runs across a number. */
+    lay.links.forEach(function (link) {
+      if (!link.count) return;
+      html +=
+        '<g class="f-badge" data-tone="' + link.tone + '"><circle cx="' + link.bx + '" cy="' + link.by + '" r="10"/>' +
+        '<text x="' + link.bx + '" y="' + r1(link.by + 4) + '" text-anchor="middle">' + link.count + '</text></g>';
+    });
+
+    lay.boxes.forEach(function (box) {
+      var card = box.card;
+      var ghost = card.tone === 'ghost';
+      var block = box.lines.length * 17 + (box.meta ? 17 : 0);
+      var top = box.y + (box.h - block) / 2;
+      var tx = ghost ? r1(box.cx) : box.x + lay.pad + 4;
+      var anchor = ghost ? ' text-anchor="middle"' : '';
+      var inner = '<rect class="f-box" x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h + '" rx="5"/>';
+      if (!ghost && card.tone !== 'peer' && card.tone !== 'band') {
+        inner += '<rect class="f-stripe" x="' + (box.x + 4) + '" y="' + (box.y + 7) + '" width="3" height="' + (box.h - 14) + '" rx="1.5"/>';
+      }
+      box.lines.forEach(function (line, index) {
+        inner +=
+          '<text class="f-title"' + anchor + ' x="' + tx + '" y="' + r1(top + 13 + index * 17) + '" data-max="' + box.inner + '">' + esc(line) + '</text>';
+      });
+      if (box.meta) {
+        inner +=
+          '<text class="f-meta"' + anchor + ' x="' + tx + '" y="' + r1(top + box.lines.length * 17 + 12.5) + '" data-max="' + box.inner + '">' +
+          esc(box.meta) + '</text>';
+      }
+      if (card.act) {
+        inner += '<rect class="f-ring" x="' + (box.x - 3) + '" y="' + (box.y - 3) + '" width="' + (box.w + 6) + '" height="' + (box.h + 6) + '" rx="7"/>';
+      }
+      html +=
+        '<g class="f-card" data-tone="' + card.tone + '"' +
+        (card.act
+          ? ' role="button" tabindex="0" data-act="pin" data-type="' + card.act.type + '" data-id="' + card.act.id + '" aria-label="' + esc(card.aria) + '"'
+          : '') +
+        '>' + inner + '</g>';
+    });
+    return html;
+  }
+
+  /* Step down font-size cleanly (down to 9.5px) before ever falling back to horizontal squeezing. */
+  function fitFlowText() {
+    each(atlasRt.svg.querySelectorAll('text[data-max]'), function (el) {
+      var max = Number(el.getAttribute('data-max'));
+      var len = el.getComputedTextLength();
+      if (len <= max) return;
+      var base = parseFloat(window.getComputedStyle(el).fontSize) || 12;
+      var scaled = Math.max(9.5, Math.floor((base * (max / len)) * 2) / 2);
+      el.style.fontSize = scaled + 'px';
+      len = el.getComputedTextLength();
+      if (len <= max) return;
+      el.setAttribute('textLength', max);
+      el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
     });
   }
 
-  function atlasElement(item) {
-    return atlasRt ? atlasRt.svg.querySelector('[data-' + item.type + '="' + item.id + '"]') : null;
-  }
-
-  function atlasItemOf(target) {
-    var el = target && target.closest ? target.closest('.a-node, .a-layer') : null;
-    if (!el) return null;
-    return el.hasAttribute('data-node')
-      ? { type: 'node', id: el.getAttribute('data-node'), el: el }
-      : { type: 'layer', id: el.getAttribute('data-layer'), el: el };
-  }
-
-  function drawAtlas() {
+  function renderStage() {
     var rt = atlasRt;
-    if (!rt) return;
-    var W = Math.floor(rt.canvas.clientWidth - 16);
-    if (W < 240 || W === rt.width) return;
-    rt.width = W;
-    var keep = rt.svg.contains(doc.activeElement) ? atlasItemOf(doc.activeElement) : null;
-    var lay = atlasLayout(W);
-    rt.layout = lay;
-    rt.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + lay.height);
+    var W = Math.floor(rt.canvas.clientWidth);
+    if (W < 80) return;
+    var cur = atlasCurrent();
+    var sceneKey = [state.lang, itemKey(cur), cur ? '' : state.atlas.trace].join('|');
+    var fresh = rt.sceneKey !== sceneKey;
+    if (!fresh && rt.stageW === W) return;
+    if (fresh) rt.scene = buildScene(cur);
+    rt.sceneKey = sceneKey;
+    rt.stageW = W;
+
+    var scene = rt.scene;
+    var lay = flowLayout(scene, W);
+    var active = doc.activeElement;
+    var keep = !fresh && active && rt.svg.contains(active) ? '[data-type="' + active.getAttribute('data-type') + '"][data-id="' + active.getAttribute('data-id') + '"]' : '';
+    rt.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + lay.H);
     rt.svg.setAttribute('width', W);
-    rt.svg.setAttribute('height', lay.height);
-    rt.svg.setAttribute('data-compact', String(lay.cols < 5));
-    rt.svg.innerHTML = atlasMarkup(lay);
-    fitAtlasText();
-    atlasApplyState();
+    rt.svg.setAttribute('height', lay.H);
+    rt.svg.setAttribute('data-compact', lay.tight ? 'tight' : String(lay.compact));
+    /* Lines draw in when the selection changes, not when the window is resized. */
+    rt.svg.setAttribute('data-anim', fresh ? 'on' : 'off');
+    rt.svg.setAttribute('aria-label', scene.aria);
+    rt.svg.innerHTML = flowMarkup(lay);
+    fitFlowText();
     if (keep) {
-      var again = atlasElement(keep);
+      var again = rt.svg.querySelector(keep);
       if (again) again.focus({ preventScroll: true });
     }
+    if (!fresh) return;
+
+    rt.kicker.textContent = scene.kicker;
+    rt.stageTitle.textContent = scene.title;
+    rt.legend.hidden = !scene.legend.length;
+    rt.legend.innerHTML = scene.legend
+      .map(function (pair) {
+        return '<li class="legend-item"><span class="legend-line" data-kind="' + pair[0] + '"></span>' + esc(pair[1]) + '</li>';
+      })
+      .join('');
+    rt.foot.innerHTML = scene.foot;
+    each(rt.table.querySelectorAll('tr[data-edge]'), function (row) {
+      setOrRemove(row, 'data-hit', scene.hits.indexOf(Number(row.getAttribute('data-edge'))) !== -1 ? 'true' : '');
+    });
   }
 
-  function queueAtlasDraw() {
+  function queueStageDraw() {
     if (atlasDrawQueued) return;
     atlasDrawQueued = true;
     window.requestAnimationFrame(function () {
       atlasDrawQueued = false;
-      drawAtlas();
+      if (atlasRt) renderStage();
     });
   }
 
   /* ---------- Atlas: state and inspector ------------------------------------------ */
 
-  function traceSet() {
-    var parts = state.atlas.trace.split(':');
-    var kind = parts[0];
-    var id = parts[1];
-    var source = kind === 'case' ? caseBySlug[id] : stationByKey[id];
-    var keys = source ? techKeys(source) : [];
-    var nodes = [];
-    D.atlas.nodes.forEach(function (node) {
-      if (intersects(nodeKeys(node), keys)) nodes.push(node.id);
-    });
-    var edges = [];
-    D.atlas.edges.forEach(function (edge, index) {
-      var named = edge.evidence.some(function (ev) {
-        return ev.kind === kind && ev.id === id;
-      });
-      if (named) edges.push(index);
-    });
-    return { kind: kind, id: id, source: source, nodes: nodes, edges: edges };
-  }
-
   function atlasApplyState() {
     var rt = atlasRt;
-    if (!rt || !rt.layout) return;
+    if (!rt) return;
     var cur = atlasCurrent();
     var pinned = state.atlas.pinned;
-    var edges = D.atlas.edges;
+    var traced = state.atlas.trace ? traceSet() : null;
     var nodeState = {};
-    var edgeState = {};
     var marks = {};
     var activeLayer = '';
 
-    function dimAll() {
-      D.atlas.nodes.forEach(function (node) {
-        nodeState[node.id] = 'dim';
-      });
-      edges.forEach(function (edge, index) {
-        edgeState[index] = 'dim';
-      });
-    }
-
     if (cur && cur.type === 'node') {
       var links = nodeLinks[cur.id];
-      dimAll();
       nodeState[cur.id] = 'active';
       activeLayer = nodeById[cur.id].layer;
       links.up.forEach(function (link) {
         nodeState[link.id] = 'up';
         marks[link.id] = '↑';
-        edgeState[link.edge] = 'up';
       });
       links.down.forEach(function (link) {
         nodeState[link.id] = 'down';
         marks[link.id] = '↓';
-        edgeState[link.edge] = 'down';
       });
       links.peer.forEach(function (link) {
         nodeState[link.id] = 'peer';
         marks[link.id] = '↔';
-        edgeState[link.edge] = 'peer';
       });
     } else if (cur && cur.type === 'layer') {
-      dimAll();
       activeLayer = cur.id;
       nodesByLayer[cur.id].forEach(function (node) {
         nodeState[node.id] = 'member';
       });
-      edges.forEach(function (edge, index) {
+      D.atlas.edges.forEach(function (edge) {
         var fromIn = nodeById[edge.from].layer === cur.id;
         var toIn = nodeById[edge.to].layer === cur.id;
-        if (fromIn && toIn) {
-          edgeState[index] = edge.peer ? 'peer' : 'down';
-        } else if (fromIn) {
-          edgeState[index] = 'down';
+        if (fromIn && !toIn) {
           nodeState[edge.to] = 'down';
           marks[edge.to] = '↓';
-        } else if (toIn) {
-          edgeState[index] = 'up';
+        } else if (toIn && !fromIn) {
           nodeState[edge.from] = 'up';
           marks[edge.from] = '↑';
         }
       });
-    } else if (state.atlas.trace) {
-      var traced = traceSet();
-      dimAll();
-      traced.nodes.forEach(function (id) {
-        nodeState[id] = 'trace';
-      });
-      traced.edges.forEach(function (index) {
-        edgeState[index] = 'trace';
-      });
     }
 
-    if (!rt.tab) rt.tab = pinned ? pinned.type + ':' + pinned.id : 'node:' + D.atlas.nodes[0].id;
+    if (!rt.tab) rt.tab = pinned ? itemKey(pinned) : 'node:' + D.atlas.nodes[0].id;
 
-    each(rt.svg.querySelectorAll('.a-node'), function (el) {
+    each(rt.deck.querySelectorAll('.tech'), function (el) {
       var id = el.getAttribute('data-node');
-      setOrRemove(el, 'data-state', nodeState[id]);
+      var value = cur ? nodeState[id] || 'dim' : '';
+      /* A selected source colours its footprint; the selection then only marks itself and its direction arrows. */
+      if (traced && value !== 'active') value = '';
+      setOrRemove(el, 'data-state', value);
+      setOrRemove(el, 'data-src', traced ? (traced.nodes.indexOf(id) !== -1 ? 'in' : 'out') : '');
       el.setAttribute('aria-pressed', String(sameItem(pinned, { type: 'node', id: id })));
       el.setAttribute('tabindex', rt.tab === 'node:' + id ? '0' : '-1');
-      el.querySelector('.a-mark').textContent = marks[id] || '';
+      el.querySelector('.tech-mark').textContent = marks[id] || '';
     });
 
-    each(rt.svg.querySelectorAll('.a-layer'), function (el) {
+    each(rt.deck.querySelectorAll('.lane-head'), function (el) {
       var id = el.getAttribute('data-layer');
-      setOrRemove(el, 'data-state', cur && cur.type === 'layer' && cur.id === id ? 'active' : '');
       el.setAttribute('aria-pressed', String(sameItem(pinned, { type: 'layer', id: id })));
       el.setAttribute('tabindex', rt.tab === 'layer:' + id ? '0' : '-1');
+      setOrRemove(el.parentNode, 'data-state', id === activeLayer ? 'on' : '');
     });
 
-    each(rt.svg.querySelectorAll('.a-band, .a-flow-head'), function (el) {
-      setOrRemove(el, 'data-state', el.getAttribute('data-band') === activeLayer ? 'on' : '');
-    });
-
-    /* Highlighted lines move to the end of their group so they draw above the neutral ones. */
-    var edgeGroup = rt.svg.querySelector('.a-edges');
-    each(rt.svg.querySelectorAll('.a-edge'), function (el) {
-      var value = edgeState[el.getAttribute('data-edge')];
-      setOrRemove(el, 'data-state', value);
-      if (value && value !== 'dim') edgeGroup.appendChild(el);
-    });
-
+    renderStage();
     renderInspector();
   }
 
   function atlasSyncControls() {
-    var select = doc.getElementById('atlas-trace');
-    if (select) select.value = state.atlas.trace;
+    each(doc.querySelectorAll('input[name="atlas-source"]'), function (input) {
+      input.checked = input.value === state.atlas.trace;
+      if (input.checked && input.value) {
+        var scroller = input.closest ? input.closest('.filter-pills') : null;
+        var pill = input.parentElement;
+        if (scroller && pill && scroller.scrollWidth > scroller.clientWidth) {
+          var box = scroller.getBoundingClientRect();
+          var pr = pill.getBoundingClientRect();
+          if (pr.left < box.left || pr.right > box.right) {
+            scroller.scrollLeft += pr.left - box.left - 16;
+          }
+        }
+      }
+    });
   }
 
-  function inspHead(kicker, title, extra) {
-    return '<div class="insp-head"><p class="label">' + esc(kicker) + '</p><h3 class="insp-title">' + esc(title) + '</h3>' + (extra || '') + '</div>';
+  function inspHead(kickerHtml, title, extra) {
+    return '<div class="insp-head"><p class="label">' + kickerHtml + '</p><h3 class="insp-title">' + esc(title) + '</h3>' + (extra || '') + '</div>';
   }
 
   function caseLink(item, note) {
@@ -1447,31 +2065,50 @@
     );
   }
 
-  function stationLink(station, note) {
+  /* One aligned line of the inspector: a short label on the left, its content on the right. */
+  function inspRow(label, content) {
+    return '<div class="insp-row"><span class="label">' + esc(label) + '</span>' + content + '</div>';
+  }
+
+  function inspGroup(heading, rows) {
+    return '<div class="insp-block"><h4 class="sr-only">' + esc(heading) + '</h4>' + rows + '</div>';
+  }
+
+  function sourceLinks(items, href, name) {
     return (
-      '<a class="insp-link" href="#/record/' + station.key + '"><span class="label">' + esc(period(station) + (note ? ', ' + note : '')) +
-      '</span><strong>' + esc(L(station.role) + ', ' + station.company) + '</strong></a>'
+      '<ul class="src-list">' +
+      items
+        .map(function (item) {
+          return '<li><a class="src" href="' + href(item) + '">' + esc(name(item)) + '</a></li>';
+        })
+        .join('') +
+      '</ul>'
     );
   }
 
-  function pinButton(type, id, label) {
-    return '<button class="conn-node" type="button" data-act="pin" data-type="' + type + '" data-id="' + id + '">' + esc(label) + '</button>';
+  function clusterRow(ids) {
+    return inspRow(
+      tr('Kompetenzfeld', 'Skill area'),
+      '<ul class="insp-fields">' +
+        ids
+          .map(function (id) {
+            return '<li>' + esc(clusterById[id].title) + '</li>';
+          })
+          .join('') +
+        '</ul>'
+    );
   }
 
-  function clusterBlock(ids) {
-    return ids
-      .map(function (id) {
-        var cluster = clusterById[id];
-        return '<p><strong>' + esc(cluster.title) + '</strong></p><p>' + esc(L(cluster.description)) + '</p>';
-      })
-      .join('');
+  /* The pin word and the release button follow the pin without the panel being rebuilt. */
+  function pinWord() {
+    return '<span data-pinword></span> · ';
   }
 
-  function inspActions(layer, pinned) {
+  function inspActions(layer) {
     return (
       '<div class="insp-block"><div class="btn-row">' +
       '<a class="btn btn-small" href="#/contact/' + topicForLayer(layer).id + '">' + esc(tr('Dazu schreiben', 'Write about this')) + '</a>' +
-      (pinned ? '<button class="btn btn-small btn-quiet" type="button" data-act="unpin">' + esc(tr('Auswahl lösen', 'Clear selection')) + '</button>' : '') +
+      '<button class="btn btn-small btn-quiet" type="button" data-act="unpin" hidden>' + esc(tr('Auswahl lösen', 'Clear selection')) + '</button>' +
       '</div></div>'
     );
   }
@@ -1481,104 +2118,102 @@
     var links = nodeLinks[node.id];
     var stations = nodeStations(node);
     var cases = nodeCases(node);
-    var pinned = sameItem(state.atlas.pinned, { type: 'node', id: node.id });
-    var named = [];
-    if (stations.length) named.push(plural(stations.length, 'CV-Station', 'CV-Stationen', 'CV station', 'CV stations'));
-    if (cases.length) named.push(plural(cases.length, 'Case Study', 'Case Studies', 'case study', 'case studies'));
 
     var html = inspHead(
-      (pinned ? tr('Fixiert', 'Pinned') : tr('Vorschau', 'Preview')) + ', ' + tr('Ebene', 'layer') + ' ' + pad2(layerIndex(layer.id) + 1) + ' ' + L(layer.label),
+      pinWord() + esc(tr('Ebene', 'Layer') + ' ' + pad2(layerIndex(layer.id) + 1) + ' · ' + L(layer.label)),
       nodeLabel(node),
-      named.length
-        ? '<p class="flag">' + esc(tr('Genannt in ', 'Named in ') + named.join(tr(' und ', ' and '))) + '</p>'
-        : '<p class="flag" data-tone="hollow">' +
-          esc(
-            tr(
-              'Im Kompetenzprofil geführt; in CV-Stationen und Case Studies nicht namentlich genannt.',
-              'Listed in the skill profile; not named in CV stations or case studies.'
-            )
-          ) +
-          '</p>'
+      '<p class="flag"' + (stations.length + cases.length ? '' : ' data-tone="hollow"') + '>' + esc(proofText(node) + '.') + '</p>'
     );
+    html += '<div class="insp-body">' + '<div class="insp-block">' + clusterRow(node.clusters) + '</div>';
 
-    html += '<div class="insp-body">';
-    html += '<div class="insp-block"><h4 class="label">' + esc(tr('Kompetenzfeld', 'Skill area')) + '</h4>' + clusterBlock(node.clusters) + '</div>';
-
-    var conns = '';
+    var rows = '';
     [
       ['up', tr('Vorgelagert', 'Upstream')],
       ['down', tr('Nachgelagert', 'Downstream')],
       ['peer', tr('Gleiche Ebene', 'Same layer')]
     ].forEach(function (pair) {
-      links[pair[0]].forEach(function (link) {
-        conns +=
-          '<div class="conn" data-dir="' + pair[0] + '"><span class="label">' + esc(pair[1]) + '</span>' +
-          pinButton('node', link.id, nodeLabel(nodeById[link.id])) +
-          D.atlas.edges[link.edge].evidence.map(evidenceHtml).join('') +
-          '</div>';
-      });
+      var ids = links[pair[0]]
+        .slice()
+        .sort(nodeOrder)
+        .map(function (link) {
+          return link.id;
+        });
+      if (ids.length) rows += inspRow(pair[1], '<div class="jumps">' + nodeJumps(ids, pair[0]) + '</div>');
     });
-    html +=
-      '<div class="insp-block"><h4 class="label">' + esc(tr('Belegte Verbindungen', 'Evidenced connections')) + '</h4>' +
-      (conns ||
-        '<p>' +
-          esc(
-            tr(
-              'Keine. Keine CV-Station oder Case Study nennt diese Technologie zusammen mit einer anderen aus dem Atlas.',
-              'None. No CV station or case study names this technology together with another one from the atlas.'
-            )
-          ) +
-          '</p>') +
-      '</div>';
+    html += inspGroup(
+      tr('Belegte Verbindungen', 'Evidenced connections'),
+      rows ||
+        inspRow(
+          tr('Verbindungen', 'Connections'),
+          '<p>' + esc(tr('Keine belegt. Der Fokus-Fluss zeichnet deshalb keine Linie.', 'None evidenced. That is why the focus flow draws no line.')) + '</p>'
+        )
+    );
 
-    if (cases.length) {
-      html +=
-        '<div class="insp-block"><h4 class="label">Case Studies</h4><div class="insp-links">' +
-        cases
-          .map(function (item) {
-            return caseLink(item);
-          })
-          .join('') +
-        '</div></div>';
+    if (stations.length + cases.length) {
+      html += inspGroup(
+        tr('Genannt in', 'Named in'),
+        (cases.length
+          ? inspRow(
+              'Case Studies',
+              sourceLinks(
+                cases,
+                function (item) {
+                  return '#/cases/' + item.slug;
+                },
+                function (item) {
+                  return L(item.title);
+                }
+              )
+            )
+          : '') +
+          (stations.length
+            ? inspRow(
+                tr('CV-Stationen', 'CV stations'),
+                sourceLinks(
+                  stations,
+                  function (station) {
+                    return '#/record/' + station.key;
+                  },
+                  sourceShort
+                )
+              )
+            : '')
+      );
     }
-    if (stations.length) {
-      html +=
-        '<div class="insp-block"><h4 class="label">' + esc(tr('CV-Stationen', 'CV stations')) + '</h4><div class="insp-links">' +
-        stations
-          .map(function (station) {
-            return stationLink(station);
-          })
-          .join('') +
-        '</div></div>';
-    }
-    return html + inspActions(layer, pinned) + '</div>';
+    return html + inspActions(layer) + '</div>';
   }
 
   function inspLayer(layer) {
-    var pinned = sameItem(state.atlas.pinned, { type: 'layer', id: layer.id });
-    var html = inspHead(
-      (pinned ? tr('Fixiert', 'Pinned') : tr('Vorschau', 'Preview')) + ', ' + tr('Ebene', 'layer') + ' ' + pad2(layerIndex(layer.id) + 1),
-      L(layer.label)
-    );
     var evidence = layerEvidence(layer.id);
-    html += '<div class="insp-body">';
-    html += '<div class="insp-block"><h4 class="label">' + esc(tr('Kompetenzfeld', 'Skill area')) + '</h4>' + clusterBlock(layer.clusters) + '</div>';
+    var html = inspHead(
+      pinWord() + esc(tr('Ebene', 'Layer') + ' ' + pad2(layerIndex(layer.id) + 1)),
+      L(layer.label),
+      '<p class="flag"' + (evidence ? '' : ' data-tone="hollow"') + '>' +
+        esc(
+          evidence
+            ? tr('Genannt in ', 'Named in ') + evidence + '.'
+            : tr(
+                'Im Kompetenzprofil geführt; in Stationen und Case Studies nicht namentlich genannt.',
+                'Listed in the skill profile; not named in stations or case studies.'
+              )
+        ) +
+        '</p>'
+    );
+    html += '<div class="insp-body"><div class="insp-block">' + clusterRow(layer.clusters) + '</div>';
     html +=
-      '<div class="insp-block"><h4 class="label">' + esc(tr('Knoten dieser Ebene', 'Nodes in this layer')) + '</h4><div class="btn-row">' +
-      nodesByLayer[layer.id]
-        .map(function (node) {
-          return pinButton('node', node.id, nodeLabel(node));
-        })
-        .join('') +
-      '</div>' +
-      '<p class="label">' +
-      esc(
-        evidence
-          ? tr('Genannt in ', 'Named in ') + evidence
-          : tr('Im Kompetenzprofil geführt; in Stationen und Case Studies nicht namentlich genannt.', 'Listed in the skill profile; not named in stations or case studies.')
+      '<div class="insp-block">' +
+      inspRow(
+        tr('Technologien', 'Technologies'),
+        '<div class="jumps">' +
+          nodesByLayer[layer.id]
+            .map(function (node) {
+              return jumpChip('node', node.id, nodeLabel(node), '', sourceCount(node), tr('Quellen', 'sources'));
+            })
+            .join('') +
+          '</div>'
       ) +
-      '</p></div>';
-    return html + inspActions(layer, pinned) + '</div>';
+      '</div>';
+    return html + inspActions(layer) + '</div>';
   }
 
   function inspTrace() {
@@ -1586,151 +2221,237 @@
     var isCase = traced.kind === 'case';
     var source = traced.source;
     var html = inspHead(
-      tr('Quelle', 'Source') + ', ' + (isCase ? 'Case Study' : tr('CV-Station', 'CV station')),
-      isCase ? L(source.title) : source.company
+      esc(tr('Quelle', 'Source') + ' · ' + (isCase ? 'Case Study' : tr('CV-Station', 'CV station'))),
+      isCase ? L(source.title) : source.company,
+      isCase ? '' : '<p class="label">' + esc(L(source.role) + ' · ' + period(source)) + '</p>'
     );
     html += '<div class="insp-body">';
     html += '<div class="insp-block"><p>' + esc(isCase ? L(source.description) : L(source.summary)) + '</p></div>';
     html +=
-      '<div class="insp-block"><h4 class="label">' + esc(tr('Hervorgehobene Knoten', 'Highlighted nodes')) + '</h4>' +
-      (traced.nodes.length
-        ? '<div class="btn-row">' +
-          traced.nodes
-            .map(function (id) {
-              return pinButton('node', id, nodeLabel(nodeById[id]));
-            })
-            .join('') +
-          '</div>'
-        : '<p>' + esc(tr('Diese Quelle nennt keine Technologie aus dem Atlas.', 'This source names no technology from the atlas.')) + '</p>') +
-      '</div>';
-    html +=
-      '<div class="insp-block"><h4 class="label">' + esc(tr('Verbindungen aus dieser Quelle', 'Connections from this source')) + '</h4>' +
-      (traced.edges.length
-        ? traced.edges
-            .map(function (index) {
-              var edge = D.atlas.edges[index];
-              var evidence = edge.evidence.filter(function (ev) {
-                return ev.kind === traced.kind && ev.id === traced.id;
-              });
-              return (
-                '<div class="conn"' + (edge.peer ? ' data-dir="peer"' : '') + '><span><strong>' + esc(nodeLabel(nodeById[edge.from])) + '</strong> ' +
-                (edge.peer ? '↔' : '→') + ' <strong>' + esc(nodeLabel(nodeById[edge.to])) + '</strong></span>' +
-                evidence.map(evidenceHtml).join('') + '</div>'
-              );
-            })
-            .join('')
-        : '<p>' + esc(tr('Keine Verbindung stützt sich auf diese Quelle.', 'No connection relies on this source.')) + '</p>') +
+      '<div class="insp-block">' +
+      inspRow(
+        tr('Fußabdruck', 'Footprint'),
+        traced.nodes.length
+          ? '<div class="jumps">' + nodeJumps(traced.nodes, '') + '</div>'
+          : '<p>' + esc(tr('Diese Quelle nennt keine Technologie aus dem Atlas.', 'This source names no technology from the atlas.')) + '</p>'
+      ) +
+      inspRow(
+        tr('Verbindungen', 'Connections'),
+        traced.edges.length
+          ? '<ul class="pairs">' +
+              traced.edges
+                .map(function (index) {
+                  var edge = D.atlas.edges[index];
+                  return (
+                    '<li>' + esc(nodeLabel(nodeById[edge.from])) + ' <span aria-hidden="true">' + (edge.peer ? '↔' : '→') + '</span>' +
+                    '<span class="sr-only">' + esc(edge.peer ? tr(' und ', ' and ') : tr(' nach ', ' to ')) + '</span> ' +
+                    esc(nodeLabel(nodeById[edge.to])) + '</li>'
+                  );
+                })
+                .join('') +
+              '</ul>'
+          : '<p>' + esc(tr('Keine belegt. Der Fokus-Fluss zeichnet deshalb keine Linie.', 'None evidenced. That is why the focus flow draws no line.')) + '</p>'
+      ) +
       '</div>';
     html +=
       '<div class="insp-block"><div class="btn-row">' +
       '<a class="btn btn-small" href="' + (isCase ? '#/cases/' + source.slug : '#/record/' + source.key) + '">' +
       esc(isCase ? tr('Case Study öffnen', 'Open case study') : tr('Station öffnen', 'Open station')) + '</a>' +
-      '<button class="btn btn-small btn-quiet" type="button" data-act="trace-clear">' + esc(tr('Nachverfolgung beenden', 'Stop tracing')) + '</button>' +
+      '<button class="btn btn-small btn-quiet" type="button" data-act="trace-clear">' + esc(tr('Alle Quellen zeigen', 'Show all sources')) + '</button>' +
       '</div></div>';
     return html + '</div>';
   }
 
   function inspDefault() {
-    var html = inspHead(tr('Inspektor', 'Inspector'), tr('Knoten oder Ebene wählen', 'Select a node or layer'));
+    var nodes = D.atlas.nodes;
+    function degree(node) {
+      var links = nodeLinks[node.id];
+      return links.up.length + links.down.length + links.peer.length;
+    }
+    var hubs = nodes
+      .filter(function (node) {
+        return degree(node) > 1;
+      })
+      .sort(function (a, b) {
+        return degree(b) - degree(a) || nodes.indexOf(a) - nodes.indexOf(b);
+      });
+    function figure(value, label) {
+      return '<div class="figure-cell"><dt class="label">' + esc(label) + '</dt><dd>' + value + '</dd></div>';
+    }
+
+    var html = inspHead(esc(tr('Inspektor', 'Inspector')), tr('Technologie oder Ebene wählen', 'Select a technology or layer'));
     html += '<div class="insp-body">';
     html +=
       '<div class="insp-block"><p>' +
       esc(
         tr(
-          'Zeigen oder Fokussieren blendet eine Vorschau ein. Klick, Enter oder Leertaste fixiert die Auswahl, damit die Links im Inspektor erreichbar bleiben.',
-          'Pointing at or focusing an item shows a preview. Click, Enter or Space pins the selection so the links in the inspector stay reachable.'
+          'Ein Klick auf eine Technologie fixiert sie: Der Fokus-Fluss zeigt ihre direkten, belegten Verbindungen, hier stehen Kompetenzfeld, Sprungziele und Quellen. Mit der Tastatur genügt der Fokus für eine Vorschau.',
+          'Clicking a technology pins it: the focus flow shows its direct, evidenced connections, and this panel lists skill area, jump targets and sources. With the keyboard, focus alone gives a preview.'
         )
       ) +
       '</p></div>';
     html +=
-      '<div class="insp-block"><h4 class="label">' + esc(tr('Ebenen in Flussrichtung', 'Layers in flow order')) + '</h4><div class="insp-links">' +
-      D.atlas.layers
-        .map(function (layer, index) {
-          return (
-            '<button class="insp-link" type="button" data-act="pin" data-type="layer" data-id="' + layer.id + '"><span class="label">' +
-            esc(pad2(index + 1) + ', ' + plural(nodesByLayer[layer.id].length, 'Knoten', 'Knoten', 'node', 'nodes')) +
-            '</span><strong>' + esc(L(layer.label)) + '</strong></button>'
-          );
-        })
-        .join('') +
-      '</div></div>';
+      '<div class="insp-block"><h4 class="label">' + esc(tr('Atlas in Zahlen', 'The atlas in numbers')) + '</h4><dl class="figures">' +
+      figure(D.atlas.layers.length, tr('Ebenen', 'Layers')) +
+      figure(nodes.length, tr('Technologien', 'Technologies')) +
+      figure(nodes.filter(nodeHasEvidence).length, tr('in CV oder Case Study genannt', 'named in CV or case study')) +
+      figure(D.atlas.edges.length, tr('belegte Verbindungen', 'evidenced connections')) +
+      '</dl></div>';
+    if (hubs.length) {
+      html +=
+        '<div class="insp-block"><h4 class="label">' + esc(tr('Am stärksten vernetzt', 'Most connected')) + '</h4><div class="jumps">' +
+        hubs
+          .map(function (node) {
+            return jumpChip('node', node.id, nodeLabel(node), '', degree(node), tr('belegte Verbindungen', 'evidenced connections'));
+          })
+          .join('') +
+        '</div></div>';
+    }
     return html + '</div>';
   }
 
   function renderInspector() {
     var rt = atlasRt;
     var cur = atlasCurrent();
-    var pinned = state.atlas.pinned;
-    var key = [state.lang, cur ? cur.type + ':' + cur.id : '', pinned ? pinned.type + ':' + pinned.id : '', state.atlas.trace].join('|');
-    if (rt.inspKey === key) return;
-    rt.inspKey = key;
-    rt.inspector.innerHTML = cur
-      ? cur.type === 'node'
-        ? inspNode(nodeById[cur.id])
-        : inspLayer(layerById[cur.id])
-      : state.atlas.trace
-        ? inspTrace()
-        : inspDefault();
+    var key = [state.lang, itemKey(cur), cur ? '' : state.atlas.trace].join('|');
+    if (rt.inspKey !== key) {
+      rt.inspKey = key;
+      rt.inspector.innerHTML = cur
+        ? cur.type === 'node'
+          ? inspNode(nodeById[cur.id])
+          : inspLayer(layerById[cur.id])
+        : state.atlas.trace
+          ? inspTrace()
+          : inspDefault();
+    }
+    var pinned = !!cur && sameItem(state.atlas.pinned, cur);
+    var word = rt.inspector.querySelector('[data-pinword]');
+    if (word) word.textContent = pinned ? tr('Fixiert', 'Pinned') : tr('Vorschau', 'Preview');
+    var release = rt.inspector.querySelector('[data-act="unpin"]');
+    if (release) release.hidden = !pinned;
   }
 
   /* ---------- Atlas: interaction -------------------------------------------------- */
 
-  function itemName(item) {
-    return item.type === 'node' ? nodeLabel(nodeById[item.id]) : L(layerById[item.id].label);
+  function atlasElement(item) {
+    return atlasRt ? atlasRt.deck.querySelector('[data-' + item.type + '="' + item.id + '"]') : null;
   }
 
-  /* On stacked layouts the inspector sits below the diagram; bring it into view after pinning. */
-  function revealInspector() {
-    var rect = atlasRt.inspector.getBoundingClientRect();
-    if (rect.top < window.innerHeight - 96 && rect.bottom > 0) return;
-    atlasRt.inspector.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  function atlasItemOf(target) {
+    var el = target && target.closest ? target.closest('.tech, .lane-head') : null;
+    if (!el) return null;
+    return el.hasAttribute('data-node')
+      ? { type: 'node', id: el.getAttribute('data-node'), el: el }
+      : { type: 'layer', id: el.getAttribute('data-layer'), el: el };
+  }
+
+  /* Moves the DOM focus without turning it into a preview: the pin, or its absence, stays in charge. */
+  function atlasFocusQuiet(el, preventScroll) {
+    atlasRt.quiet = true;
+    el.focus({ preventScroll: !!preventScroll });
+    atlasRt.quiet = false;
+  }
+
+  function scrollPad() {
+    return parseFloat(window.getComputedStyle(doc.documentElement).scrollPaddingTop) || 112;
+  }
+
+  /*
+   * The stage sits below the deck. After a pin it has to be readable, so the page moves
+   * just far enough to show all of it and no further: as much of the deck as the window
+   * allows stays in view for the next choice.
+   */
+  function stageShift() {
+    var stage = atlasRt.stage.getBoundingClientRect();
+    var top = scrollPad();
+    if (stage.top < top) return stage.top - top;
+    return Math.max(0, Math.min(stage.bottom - window.innerHeight + 16, stage.top - top));
+  }
+
+  function revealStage() {
+    var delta = stageShift();
+    if (Math.abs(delta) < 4) return;
+    window.scrollBy({ top: delta, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }
+
+  /*
+   * Where an atlas address lands. A technology or layer puts the whole stage in view, with
+   * the section's own heading at the top when the window is tall enough for both, and moves
+   * the focus to the stage title. A source lands on the filter that names it.
+   */
+  function atlasRouteSpot(route) {
+    var rt = atlasRt;
+    var top = scrollPad();
+    var y = window.pageYOffset;
+    if (route.atlas) {
+      var section = doc.getElementById('atlas').getBoundingClientRect();
+      var stage = rt.stage.getBoundingClientRect();
+      var needed = Math.min(stage.bottom - window.innerHeight + 16, stage.top - top);
+      return { y: Math.max(0, y + Math.max(needed, section.top - top)), focus: rt.stageTitle };
+    }
+    if (route.trace) {
+      var filter = doc.getElementById('atlas-filter');
+      var input = filter.querySelector('input:checked');
+      return input ? { y: Math.max(0, y + filter.getBoundingClientRect().top - top), focus: input } : null;
+    }
+    return null;
   }
 
   function atlasTogglePin(item) {
     var same = sameItem(state.atlas.pinned, item);
     state.atlas.pinned = same ? null : { type: item.type, id: item.id };
-    syncHash(same ? '#/atlas' : '#/atlas/' + item.type + '/' + item.id, 'atlas');
+    /* Releasing a pin also ends the preview of the same item, so the stage returns to the source or the overview. */
+    if (same) state.atlas.focus = null;
+    syncHash(atlasHash(), 'atlas');
     atlasApplyState();
     announce(
       same
         ? tr('Auswahl gelöst.', 'Selection cleared.')
-        : tr('Fixiert: ', 'Pinned: ') + itemName(item) + '. ' + tr('Details und Links stehen im Inspektor.', 'Details and links are in the inspector.')
+        : tr('Fixiert: ', 'Pinned: ') + itemName(item) + '. ' +
+            tr('Fokus-Fluss und Inspektor zeigen die Details.', 'Focus flow and inspector show the details.')
     );
-    if (!same) revealInspector();
+    if (!same) revealStage();
+  }
+
+  /* A keyboard preview becomes the pin once the reader moves on into the stage or the inspector. */
+  function atlasPromote() {
+    var held = state.atlas.focus;
+    if (!held || sameItem(held, state.atlas.pinned)) return;
+    state.atlas.pinned = { type: held.type, id: held.id };
+    syncHash(atlasHash(), 'atlas');
+    atlasApplyState();
   }
 
   function atlasUnpin() {
     var was = state.atlas.pinned;
     if (!was) return;
     state.atlas.pinned = null;
-    state.atlas.hover = null;
-    syncHash('#/atlas', 'atlas');
+    state.atlas.focus = null;
+    syncHash(atlasHash(), 'atlas');
     atlasApplyState();
     announce(tr('Auswahl gelöst.', 'Selection cleared.'));
     var el = atlasElement(was);
-    if (el && !atlasRt.svg.contains(doc.activeElement)) el.focus({ preventScroll: true });
+    if (el && atlasRt.work.contains(doc.activeElement)) atlasFocusQuiet(el, false);
   }
 
   function atlasSetTrace(value) {
     state.atlas.trace = value;
-    if (value) {
-      /* A fresh trace is what was asked for: a pin or a lingering focus or hover
-         preview would otherwise keep it hidden. */
-      state.atlas.pinned = null;
-      state.atlas.hover = null;
-      state.atlas.focus = null;
-    }
+    /* Switching to a source or back to "All" clears any pinned node so the requested scope is shown at once. */
+    state.atlas.pinned = null;
+    state.atlas.focus = null;
     atlasSyncControls();
-    syncHash(value ? '#/atlas/trace/' + value.replace(':', '/') : '#/atlas', 'atlas');
+    syncHash(atlasHash(), 'atlas');
     atlasApplyState();
     if (value) {
+      revealStage();
       var traced = traceSet();
       announce(
-        tr('Nachverfolgung: ', 'Tracing: ') + plural(traced.nodes.length, 'Knoten', 'Knoten', 'node', 'nodes') + ', ' +
-          plural(traced.edges.length, 'Verbindung', 'Verbindungen', 'connection', 'connections') + '.'
+        tr('Quelle: ', 'Source: ') + (traced.kind === 'case' ? L(traced.source.title) : traced.source.company) + ', ' +
+          plural(traced.nodes.length, 'Technologie', 'Technologien', 'technology', 'technologies') + ', ' +
+          plural(traced.edges.length, 'belegte Verbindung', 'belegte Verbindungen', 'evidenced connection', 'evidenced connections') + '.'
       );
     } else {
-      announce(tr('Nachverfolgung beendet.', 'Tracing stopped.'));
+      announce(tr('Alle Quellen.', 'All sources.'));
     }
   }
 
@@ -1740,119 +2461,116 @@
       go('#/atlas/' + item.type + '/' + item.id);
       return;
     }
-    var section = doc.getElementById('atlas');
-    var outside = !section.contains(el);
     state.atlas.pinned = item;
-    state.atlas.hover = null;
-    atlasRt.tab = item.type + ':' + item.id;
-    syncHash('#/atlas/' + item.type + '/' + item.id, 'atlas');
+    state.atlas.focus = null;
+    atlasRt.tab = itemKey(item);
+    syncHash(atlasHash(), 'atlas');
     atlasApplyState();
-    if (outside) section.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
-    var target = atlasElement(item);
-    if (target) target.focus({ preventScroll: outside });
+    /* The control that was used is redrawn or far away; reading continues at the stage title. */
+    atlasRt.stageTitle.focus({ preventScroll: true });
+    revealStage();
     announce(tr('Fixiert: ', 'Pinned: ') + itemName(item) + '.');
   }
 
+  /* Opens the evidence table at the rows that back the current selection. */
+  function showEvidence() {
+    if (!atlasRt) return;
+    var details = atlasRt.table;
+    details.open = true;
+    var row = details.querySelector('tr[data-hit="true"]') || details.querySelector('summary');
+    row.scrollIntoView({ block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    row.focus({ preventScroll: true });
+    announce(
+      plural(details.querySelectorAll('tr[data-hit="true"]').length, 'Beleg', 'Belege', 'evidence row', 'evidence rows') +
+        tr(' in der Tabelle markiert.', ' highlighted in the table.')
+    );
+  }
+
+  /* Each lane is one row: its head first, then its technologies. Up and Down keep the position in the row. */
   function atlasNeighbour(item, key) {
-    var lay = atlasRt.layout;
     var layers = D.atlas.layers;
-    if (item.type === 'layer') {
-      var at = layerIndex(item.id);
-      if (key === 'ArrowRight') return { type: 'node', id: lay.rows[lay.bands[at].firstRow].nodes[0] };
-      if (key === 'ArrowDown' && at < layers.length - 1) return { type: 'layer', id: layers[at + 1].id };
-      if (key === 'ArrowUp' && at > 0) return { type: 'layer', id: layers[at - 1].id };
-      return null;
+    var layerId = item.type === 'layer' ? item.id : nodeById[item.id].layer;
+    var at = layerIndex(layerId);
+    var list = nodesByLayer[layerId];
+    var index = item.type === 'layer' ? 0 : list.indexOf(nodeById[item.id]) + 1;
+    function inRow(rowLayer, position) {
+      return position === 0 ? { type: 'layer', id: rowLayer } : { type: 'node', id: nodesByLayer[rowLayer][position - 1].id };
     }
-    var p = lay.pos[item.id];
-    var row = lay.rows[p.row];
-    var index = row.nodes.indexOf(item.id);
-    if (key === 'ArrowRight') return index < row.nodes.length - 1 ? { type: 'node', id: row.nodes[index + 1] } : null;
-    if (key === 'ArrowLeft') return index > 0 ? { type: 'node', id: row.nodes[index - 1] } : { type: 'layer', id: nodeById[item.id].layer };
-    if (key === 'Home') return { type: 'node', id: row.nodes[0] };
-    if (key === 'End') return { type: 'node', id: row.nodes[row.nodes.length - 1] };
-    if (key === 'ArrowDown' || key === 'ArrowUp') {
-      var other = lay.rows[p.row + (key === 'ArrowDown' ? 1 : -1)];
-      if (!other) return null;
-      var best = other.nodes[0];
-      other.nodes.forEach(function (id) {
-        if (Math.abs(lay.pos[id].cx - p.cx) < Math.abs(lay.pos[best].cx - p.cx)) best = id;
-      });
-      return { type: 'node', id: best };
-    }
-    return null;
+    if (key === 'ArrowRight') return index < list.length ? inRow(layerId, index + 1) : null;
+    if (key === 'ArrowLeft') return index > 0 ? inRow(layerId, index - 1) : null;
+    if (key === 'Home') return inRow(layerId, 0);
+    if (key === 'End') return inRow(layerId, list.length);
+    var other = layers[at + (key === 'ArrowDown' ? 1 : -1)];
+    return other ? inRow(other.id, Math.min(index, nodesByLayer[other.id].length)) : null;
   }
 
   function mountOverview() {
-    var svg = doc.getElementById('atlas-svg');
-    atlasRt = { svg: svg, canvas: svg.parentNode, inspector: doc.getElementById('atlas-inspector'), width: 0, layout: null, tab: '', inspKey: '' };
+    var deck = doc.getElementById('atlas-deck');
+    var work = doc.getElementById('atlas-work');
+    var stage = doc.getElementById('atlas-stage');
+    var filter = doc.getElementById('atlas-filter');
+    atlasRt = {
+      deck: deck,
+      work: work,
+      stage: stage,
+      canvas: doc.getElementById('atlas-canvas'),
+      svg: doc.getElementById('atlas-flow'),
+      kicker: doc.getElementById('atlas-stage-kicker'),
+      stageTitle: doc.getElementById('atlas-stage-title'),
+      legend: doc.getElementById('atlas-stage-legend'),
+      foot: doc.getElementById('atlas-stage-foot'),
+      inspector: doc.getElementById('atlas-inspector'),
+      table: doc.querySelector('#atlas .evidence'),
+      tab: '',
+      quiet: false,
+      scene: null,
+      sceneKey: '',
+      stageW: 0,
+      inspKey: ''
+    };
     atlasSyncControls();
-    drawAtlas();
+    atlasApplyState();
 
-    svg.addEventListener('click', function (event) {
+    deck.addEventListener('click', function (event) {
       var item = atlasItemOf(event.target);
       if (!item) return;
-      atlasRt.pointer = { x: event.clientX, y: event.clientY };
+      state.atlas.focus = null;
       atlasTogglePin(item);
     });
 
-    /* Hover previews are for mice only; a touch already pins with its tap. */
-    svg.addEventListener('pointerover', function (event) {
-      if (event.pointerType !== 'mouse') return;
-      /* Unchanged coordinates mean the page scrolled under a resting pointer, for example when
-         a pin brings the inspector into view. That is not a hover and must not replace the pin. */
-      var resting = !!atlasRt.pointer && atlasRt.pointer.x === event.clientX && atlasRt.pointer.y === event.clientY;
-      atlasRt.pointer = { x: event.clientX, y: event.clientY };
-      if (resting) return;
-      var item = atlasItemOf(event.target);
-      if (!item || sameItem(state.atlas.hover, item)) return;
-      state.atlas.hover = { type: item.type, id: item.id };
-      atlasApplyState();
-    });
-
-    svg.addEventListener('pointerout', function (event) {
-      if (event.pointerType !== 'mouse' || !state.atlas.hover) return;
-      var item = atlasItemOf(event.target);
-      if (item && event.relatedTarget && item.el.contains(event.relatedTarget)) return;
-      state.atlas.hover = null;
-      atlasApplyState();
-    });
-
-    svg.addEventListener('focusin', function (event) {
+    /* Keyboard focus previews; pointer clicks never trigger a pre-click preview that could shift the deck. */
+    deck.addEventListener('focusin', function (event) {
       var item = atlasItemOf(event.target);
       if (!item) return;
-      state.atlas.focus = { type: item.type, id: item.id };
-      atlasRt.tab = item.type + ':' + item.id;
-      atlasApplyState();
+      atlasRt.tab = itemKey(item);
+      var isKeyboard = event.target.matches && event.target.matches(':focus-visible');
+      if (!atlasRt.quiet && isKeyboard) {
+        state.atlas.focus = { type: item.type, id: item.id };
+        atlasApplyState();
+      }
     });
 
-    svg.addEventListener('focusout', function (event) {
-      if (!atlasRt || svg.contains(event.relatedTarget)) return;
-      var inspector = atlasRt.inspector;
-      var intoInspector = !!event.relatedTarget && inspector.contains(event.relatedTarget);
+    deck.addEventListener('focusout', function (event) {
+      if (!atlasRt || deck.contains(event.relatedTarget) || !state.atlas.focus) return;
+      if (event.relatedTarget && work.contains(event.relatedTarget)) atlasPromote();
       state.atlas.focus = null;
       atlasApplyState();
-      /* Leaving a previewed node rebuilds the inspector. When Tab was heading into it, the
-         target is gone by then, so the focus continues on the first control of the new content. */
-      if (!intoInspector) return;
-      window.setTimeout(function () {
-        if (!atlasRt || inspector.contains(doc.activeElement)) return;
-        var first = inspector.querySelector('a[href], button:not([disabled])');
-        if (first) first.focus();
-      }, 0);
     });
 
-    svg.addEventListener('keydown', function (event) {
+    /* A pointer that goes for the stage or the inspector means the previewed item, too. */
+    work.addEventListener('pointerdown', atlasPromote);
+
+    deck.addEventListener('keydown', function (event) {
       var item = atlasItemOf(event.target);
       if (!item) return;
       var key = event.key;
-      if (key === 'Enter' || key === ' ') {
-        event.preventDefault();
-        atlasTogglePin(item);
-        return;
-      }
       if (key === 'Escape') {
         if (state.atlas.pinned) atlasUnpin();
-        else if (state.atlas.trace) atlasSetTrace('');
+        else if (state.atlas.focus) {
+          state.atlas.focus = null;
+          atlasApplyState();
+        } else if (state.atlas.trace) atlasSetTrace('');
+        event.stopPropagation();
         return;
       }
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].indexOf(key) === -1) return;
@@ -1862,20 +2580,32 @@
       if (el) el.focus();
     });
 
-    doc.getElementById('atlas-trace').addEventListener('change', function (event) {
-      atlasSetTrace(event.target.value);
+    /* The cards of the flow are SVG groups with a button role; Enter and Space act like a click. */
+    stage.addEventListener('keydown', function (event) {
+      var card = event.target.closest ? event.target.closest('.f-card[role="button"]') : null;
+      if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      pinFromControl(card);
+    });
+
+    filter.addEventListener('change', function (event) {
+      if (event.target.name === 'atlas-source') atlasSetTrace(event.target.value);
+    });
+    filter.addEventListener('click', function (event) {
+      var input = event.target.closest ? event.target.closest('input[name="atlas-source"]') : null;
+      if (input && input.value === '' && !state.atlas.trace && state.atlas.pinned) atlasSetTrace('');
     });
 
     var observer = null;
     if ('ResizeObserver' in window) {
-      observer = new window.ResizeObserver(queueAtlasDraw);
+      observer = new window.ResizeObserver(queueStageDraw);
       observer.observe(atlasRt.canvas);
     } else {
-      window.addEventListener('resize', queueAtlasDraw);
+      window.addEventListener('resize', queueStageDraw);
     }
     viewCleanup.push(function () {
       if (observer) observer.disconnect();
-      else window.removeEventListener('resize', queueAtlasDraw);
+      else window.removeEventListener('resize', queueStageDraw);
       atlasRt = null;
     });
   }
@@ -2704,8 +3434,9 @@
     var active = tr('aktiv', 'active');
     var group = '';
 
-    function add(label, hint, words, run, searchOnly) {
-      list.push({ group: group, label: label, name: norm(label), hint: hint, text: norm(label + ' ' + hint + ' ' + words), run: run, searchOnly: !!searchOnly });
+    /* `name` is what the ranking compares with the query; it defaults to the visible label. */
+    function add(label, hint, words, run, searchOnly, name) {
+      list.push({ group: group, label: label, name: norm(name || label), hint: hint, text: norm(label + ' ' + hint + ' ' + words), run: run, searchOnly: !!searchOnly });
     }
 
     function jump(hash) {
@@ -2764,14 +3495,16 @@
     D.atlas.layers.forEach(function (layer, index) {
       add(tr('Ebene ', 'Layer ') + pad2(index + 1) + ': ' + L(layer.label), '', layer.label.de + ' ' + layer.label.en + ' ebene layer atlas', jump('#/atlas/layer/' + layer.id));
     });
-    /* Eighteen nodes would bury the default list, so they only appear for a search term. */
+    /* Eighteen nodes would bury the default list, so they only appear for a search term.
+       They rank by the technology name alone, so typing "Ansible" puts that node first. */
     D.atlas.nodes.forEach(function (node) {
       add(
         tr('Knoten: ', 'Node: ') + nodeLabel(node),
         L(layerById[node.layer].label),
         node.match.join(' ') + ' knoten node technologie technology',
         jump('#/atlas/node/' + node.id),
-        true
+        true,
+        nodeLabel(node)
       );
     });
 
@@ -3003,7 +3736,10 @@
         break;
       case 'trace-clear':
         atlasSetTrace('');
-        doc.getElementById('atlas-trace').focus();
+        doc.querySelector('#atlas-filter input[value=""]').focus();
+        break;
+      case 'evidence':
+        showEvidence();
         break;
       case 'station':
         selectStation(el.getAttribute('data-id'), 'title');
@@ -3066,8 +3802,14 @@
       openConsole();
       return;
     }
-    /* Escape inside the inspector clears the pin, like Escape on the diagram itself. */
-    if (key === 'Escape' && atlasRt && state.atlas.pinned && atlasRt.inspector.contains(event.target)) atlasUnpin();
+    /* Escape anywhere inside the atlas clears a pin or active source filter. */
+    if (key === 'Escape' && atlasRt) {
+      var atlasSec = doc.getElementById('atlas');
+      if (atlasSec && atlasSec.contains(event.target)) {
+        if (state.atlas.pinned) atlasUnpin();
+        else if (state.atlas.trace) atlasSetTrace('');
+      }
+    }
   });
 
   doc.documentElement.lang = state.lang;

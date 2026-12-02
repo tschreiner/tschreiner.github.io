@@ -197,165 +197,177 @@
           <h2 id="lab-title" data-i18n="lab.title">Wie ich Delivery denke: Release-Trace-Lab</h2>
           <p class="section-kind" data-i18n="lab.kind">Technische Spielerei: ein interaktives Referenzmodell. Alle Werte sind simuliert, nichts davon stammt aus realen Systemen.</p>
         </div>
-        <p class="section-intro" data-i18n="lab.intro">Ein Rollout bleibt ruhig, wenn vorher feststeht, was gemessen wird und bei welchem Wert jemand stoppt. Das Lab rechnet das im Browser durch: zwölf Replikas, v41 läuft stabil, v42 soll ausgerollt werden. Wählen Sie, was an v42 nicht stimmt, und verfolgen Sie am Zeitstrahl, wie jede Strategie reagiert.</p>
+        <p class="section-intro" data-i18n="lab.intro">Das Lab zeigt in wenigen Schritten, was passiert, wenn eine neue Version (v42) die laufende (v41) ablöst und dabei etwas schiefgeht.</p>
       </header>
 
       <noscript><p class="noscript">Das Lab rechnet im Browser und braucht dafür JavaScript. Alle anderen Inhalte dieser Seite funktionieren ohne.</p></noscript>
 
       <div class="lab-frame" id="lab-frame" hidden>
 
-        <div class="presets" role="group" aria-labelledby="presets-label">
-          <h3 class="lab-label" id="presets-label" data-i18n="lab.presets">Lehrläufe</h3>
-          <div class="preset-list" id="presets"></div>
-        </div>
+        <!-- 1: which run -->
+        <section class="band band-pick" aria-labelledby="presets-label">
+          <h3 class="lab-label" id="presets-label"><span class="lab-num" aria-hidden="true">1</span><span data-i18n="lab.presets">Szenario wählen</span></h3>
+          <div class="preset-list" id="presets" role="group" aria-labelledby="presets-label"></div>
 
-        <form class="controls" id="lab-controls" aria-label="Lauf konfigurieren" data-i18n-attr="aria-label:ctl.label">
-          <fieldset class="ctl ctl-scenario">
-            <legend class="lab-label" data-i18n="ctl.scenario">Was an v42 nicht stimmt</legend>
-            <div class="choice">
-              <label><input type="radio" name="scenario" value="healthy"><span data-i18n="scenario.healthy">Nichts</span></label>
-              <label><input type="radio" name="scenario" value="errors"><span data-i18n="scenario.errors">5xx-Regression</span></label>
-              <label><input type="radio" name="scenario" value="readiness"><span data-i18n="scenario.readiness">Nie Ready</span></label>
-              <label><input type="radio" name="scenario" value="latency"><span data-i18n="scenario.latency">Langsam unter Last</span></label>
-              <label><input type="radio" name="scenario" value="schema"><span data-i18n="scenario.schema">Schema-Migration</span></label>
+          <div class="brief">
+            <div class="brief-main">
+              <p class="brief-label" data-i18n="brief.label">Die Frage</p>
+              <p class="brief-question" id="brief-question"></p>
+              <p class="brief-setup" id="brief-setup"></p>
             </div>
-          </fieldset>
-          <fieldset class="ctl ctl-strategy">
-            <legend class="lab-label" data-i18n="ctl.strategy">Strategie</legend>
-            <div class="choice">
-              <label><input type="radio" name="strategy" value="rolling"><span>Rolling Update</span></label>
-              <label><input type="radio" name="strategy" value="bluegreen"><span>Blue/Green</span></label>
-              <label><input type="radio" name="strategy" value="canary"><span>Canary</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="ctl ctl-traffic">
-            <legend class="lab-label" data-i18n="ctl.traffic">Traffic</legend>
-            <div class="choice">
-              <label><input type="radio" name="traffic" value="low"><span>20 rps</span></label>
-              <label><input type="radio" name="traffic" value="normal"><span>240 rps</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="ctl ctl-drain">
-            <legend class="lab-label" data-i18n="ctl.drain">Graceful Drain</legend>
-            <div class="choice">
-              <label><input type="radio" name="drain" value="on"><span data-i18n="ctl.on">an</span></label>
-              <label><input type="radio" name="drain" value="off"><span data-i18n="ctl.off">aus</span></label>
-            </div>
-          </fieldset>
-          <p class="ctl-hint" id="ctl-hint"></p>
-        </form>
-
-        <div class="verdict" id="verdict" data-level="ok">
-          <div class="verdict-text" role="status" aria-live="polite" aria-atomic="true">
-            <p class="verdict-state"><svg class="icon" aria-hidden="true"><use id="verdict-icon" href="#i-circle-check"/></svg><span id="verdict-state"></span></p>
-            <p class="verdict-headline" id="verdict-headline"></p>
-            <p class="verdict-detail" id="verdict-detail"></p>
+            <button class="params-toggle" id="params-toggle" type="button" aria-expanded="false" aria-controls="lab-controls">
+              <span data-i18n="params.toggle">Parameter anpassen</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
           </div>
-          <dl class="verdict-figures" id="verdict-figures"></dl>
-        </div>
 
-        <div class="lab-main">
-          <div class="trace" id="trace">
-            <div class="transport" role="group" aria-labelledby="transport-label">
-              <span class="sr-only" id="transport-label" data-i18n="transport.label">Wiedergabe</span>
-              <div class="transport-buttons">
-                <button class="icon-btn" id="btn-prev" type="button" aria-label="Vorheriges Ereignis" data-i18n-attr="aria-label:transport.prev" aria-keyshortcuts="[">
-                  <svg class="icon" aria-hidden="true"><use href="#i-skip-back"/></svg>
-                </button>
-                <button class="play-btn" id="btn-play" type="button" aria-pressed="false" aria-label="Abspielen" aria-keyshortcuts="k">
-                  <svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg>
-                  <svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg>
-                </button>
-                <button class="icon-btn" id="btn-next" type="button" aria-label="Nächstes Ereignis" data-i18n-attr="aria-label:transport.next" aria-keyshortcuts="]">
-                  <svg class="icon" aria-hidden="true"><use href="#i-skip-forward"/></svg>
-                </button>
+          <form class="controls" id="lab-controls" aria-label="Lauf konfigurieren" data-i18n-attr="aria-label:ctl.label" hidden>
+            <fieldset class="ctl ctl-scenario">
+              <legend class="ctl-name" data-i18n="ctl.scenario">Störung an v42</legend>
+              <div class="choice">
+                <label><input type="radio" name="scenario" value="healthy"><span data-i18n="scenario.healthy">Keine</span></label>
+                <label><input type="radio" name="scenario" value="errors"><span data-i18n="scenario.errors">5xx-Regression</span></label>
+                <label><input type="radio" name="scenario" value="readiness"><span data-i18n="scenario.readiness">Nie Ready</span></label>
+                <label><input type="radio" name="scenario" value="latency"><span data-i18n="scenario.latency">Langsam unter Last</span></label>
+                <label><input type="radio" name="scenario" value="schema"><span data-i18n="scenario.schema">Schema-Migration</span></label>
               </div>
-              <fieldset class="speed">
-                <legend class="sr-only" data-i18n="transport.speed">Tempo</legend>
-                <label><input type="radio" name="speed" value="0.5"><span>0.5×</span></label>
-                <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
-                <label><input type="radio" name="speed" value="2"><span>2×</span></label>
-                <label><input type="radio" name="speed" value="4"><span>4×</span></label>
-              </fieldset>
-              <input class="scrub" id="scrub" type="range" min="0" max="48" step="1" value="0" aria-label="Zeitpunkt im Lauf" data-i18n-attr="aria-label:transport.scrub">
-              <p class="clock"><output id="clock" for="scrub">0:00</output><span class="clock-end" id="clock-end"></span></p>
-              <p class="transport-phase" id="transport-phase"></p>
+            </fieldset>
+            <fieldset class="ctl ctl-strategy">
+              <legend class="ctl-name" data-i18n="ctl.strategy">Strategie</legend>
+              <div class="choice">
+                <label><input type="radio" name="strategy" value="rolling"><span>Rolling Update</span></label>
+                <label><input type="radio" name="strategy" value="bluegreen"><span>Blue/Green</span></label>
+                <label><input type="radio" name="strategy" value="canary"><span>Canary</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ctl ctl-traffic">
+              <legend class="ctl-name" data-i18n="ctl.traffic">Traffic</legend>
+              <div class="choice">
+                <label><input type="radio" name="traffic" value="low"><span>20 rps</span></label>
+                <label><input type="radio" name="traffic" value="normal"><span>240 rps</span></label>
+              </div>
+            </fieldset>
+            <fieldset class="ctl ctl-drain">
+              <legend class="ctl-name" data-i18n="ctl.drain">Graceful Drain</legend>
+              <div class="choice">
+                <label><input type="radio" name="drain" value="on"><span data-i18n="ctl.on">an</span></label>
+                <label><input type="radio" name="drain" value="off"><span data-i18n="ctl.off">aus</span></label>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+
+        <!-- 2: how it ended -->
+        <section class="band band-outcome" aria-labelledby="verdict-label">
+          <h3 class="lab-label" id="verdict-label"><span class="lab-num" aria-hidden="true">2</span><span data-i18n="verdict.label">Ergebnis</span></h3>
+          <div class="verdict" id="verdict" data-level="ok">
+            <div class="verdict-text" role="status" aria-live="polite" aria-atomic="true">
+              <p class="verdict-state"><svg class="icon" aria-hidden="true"><use id="verdict-icon" href="#i-circle-check"/></svg><span id="verdict-state"></span></p>
+              <p class="verdict-headline" id="verdict-headline"></p>
+              <p class="verdict-detail" id="verdict-detail" hidden></p>
+            </div>
+            <dl class="verdict-figures" id="verdict-figures"></dl>
+          </div>
+        </section>
+
+        <!-- 3: how it got there -->
+        <section class="band band-story" aria-labelledby="story-label">
+          <h3 class="lab-label" id="story-label"><span class="lab-num" aria-hidden="true">3</span><span data-i18n="story.label">So kam es dazu</span></h3>
+
+          <div class="stepper" role="group" aria-label="Schlüsselmomente" data-i18n-attr="aria-label:moments.label">
+            <ol class="moments" id="moments"></ol>
+            <button class="step-btn step-prev" id="btn-prev" type="button" aria-disabled="true" aria-keyshortcuts="j">
+              <svg class="icon icon-flip" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span data-i18n="step.prev">Zurück</span>
+            </button>
+            <p class="step-count" id="step-count" aria-hidden="true"></p>
+            <button class="step-btn step-next" id="btn-next" type="button" aria-keyshortcuts="l">
+              <span id="btn-next-label">Weiter</span>
+              <svg class="icon" aria-hidden="true"><use id="btn-next-icon" href="#i-arrow-right"/></svg>
+            </button>
+          </div>
+
+          <div class="stage">
+            <div class="stage-side">
+              <article class="moment-card" id="moment-card" data-level="info" aria-live="polite" aria-atomic="true" aria-labelledby="card-label">
+                <p class="card-meta"><span class="card-label" id="card-label" data-i18n="card.label">Was gerade passiert</span><span class="card-step" id="moment-step"></span></p>
+                <h4 class="card-title"><svg class="icon" aria-hidden="true"><use id="moment-icon" href="#i-info"/></svg><span id="moment-title"></span></h4>
+                <p class="card-text" id="moment-text"></p>
+                <ul class="card-notes" id="moment-notes" hidden></ul>
+              </article>
+
+              <section class="split-panel" aria-labelledby="split-title">
+                <header class="split-head">
+                  <h4 id="split-title" data-i18n="split.title">Traffic-Verteilung</h4>
+                  <p class="split-time" id="split-time"></p>
+                </header>
+                <div class="split" id="split"></div>
+              </section>
             </div>
 
-            <div class="stack" id="stack">
-              <div class="track track-ruler">
-                <span class="track-name" data-i18n="track.time">Zeit</span>
-                <div class="plot ruler" id="ruler"></div>
+            <div class="stage-main">
+              <div class="tabs" id="view-tabs" role="tablist" aria-label="Ansicht" data-i18n-attr="aria-label:tabs.label">
+                <button class="tab" id="tab-errors" type="button" role="tab" data-view="errors" aria-selected="false" aria-controls="view-chart" tabindex="-1"><span data-i18n="tab.errors">Fehlerrate</span><span class="tab-note sr-only"></span></button>
+                <button class="tab" id="tab-latency" type="button" role="tab" data-view="latency" aria-selected="false" aria-controls="view-chart" tabindex="-1"><span data-i18n="tab.latency">Latenz</span><span class="tab-note sr-only"></span></button>
+                <button class="tab" id="tab-traffic" type="button" role="tab" data-view="traffic" aria-selected="false" aria-controls="view-chart" tabindex="-1"><span data-i18n="tab.traffic">Traffic</span><span class="tab-note sr-only"></span></button>
+                <button class="tab" id="tab-pods" type="button" role="tab" data-view="pods" aria-selected="false" aria-controls="view-pods" tabindex="-1"><span data-i18n="tab.pods">Pods &amp; Protokoll</span><span class="tab-note sr-only"></span></button>
+                <button class="tab" id="tab-compare" type="button" role="tab" data-view="compare" aria-selected="false" aria-controls="view-compare" tabindex="-1"><span data-i18n="tab.compare">Strategievergleich</span><span class="tab-note sr-only"></span></button>
               </div>
-              <div class="track track-phases">
-                <span class="track-name" data-i18n="track.phase">Phase</span>
-                <div class="plot phases" id="phases"></div>
+
+              <div class="view view-chart" id="view-chart" role="tabpanel" aria-labelledby="tab-errors">
+                <header class="view-head">
+                  <h4 class="view-title"><span id="chart-title"></span> <span class="view-unit" id="chart-unit"></span></h4>
+                  <span class="focus-tag" id="chart-focus" data-i18n="chart.focus" hidden>Fokus-Metrik</span>
+                </header>
+                <p class="readout" id="readout"></p>
+                <div class="chart-wrap" id="chart-wrap">
+                  <div class="pins" id="pins" aria-hidden="true"></div>
+                  <div class="chart" id="chart"></div>
+                  <div class="phases" id="phases"></div>
+                  <div class="ruler" id="ruler" aria-hidden="true"></div>
+                </div>
               </div>
-              <div class="track track-pods">
-                <div class="track-head">
-                  <h3 class="track-title" data-i18n="track.pods">Pods</h3>
+
+              <div class="view view-pods" id="view-pods" role="tabpanel" aria-labelledby="tab-pods" hidden>
+                <section class="pods-panel" aria-labelledby="pods-title">
+                  <header class="view-head">
+                    <h4 class="view-title" id="pods-title" data-i18n="pods.title">Pods über die Zeit</h4>
+                  </header>
+                  <div class="pod-groups" id="pods"></div>
                   <ul class="legend legend-pods" id="pod-legend"></ul>
-                </div>
-                <div class="pod-groups" id="pods"></div>
+                </section>
+                <section class="log-panel" aria-labelledby="log-title">
+                  <h4 class="view-title" id="log-title" data-i18n="log.title">Protokoll</h4>
+                  <ol class="log-list" id="log"></ol>
+                </section>
               </div>
-              <div class="track track-chart" data-chart="traffic">
-                <div class="track-head">
-                  <h3 class="track-title"><span data-i18n="chart.traffic">Traffic</span> <span class="track-unit" data-i18n="chart.traffic.unit">rps nach Version</span></h3>
-                  <p class="readout" id="read-traffic"></p>
-                </div>
-                <div class="chart" id="chart-traffic"></div>
-              </div>
-              <div class="track track-chart" data-chart="errors">
-                <div class="track-head">
-                  <h3 class="track-title"><span data-i18n="chart.errors">Fehlerrate</span> <span class="track-unit" data-i18n="chart.errors.unit">% der Requests</span></h3>
-                  <p class="readout" id="read-errors"></p>
-                </div>
-                <div class="chart" id="chart-errors"></div>
-              </div>
-              <div class="track track-chart" data-chart="latency">
-                <div class="track-head">
-                  <h3 class="track-title"><span data-i18n="chart.latency">Latenz p95</span> <span class="track-unit" data-i18n="chart.latency.unit">ms nach Version</span></h3>
-                  <p class="readout" id="read-latency"></p>
-                </div>
-                <div class="chart" id="chart-latency"></div>
-              </div>
-              <div class="track track-chart" data-chart="saturation">
-                <div class="track-head">
-                  <h3 class="track-title"><span data-i18n="chart.saturation">Sättigung</span> <span class="track-unit" data-i18n="chart.saturation.unit">% der Pod-Kapazität</span></h3>
-                  <p class="readout" id="read-saturation"></p>
-                </div>
-                <div class="chart" id="chart-saturation"></div>
-              </div>
-              <div class="stack-overlay" id="stack-overlay" aria-hidden="true">
-                <div class="gridlines" id="gridlines"></div>
-                <div class="playhead" id="playhead"><span class="playhead-flag" id="playhead-flag"></span></div>
+
+              <div class="view view-compare" id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+                <header class="view-head">
+                  <h4 class="view-title" id="score-title" data-i18n="score.title">Dieselbe Störung, drei Strategien</h4>
+                </header>
+                <p class="score-summary" id="score-summary"></p>
+                <div class="score-grid" id="scorecard"></div>
+                <p class="score-sub" data-i18n="score.sub">Für jede Auswahl laufen alle drei Strategien mit identischem Traffic und Seed. Die Zahlen entstehen daraus, keine ist fest eingetragen.</p>
               </div>
             </div>
-            <ul class="legend legend-series" id="series-legend"></ul>
           </div>
 
-          <aside class="side" aria-label="Zustand am Playhead" data-i18n-attr="aria-label:side.label">
-            <section class="now" aria-labelledby="now-title">
-              <h3 class="side-title" id="now-title" data-i18n="now.title">Pods am Playhead</h3>
-              <div class="now-body" id="now"></div>
-            </section>
-            <section class="log" aria-labelledby="log-title">
-              <h3 class="side-title" id="log-title" data-i18n="log.title">Ereignisse</h3>
-              <ol class="log-list" id="log"></ol>
-            </section>
-          </aside>
-        </div>
+          <div class="transport" role="group" aria-labelledby="transport-label">
+            <span class="sr-only" id="transport-label" data-i18n="transport.label">Wiedergabe</span>
+            <button class="play-btn" id="btn-play" type="button" aria-pressed="false" aria-label="Abspielen" aria-keyshortcuts="k">
+              <svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg>
+              <svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+            </button>
+            <input class="scrub" id="scrub" type="range" min="0" max="48" step="1" value="0" aria-label="Zeitpunkt im Lauf" data-i18n-attr="aria-label:transport.scrub">
+            <p class="clock"><output id="clock" for="scrub">0:00</output><span class="clock-end" id="clock-end"></span></p>
+            <button class="speed-btn" id="btn-speed" type="button">1×</button>
+          </div>
+          <p class="lab-model" data-i18n="lab.model">Referenzmodell · alle Werte simuliert</p>
+        </section>
       </div>
 
       <div class="lab-below" id="lab-below" hidden>
-        <section class="scorecard" aria-labelledby="score-title">
-          <header class="sub-head">
-            <h3 id="score-title" data-i18n="score.title">Dieselbe Störung, drei Strategien</h3>
-            <p data-i18n="score.sub">Für jede Auswahl laufen alle drei Strategien mit identischem Traffic und Seed. Die Zahlen entstehen daraus, keine ist fest eingetragen.</p>
-          </header>
-          <div class="score-grid" id="scorecard"></div>
-        </section>
-
         <details class="fold lab-more" id="lab-more">
           <summary><span data-i18n="lab.more">Manifest und Modellannahmen anzeigen</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
           <div class="lab-details">

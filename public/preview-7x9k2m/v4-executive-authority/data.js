@@ -545,6 +545,16 @@
       cmpViewLabel: 'Ansicht',
       cmpViewSingle: 'Einzeln',
       cmpViewMatrix: 'Nebeneinander',
+      figNo: 'Abb.',
+      figNote: 'abstrahiert',
+      figTitles: { situation: 'Ausgangslage', decision: 'Zielbild', outcome: 'Vorher → Nachher' },
+      figKeys: { situation: 'R', outcome: 'E' },
+      figLegend: {
+        situation: ['vorhanden', 'fehlt / offen', 'Rahmenbedingung'],
+        decision: ['Ablauf', 'Kern der Entscheidung', 'Vorgehen'],
+        outcome: ['vorher', 'nachher', 'Was ich mitnehme']
+      },
+      figPair: 'Schema · Problem ↔ Lösung',
       readerCase: 'Case Study {n} von {total}',
       readerLegal: 'Rechtliches',
 
@@ -1036,6 +1046,16 @@
       cmpViewLabel: 'View',
       cmpViewSingle: 'Single',
       cmpViewMatrix: 'Side by side',
+      figNo: 'Fig.',
+      figNote: 'abstracted',
+      figTitles: { situation: 'Situation', decision: 'Target design', outcome: 'Before → after' },
+      figKeys: { situation: 'C', outcome: 'L' },
+      figLegend: {
+        situation: ['in place', 'missing / open', 'Constraint'],
+        decision: ['Flow', 'Core of the decision', 'Approach'],
+        outcome: ['before', 'after', 'What I take away']
+      },
+      figPair: 'Schematic · problem ↔ solution',
       readerCase: 'Case study {n} of {total}',
       readerLegal: 'Legal',
 

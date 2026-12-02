@@ -52,12 +52,15 @@
 
     'lab.title': 'How I think about delivery: Release Trace Lab',
     'lab.kind': 'A hands-on demo: an interactive reference model. All figures are simulated; none of them come from real systems.',
-    'lab.intro': 'A rollout stays calm once it is settled beforehand what is measured and at which value someone stops. The lab works that through in the browser: twelve replicas, v41 runs stable, v42 is about to roll out. Pick what is wrong with v42 and follow on the timeline how each strategy reacts.',
+    'lab.intro': 'The lab shows in a few steps what happens when a new version (v42) replaces the running one (v41) and something goes wrong.',
     'lab.more': 'Show manifest and model assumptions',
-    'lab.presets': 'Teaching runs',
+    'lab.presets': 'Pick a scenario',
+    'lab.model': 'Reference model · all figures simulated',
+    'brief.label': 'The question',
+    'params.toggle': 'Customize parameters',
     'ctl.label': 'Configure the run',
-    'ctl.scenario': 'What is wrong with v42',
-    'scenario.healthy': 'Nothing',
+    'ctl.scenario': 'Fault in v42',
+    'scenario.healthy': 'None',
     'scenario.errors': '5xx regression',
     'scenario.readiness': 'Never ready',
     'scenario.latency': 'Slow under load',
@@ -68,25 +71,23 @@
     'ctl.on': 'on',
     'ctl.off': 'off',
 
+    'verdict.label': 'Outcome',
+    'story.label': 'How it got there',
+    'moments.label': 'Key moments',
+    'step.prev': 'Back',
+    'card.label': 'What is happening',
+    'split.title': 'Traffic split',
+    'tabs.label': 'View',
+    'tab.errors': 'Error rate',
+    'tab.latency': 'Latency',
+    'tab.traffic': 'Traffic',
+    'tab.pods': 'Pods & log',
+    'tab.compare': 'Strategy comparison',
+    'chart.focus': 'Focus metric',
+    'pods.title': 'Pods over time',
+    'log.title': 'Event log',
     'transport.label': 'Playback',
-    'transport.prev': 'Previous event',
-    'transport.next': 'Next event',
-    'transport.speed': 'Speed',
     'transport.scrub': 'Position in the run',
-    'track.time': 'Time',
-    'track.phase': 'Phase',
-    'track.pods': 'Pods',
-    'chart.traffic': 'Traffic',
-    'chart.traffic.unit': 'rps by version',
-    'chart.errors': 'Error rate',
-    'chart.errors.unit': '% of requests',
-    'chart.latency': 'Latency p95',
-    'chart.latency.unit': 'ms by version',
-    'chart.saturation': 'Saturation',
-    'chart.saturation.unit': '% of pod capacity',
-    'side.label': 'State at the playhead',
-    'now.title': 'Pods at the playhead',
-    'log.title': 'Events',
 
     'score.title': 'Same fault, three strategies',
     'score.sub': 'For every selection all three strategies run with identical traffic and seed. The figures come out of those runs; none is typed in.',
@@ -299,7 +300,7 @@
     'mail.ph.name': '[Ihr Name]',
 
     'pal.group.nav': 'Gehe zu',
-    'pal.group.preset': 'Lehrlauf',
+    'pal.group.preset': 'Szenario',
     'pal.group.strategy': 'Strategie',
     'pal.group.action': 'Aktion',
     'pal.theme': 'Farbschema wechseln',
@@ -309,17 +310,46 @@
     'pal.count': function (n) { return n === 1 ? '1 Befehl' : n + ' Befehle'; },
 
     'presets': {
-      abort10: { title: 'Abbruch bei 10 %', meta: 'Canary gegen 5xx-Regression' },
-      lowtraffic: { title: 'Zu wenig Traffic für ein Urteil', meta: 'Canary bei 20 rps' },
-      smoke: { title: 'Smoke grün, Produktion langsam', meta: 'Blue/Green gegen Latenz unter Last' },
-      cautious: { title: 'Die vorsichtigste Strategie verliert', meta: 'Canary gegen Schema-Migration' },
-      drain: { title: '502 trotz gesundem Release', meta: 'Rolling Update ohne Drain' },
-      stalled: { title: 'Stalled ist kein Rollback', meta: 'Rolling Update, v42 nie Ready' }
+      abort10: {
+        title: 'Abbruch bei 10 %', meta: 'Canary · 5xx-Regression',
+        question: 'Stoppt ein Canary einen fehlerhaften Release, bevor er alle Nutzer trifft?'
+      },
+      lowtraffic: {
+        title: 'Zu wenig Traffic für ein Urteil', meta: 'Canary · 5xx bei 20 rps',
+        question: 'Was passiert, wenn der Canary zu wenige Requests sieht, um zu urteilen?'
+      },
+      smoke: {
+        title: 'Smoke grün, Produktion langsam', meta: 'Blue/Green · Latenz unter Last',
+        question: 'Reicht ein grüner Smoke-Test, um den gesamten Traffic freizugeben?'
+      },
+      cautious: {
+        title: 'Die vorsichtigste Strategie verliert', meta: 'Canary · Schema-Migration',
+        question: 'Kann ausgerechnet die vorsichtigste Strategie den größten Schaden anrichten?'
+      },
+      drain: {
+        title: '502 trotz gesundem Release', meta: 'Rolling Update · ohne Drain',
+        question: 'Warum scheitern Requests, obwohl am neuen Release nichts falsch ist?'
+      },
+      stalled: {
+        title: 'Stalled ist kein Rollback', meta: 'Rolling Update · v42 nie Ready',
+        question: 'Rollt ein hängendes Deployment von selbst zurück?'
+      }
     },
 
-    'hint': function (key, seed, ticks, tick) {
-      return 'Lauf ' + key + ', Seed ' + seed + ', ' + ticks + ' Ticks zu je ' + tick + ' s';
+    'brief.custom': function (strategy, scenario, fault) {
+      return scenario === 'healthy'
+        ? 'Eigener Lauf: Wie verläuft ' + strategy + ', wenn an v42 nichts falsch ist?'
+        : 'Eigener Lauf: Wie reagiert ' + strategy + ' auf die Störung „' + fault + '“?';
     },
+    'brief.fault': function (scenario, fault) { return scenario === 'healthy' ? 'keine Störung' : 'Störung: ' + fault; },
+
+    'step.next': 'Weiter',
+    'step.restart': 'Von vorn',
+    'step.count': function (i, n, label) { return label ? (i + '/' + n + ' · ' + label) : ('Moment ' + i + NBSP + '/' + NBSP + n); },
+    'step.of': function (i, n) { return 'Moment ' + i + ' von ' + n; },
+    'card.at': function (clock) { return 'bei ' + clock; },
+    'speed.label': function (x) { return 'Wiedergabetempo ' + x + ', ändern'; },
+    'tab.focus': '(Fokus-Metrik)',
 
     'phase': function (id, w) {
       switch (id) {
@@ -332,13 +362,13 @@
         case 'rolledBack': return 'v41 live';
         case 'preview': return 'Preview';
         case 'smoke': return 'Smoke';
-        case 'postAnalysis': return 'Analyse bei 100 %';
+        case 'postAnalysis': return 'Analyse bei 100 %';
         case 'warm': return 'v41 warm';
         case 'aborted': return 'Abgebrochen';
         case 'switchedBack': return 'Zurückgeschaltet';
-        case 'scaling': return 'Skalieren für ' + w + ' %';
-        case 'analysis': return 'Analyse bei ' + w + ' %';
-        case 'paused': return 'Pausiert bei ' + w + ' %';
+        case 'scaling': return 'Skalieren für ' + w + ' %';
+        case 'analysis': return 'Analyse bei ' + w + ' %';
+        case 'paused': return 'Pausiert bei ' + w + ' %';
         case 'rollForward': return 'Vorwärts';
         default: return id;
       }
@@ -360,44 +390,42 @@
     'now.none': 'keine Pods',
     'now.load': function (v, F) { return F.d(v, 1) + NBSP + 'rps je Pod'; },
     'now.noTraffic': 'kein Traffic',
-    'now.share': 'Anteil v42 am Traffic',
-    'now.capacity': function (cap, F) { return 'Kapazität ' + F.n(cap) + NBSP + 'rps je Pod'; },
-    'now.time': function (clock) { return 'Stand ' + clock; },
+    'now.loadSyn': function (v, F) { return F.d(v, 1) + NBSP + 'rps je Pod, nur synthetisch'; },
 
-    'read.total': 'gesamt',
     'read.syn': 'synthetisch',
-    'read.ready': function (n) { return n + ' Ready'; },
-    'legend.v41': 'v41 stabil',
-    'legend.v42': 'v42 Kandidat',
-    'legend.syn': 'synthetischer Traffic',
+    'read.sat': 'Sättigung',
+    'read.pods': 'Pods Ready',
     'legend.total': 'alle Nutzer',
     'legend.limit': 'Grenzwert',
     'limit.slo': function (v) { return 'SLO ' + v; },
+    'chart': {
+      errors: { name: 'Fehlerrate', unit: '% der Requests' },
+      latency: { name: 'Latenz p95', unit: 'ms nach Version' },
+      traffic: { name: 'Traffic', unit: 'rps nach Version' }
+    },
     'chart.aria': function (name) { return 'Diagramm ' + name + '. Die Werte am Playhead stehen in der Zeile darüber.'; },
-    'marker.aria': function (clock, text) { return clock + ' ' + text; },
 
     'actor': { controller: 'Controller', analysis: 'Analyse', alert: 'Alerting', human: 'Mensch', world: 'Welt' },
     'actor.world.title': 'Was im Modell tatsächlich passiert. Controller sehen das nicht.',
     'log.jump': function (clock) { return 'Zu ' + clock + ' springen'; },
-    'log.empty': 'Noch keine Ereignisse.',
 
     'event': {
       deploy: function (e) { return { title: e.version + ' wird ausgerollt', detail: 'Image registry.example.com/demo-api:' + e.version }; },
       scale: function (e, F) {
         if (e.retired) { return { title: e.changes[0].version + ' abgebaut', detail: deChanges(e) + ' Pods' }; }
         if (e.preview) { return { title: 'Preview-Umgebung startet', detail: deChanges(e) + ' Pods, ohne Nutzer-Traffic' }; }
-        if (e.forWeight != null) { return { title: 'Pods für ' + e.forWeight + ' % Traffic', detail: deChanges(e) + ' Pods' }; }
+        if (e.forWeight != null) { return { title: 'Pods für ' + e.forWeight + ' % Traffic', detail: deChanges(e) + ' Pods' }; }
         return { title: 'Pods ersetzt', detail: deChanges(e) + (e.ready != null ? '; ' + e.ready + ' Ready' : '') };
       },
       weight: function (e) {
-        return { title: e.weight + ' % Traffic auf v42', detail: e.pods + ' Pods' + (e.forced ? ', von Hand ausgelöst' : '') };
+        return { title: e.weight + ' % Traffic auf v42', detail: e.pods + ' Pods' + (e.forced ? ', von Hand ausgelöst' : '') };
       },
       smokeStart: function (e, F) {
         return { title: 'Smoke-Test startet', detail: e.rpsPerPod + ' rps je Pod auf ' + e.pods + ' Pods für ' + F.secs(e.seconds) + ', nur synthetisch' };
       },
       measure: function (e, F, A) {
         var res = { successful: 'bestanden', failed: 'über dem Grenzwert', inconclusive: 'ohne Urteil' }[e.result];
-        var name = e.stage === 'smoke' ? 'Smoke-Messung' : 'Messung ' + e.index + ' von ' + e.of + (e.stage === 'post' ? ' nach der Umschaltung' : ' bei ' + e.weight + ' %');
+        var name = e.stage === 'smoke' ? 'Smoke-Messung' : 'Messung ' + e.index + ' von ' + e.of + (e.stage === 'post' ? ' nach der Umschaltung' : ' bei ' + e.weight + ' %');
         var detail = e.result === 'inconclusive'
           ? F.n(e.requests) + ' Requests im Fenster, nötig sind ' + A.analysis.minRequests
           : deWindow(e, F, A);
@@ -409,7 +437,7 @@
         return { title: 'Analyse bestanden', detail: e.measured + ' von ' + e.measured + ' Fenstern im Rahmen' };
       },
       promote: function (e) {
-        return { title: 'Umschaltung: 100 % Traffic auf v42', detail: 'Der aktive Service zeigt auf v42' + (e.forced ? ', von Hand ausgelöst' : '') };
+        return { title: 'Umschaltung: 100 % Traffic auf v42', detail: 'Der aktive Service zeigt auf v42' + (e.forced ? ', von Hand ausgelöst' : '') };
       },
       switchBack: function (e, F, A) {
         return { title: 'Zurück auf v41', detail: F.secs(e.after) + ' nach der Umschaltung; ' + deWindow(e, F, A) };
@@ -418,10 +446,10 @@
         if (e.reason === 'smokeFailed') { return { title: 'Abbruch vor der Umschaltung', detail: 'Smoke-Test: ' + deWindow(e, F, A) }; }
         if (e.reason === 'deadline') { return { title: 'Abbruch: Deadline überschritten', detail: 'Nach ' + F.secs(e.seconds) + ' sind ' + e.ready + ' von ' + e.desired + ' v42-Pods Ready' }; }
         if (e.reason === 'human') { return { title: 'Abbruch von Hand', detail: 'Traffic geht vollständig zurück auf v41' }; }
-        return { title: 'Abbruch bei ' + e.weight + ' %', detail: 'Traffic geht vollständig zurück auf v41' };
+        return { title: 'Abbruch bei ' + e.weight + ' %', detail: 'Traffic geht vollständig zurück auf v41' };
       },
       paused: function (e, F, A) {
-        return { title: 'Pausiert bei ' + e.weight + ' %', detail: F.n(e.requests) + ' Requests je Fenster, nötig sind ' + A.analysis.minRequests + '. Der Controller wartet auf einen Menschen.' };
+        return { title: 'Pausiert bei ' + e.weight + ' %', detail: F.n(e.requests) + ' Requests je Fenster, nötig sind ' + A.analysis.minRequests + '. Der Controller wartet auf einen Menschen.' };
       },
       complete: function (e, F) {
         if (e.result === 'rolledBack') { return { title: 'v41 läuft wieder auf allen Replikas', detail: 'Undo abgeschlossen' }; }
@@ -464,6 +492,275 @@
       }
     },
 
+    /*
+     * Key moments: one chapter of a run in plain language. Each entry gets the
+     * leading event, the formatters, the model assumptions and a small context
+     * (configuration, events at the same time). Returning null falls back to the
+     * event text above.
+     */
+    'moment': {
+      baseline: function (e, F, A, c) {
+        var plan = {
+          rolling: 'Geplant ist ein Rolling Update: Die Pods werden schrittweise getauscht, geprüft wird dabei nur, ob neue Pods Ready melden.',
+          bluegreen: 'Geplant ist Blue/Green: v42 startet vollständig daneben, wird synthetisch getestet und übernimmt dann den gesamten Traffic in einem Schritt.',
+          canary: 'Geplant ist ein Canary: v42 bekommt zuerst ' + A.canary.steps[0] + ' % des Traffics und nur dann mehr, wenn die Messwerte im Rahmen bleiben.'
+        }[c.cfg.strategy];
+        return {
+          label: 'Ausgangslage',
+          title: 'v41 läuft stabil',
+          text: c.replicas + ' Pods der stabilen Version v41 bedienen den gesamten Traffic von ' + F.rps(c.rps) + '. ' + plan
+        };
+      },
+      deploy: function (e, F, A, c) {
+        var s = c.find('scale');
+        var text = 'Der Controller beginnt, ' + e.version + ' auszurollen.';
+        if (s && s.preview) {
+          text = 'Der Controller startet die Preview-Umgebung: ' + deChanges(s) + ' Pods. Nutzer-Traffic bekommt v42 noch nicht.';
+        } else if (s && s.forWeight != null) {
+          text = 'Der Controller startet die Pods für ' + s.forWeight + ' % Traffic: ' + deChanges(s) + '. Bis sie Ready sind, bleibt der gesamte Traffic auf v41.';
+        } else if (s) {
+          text = 'Der Controller tauscht die ersten Pods: ' + deChanges(s) + '. Neue Pods bekommen Traffic, sobald sie Ready sind.';
+        }
+        return { label: 'Rollout startet', title: e.version + ' wird ausgerollt', text: text };
+      },
+      weight: function (e, F, A, c) {
+        if (e.weight >= 100) {
+          return {
+            label: '100 % auf v42',
+            title: 'v42 bekommt den gesamten Traffic',
+            text: e.pods + ' v42-Pods bedienen jetzt alle Requests' + (e.forced ? ', von Hand ausgelöst.' : '.')
+          };
+        }
+        return {
+          label: c.strategy + ' ' + e.weight + ' %',
+          title: e.weight + ' % des Traffics gehen auf v42',
+          text: e.pods + ' v42-Pods sind Ready und bekommen ' + e.weight + ' % der Requests, der Rest bleibt auf v41. Ab jetzt misst die Analyse alle ' +
+            F.secs(A.analysis.intervalSeconds) + ' Fehlerrate und p95-Latenz von v42, bis zu ' + A.analysis.count + ' Mal.'
+        };
+      },
+      smokeStart: function (e, F, A, c) {
+        var real = c.rps / c.replicas;
+        return {
+          label: 'Smoke-Test',
+          title: 'v42 wird synthetisch getestet',
+          text: e.pods + ' v42-Pods laufen in der Preview und bekommen ' + F.secs(e.seconds) + ' lang ' + e.rpsPerPod + ' rps je Pod, rein synthetisch. ' +
+            'Unter Nutzer-Traffic wären es rund ' + F.d(real, real % 1 === 0 ? 0 : 1) + ' rps je Pod.'
+        };
+      },
+      measure: function (e, F, A, c) {
+        var where = e.stage === 'smoke' ? 'im Smoke-Test' : e.stage === 'post' ? 'nach der Umschaltung' : 'bei ' + e.weight + ' % Traffic';
+        if (e.result === 'failed') {
+          return {
+            label: 'Grenzwert überschritten',
+            title: 'Eine Messung liegt über dem Grenzwert',
+            text: 'Messfenster ' + e.index + ' von ' + e.of + ' ' + where + ': ' + deWhich(c.which(e), F) + ' bei ' + F.n(e.requests) + ' Requests an v42. ' +
+              'Erlaubt ist ' + A.analysis.failureLimit + ' Fenster über dem Grenzwert; das nächste stoppt den Rollout.'
+          };
+        }
+        if (e.result === 'inconclusive') {
+          return {
+            label: 'Messung ohne Urteil',
+            title: 'Zu wenige Requests für ein Urteil',
+            text: 'Messfenster ' + e.index + ' von ' + e.of + ' ' + where + ': v42 hat ' + F.n(e.requests) + ' Requests bekommen, für ein Urteil sind ' +
+              A.analysis.minRequests + ' nötig. ' + (e.errorRatio > 0 ? 'Die gemessene Fehlerrate von ' + F.ratio(e.errorRatio) + ' zählt deshalb nicht.' : 'Die gemessenen Werte zählen deshalb nicht.')
+          };
+        }
+        return null;
+      },
+      analysisDone: function (e, F, A) {
+        if (e.result !== 'successful') { return null; }
+        var good = e.measured - (e.failed || 0) - (e.inconclusive || 0);
+        var where = e.stage === 'post' ? 'nach der Umschaltung' : e.stage === 'smoke' ? 'im Smoke-Test' : 'bei ' + e.weight + ' % Traffic';
+        return {
+          label: 'Analyse bestanden',
+          title: 'Die Analyse ist bestanden',
+          text: good + ' von ' + e.measured + ' Messfenstern ' + where + ' blieben im Rahmen: höchstens ' + F.ratio(A.analysis.maxErrorRatio) +
+            ' Fehler und p95 bis ' + F.ms(A.analysis.maxP95Ms) + '.'
+        };
+      },
+      promote: function (e, F, A, c) {
+        var smoke = c.find('measure', function (m) { return m.stage === 'smoke' && m.result === 'successful'; });
+        return {
+          label: 'Umschaltung',
+          title: '100 % des Traffics gehen auf v42',
+          text: (smoke ? 'Der Smoke-Test war grün: ' + F.ratio(smoke.errorRatio) + ' Fehler und p95 ' + F.ms(smoke.p95Ms) + ' bei ' + F.n(smoke.requests) + ' synthetischen Requests. ' : '') +
+            c.strategy + ' schaltet den gesamten Traffic in einem Schritt auf v42' + (e.forced ? ', von Hand ausgelöst' : '') +
+            '. v41 bleibt warm, und die Analyse misst ab jetzt unter echtem Traffic.'
+        };
+      },
+      switchBack: function (e, F, A, c) {
+        var done = c.find('analysisDone');
+        return {
+          label: 'Zurück auf v41',
+          title: c.strategy + ' schaltet zurück auf v41',
+          text: (done ? done.failed + ' von ' + done.measured + ' Messfenstern nach der Umschaltung lagen über dem Grenzwert, zuletzt ' : 'Die Analyse maß ') +
+            deWhich(c.which(e), F) + '. ' + F.secs(e.after) + ' nach der Umschaltung leitet der Controller den gesamten Traffic zurück auf v41, das noch warm bereitstand.'
+        };
+      },
+      abort: function (e, F, A, c) {
+        if (e.reason === 'smokeFailed') {
+          return {
+            label: 'Abbruch vor der Umschaltung',
+            title: 'Der Smoke-Test stoppt v42',
+            text: 'Der Smoke-Test zeigt ' + deWhich(c.which(e), F) + ' bei ' + F.n(e.requests) + ' synthetischen Requests. ' + c.strategy +
+              ' bricht ab, bevor v42 Nutzer-Traffic bekommt.'
+          };
+        }
+        if (e.reason === 'deadline') {
+          return {
+            label: 'Abbruch: Deadline',
+            title: 'Der Controller bricht nach ' + F.secs(e.seconds) + ' ab',
+            text: 'Nach ' + F.secs(e.seconds) + ' ' + (e.ready === 0 ? 'ist kein v42-Pod' : 'sind nur ' + e.ready + ' von ' + e.desired + ' v42-Pods') +
+              ' Ready. Die Fortschritts-Deadline ist damit überschritten, und der Controller bricht von selbst ab. Der gesamte Traffic liegt auf v41.'
+          };
+        }
+        if (e.reason === 'human') {
+          var h = c.find('human');
+          var hc = h && h.candidate && h.candidate.requests ? h.candidate : null;
+          return {
+            label: 'Abbruch von Hand',
+            title: 'Ein Mensch bricht den Rollout ab',
+            text: (hc ? 'Über die letzten ' + F.secs(A.human.reviewWindowSeconds) + ' zeigt v42 ' + F.ratio(hc.errorRatio) + ' Fehler und p95 ' + F.ms(hc.p95Ms) + ' bei ' +
+              F.n(hc.requests) + ' Requests. Auf dieser Grundlage bricht ein Mensch ab. ' : '') + 'Der gesamte Traffic geht zurück auf v41.'
+          };
+        }
+        var done = c.find('analysisDone');
+        return {
+          label: 'Auto-Abbruch',
+          title: 'Der Controller bricht bei ' + e.weight + ' % ab',
+          text: (done ? done.failed + ' von ' + done.measured + ' Messfenstern lagen über dem Grenzwert, zuletzt ' : 'Die Analyse maß ') + deWhich(c.which(e), F) +
+            '. Der Controller bricht ohne menschliches Zutun ab und leitet den gesamten Traffic zurück auf v41.'
+        };
+      },
+      paused: function (e, F, A) {
+        return {
+          label: 'Pause: kein Urteil',
+          title: 'Der Controller pausiert bei ' + e.weight + ' %',
+          text: 'Mit ' + F.n(e.requests) + ' Requests je Messfenster bleibt die Analyse ohne Urteil, nötig wären ' + A.analysis.minRequests +
+            '. Der Controller rollt weder weiter aus noch zurück: v42 behält ' + e.weight + ' % des Traffics, bis ein Mensch entscheidet.'
+        };
+      },
+      stalled: function (e, F) {
+        return {
+          label: 'Rollout hängt',
+          title: 'Der Rollout bleibt stehen',
+          text: 'Seit ' + F.secs(e.seconds) + ' gibt es keinen Fortschritt: ' + e.unavailable + ' v42-Pods sind nicht Ready, nur ' + e.ready + ' von ' + e.desired +
+            ' gewünschten Pods sind Ready. Ein Deployment meldet das nur. Es rollt nicht von selbst zurück.'
+        };
+      },
+      alert: function (e, F, A) {
+        var human = ' Im Modell sieht sich das ein Mensch ' + F.secs(A.human.responseSeconds) + ' später an.';
+        if (e.rule === 'RolloutStalled') {
+          return {
+            label: 'Alert: Rollout hängt',
+            title: 'Der Alert ' + e.rule + ' löst aus',
+            text: 'Die Fortschritts-Deadline von ' + F.secs(e.threshold) + ' ist überschritten.' + human
+          };
+        }
+        if (e.rule === 'HighLatencyP95') {
+          return {
+            label: 'Alert: Latenz',
+            title: 'Der Alert ' + e.rule + ' löst aus',
+            text: 'Die p95-Latenz aller Requests liegt seit ' + F.secs(e.forSeconds) + ' über ' + F.ms(e.threshold) + ', zuletzt bei ' + F.ms(e.observed) + '.' + human
+          };
+        }
+        return {
+          label: 'Alert: Fehlerrate',
+          title: 'Der Alert ' + e.rule + ' löst aus',
+          text: 'Die Fehlerrate aller Requests liegt seit ' + F.secs(e.forSeconds) + ' über ' + F.ratio(e.threshold) + ', zuletzt bei ' + F.ratio(e.observed) + '.' + human
+        };
+      },
+      human: function (e, F, A) {
+        var k = e.candidate || {};
+        var s = e.stable || {};
+        var span = F.secs(A.human.reviewWindowSeconds);
+        if (e.forced) { return null; }
+        if (e.decision === 'rollForward') {
+          return {
+            label: 'Mensch rollt vorwärts',
+            title: 'Ein Mensch entscheidet: vorwärts',
+            text: 'Über die letzten ' + span + ' liefert v41 ' + F.ratio(s.errorRatio) + ' Fehler, v42 dagegen ' + F.ratio(k.errorRatio) + ' bei ' + F.n(k.requests) +
+              ' Requests. Die Fehler kommen also von der alten Version, ein Rollback würde nichts heilen. Der Mensch lässt v42 auf alle Replikas ausrollen.'
+          };
+        }
+        if (e.decision === 'resume') {
+          return {
+            label: 'Freigabe von Hand',
+            title: 'Ein Mensch gibt den Rollout frei',
+            text: 'Über die letzten ' + span + ' zeigt v42 ' + F.ratio(k.errorRatio) + ' Fehler und p95 ' + F.ms(k.p95Ms) + ' bei ' + F.n(k.requests) +
+              ' Requests. Das genügt für die Freigabe, und der Controller setzt den Rollout fort.'
+          };
+        }
+        if (e.decision === 'rollback') {
+          return {
+            label: 'Mensch rollt zurück',
+            title: 'Ein Mensch rollt zurück',
+            text: (k.requests
+              ? 'Über die letzten ' + span + ' zeigt v42 ' + F.ratio(k.errorRatio) + ' Fehler und p95 ' + F.ms(k.p95Ms) + ' bei ' + F.n(k.requests) + ' Requests.'
+              : 'v42 hat keinen einzigen Request bekommen, und der Rollout kommt nicht voran.') +
+              ' Ein Mensch löst das Undo aus: v41 kommt zurück auf alle Replikas.'
+          };
+        }
+        return null;
+      },
+      complete: function (e, F, A, c) {
+        if (e.result === 'rolledBack') {
+          return { label: 'v41 wieder überall', title: 'v41 läuft wieder auf allen Replikas', text: 'Das Undo ist abgeschlossen: Alle ' + c.replicas + ' Replikas laufen wieder mit v41.' };
+        }
+        if (e.result === 'rolledForward') {
+          return { label: 'v42 trägt alles', title: 'v42 trägt den gesamten Traffic', text: 'v42 läuft auf allen ' + c.replicas + ' Replikas und bedient den gesamten Traffic.' };
+        }
+        return {
+          label: 'v42 ist live',
+          title: 'Der Rollout ist abgeschlossen',
+          text: e.warmUntil != null
+            ? 'v42 bedient den gesamten Traffic. v41 bleibt noch bis ' + F.clock(e.warmUntil) + ' warm.'
+            : (c.find('blip')
+              ? 'v42 läuft auf allen ' + c.replicas + ' Replikas; der Load Balancer schickt aber noch ' + F.secs(A.drain.blipSeconds) + ' lang einen Rest an die gerade beendeten v41-Pods.'
+              : 'v42 läuft auf allen ' + c.replicas + ' Replikas und bedient den gesamten Traffic.')
+        };
+      },
+      blip: function (e, F, A, c) {
+        return {
+          label: c.nth === 0 ? '502 beim Pod-Tausch' : 'Wieder 502',
+          title: F.n(e.errors) + ' Requests enden mit 502',
+          text: e.pods + ' Pods werden beendet, während der Load Balancer ihnen noch ' + F.secs(A.drain.blipSeconds) + ' lang Requests schickt. ' +
+            'Es fehlt der Graceful Drain: Ein preStop-Hook nähme die Pods erst aus dem Verkehr und würde sie danach stoppen.'
+        };
+      },
+      fault: function (e, F) {
+        var blind = ' Die Controller kennen die Ursache nicht. Sie sehen nur die Folgen in ihren Messwerten.';
+        if (e.effect === 'migration') {
+          return {
+            label: 'Migration bricht v41',
+            title: 'Die Migration von v42 bricht v41',
+            text: 'Beim Start ändert v42 das Datenbankschema. Die alte Version kommt damit nicht zurecht: ' + F.ratio(e.value) + ' der Requests an ' + e.version + ' scheitern ab jetzt.' + blind
+          };
+        }
+        if (e.effect === 'neverReady') {
+          return {
+            label: 'v42 wird nicht Ready',
+            title: e.pods + ' v42-Pods werden nicht Ready',
+            text: 'Die Readiness-Probe der neuen Pods schlägt dauerhaft fehl. Sie bekommen deshalb keinen Traffic, und der Rollout wartet auf sie.'
+          };
+        }
+        if (e.effect === 'slow') {
+          return {
+            label: 'v42 wird langsam',
+            title: 'v42 wird unter Last langsam',
+            text: 'Bei ' + F.d(e.load, 1) + ' rps je Pod steigt die p95-Latenz von v42 auf ' + F.ms(e.value) + '.' + blind
+          };
+        }
+        return {
+          label: 'v42 liefert 5xx',
+          title: 'v42 beantwortet Requests mit 5xx',
+          text: F.ratio(e.value) + ' der Requests an v42 scheitern.' + blind
+        };
+      }
+    },
+    'moment.hidden': function (title, detail) { return 'Was kein Controller weiß: ' + title + (detail ? ' (' + detail + ')' : '') + '.'; },
+    'moment.also': function (title, detail) { return 'Gleichzeitig: ' + title + (detail ? ' (' + detail + ')' : '') + '.'; },
+
     'verdict': {
       state: {
         cleanPromoted: 'Ausgerollt ohne Auswirkung',
@@ -472,7 +769,7 @@
         signOff: 'Ausgerollt nach Freigabe von Hand',
         blips: 'Ausgerollt mit 502-Fehlern',
         promotedImpact: 'Ausgerollt mit Auswirkung',
-        stoppedPartial: function (w) { return 'Gestoppt bei ' + w + ' % Traffic'; },
+        stoppedPartial: function (w) { return 'Gestoppt bei ' + w + ' % Traffic'; },
         stoppedByHand: 'Von Hand gestoppt',
         stoppedLate: 'Gestoppt nach vollem Traffic',
         compromised: 'Ausgerollt, v41 dabei gebrochen',
@@ -502,22 +799,22 @@
           return 'Blue/Green hat ' + F.secs(v.switchAfter) + ' nach der Umschaltung auf v41 zurückgeschaltet. Der Smoke-Test war grün; unter vollem Traffic maß die Analyse ' + deWhich(v, F) + '.';
         },
         'canary.promoted': function (v) {
-          return 'Canary hat v42 in ' + v.steps + ' Stufen auf 100 % gebracht. Jede Analyse blieb im Rahmen.';
+          return 'Canary hat v42 in ' + v.steps + ' Stufen auf 100 % gebracht. Jede Analyse blieb im Rahmen.';
         },
         'canary.signOff': function (v, F) {
-          return 'Canary pausierte bei ' + v.pauseWeight + ' %, weil ' + F.n(v.pauseRequests) + ' Requests je Fenster kein Urteil erlauben. Nach der Freigabe von Hand lief der Rollout bis 100 % durch.';
+          return 'Canary pausierte bei ' + v.pauseWeight + ' %, weil ' + F.n(v.pauseRequests) + ' Requests je Fenster kein Urteil erlauben. Nach der Freigabe von Hand lief der Rollout bis 100 % durch.';
         },
         'canary.analysisFailed': function (v, F) {
-          return 'Canary hat bei ' + v.abortWeight + ' % Traffic abgebrochen: ' + v.failedWindows + ' von ' + v.measuredWindows + ' Messfenstern lagen über dem Grenzwert, zuletzt ' + deWhich(v, F) + '.';
+          return 'Canary hat bei ' + v.abortWeight + ' % Traffic abgebrochen: ' + v.failedWindows + ' von ' + v.measuredWindows + ' Messfenstern lagen über dem Grenzwert, zuletzt ' + deWhich(v, F) + '.';
         },
         'canary.humanAbort': function (v, F) {
-          return 'Canary konnte bei ' + v.pauseWeight + ' % nicht urteilen: ' + F.n(v.pauseRequests) + ' Requests je Fenster, nötig sind ' + v.minRequests + '. Nach der Pause hat ein Mensch bei ' + F.clock(v.humanAt) + ' abgebrochen.';
+          return 'Canary konnte bei ' + v.pauseWeight + ' % nicht urteilen: ' + F.n(v.pauseRequests) + ' Requests je Fenster, nötig sind ' + v.minRequests + '. Nach der Pause hat ein Mensch bei ' + F.clock(v.humanAt) + ' abgebrochen.';
         },
         'canary.rolledForward': function (v, F) {
           return 'Canary hat v42 als gesund gemessen, während v41 ' + F.ratio(v.stableErrorRatio) + ' Fehler lieferte. Ein Mensch hat bei ' + F.clock(v.humanAt) + ' entschieden, vorwärts auszurollen.';
         },
         'canary.rolledForwardPaused': function (v, F) {
-          return 'Canary pausierte bei ' + v.pauseWeight + ' %, weil ' + F.n(v.pauseRequests) + ' Requests je Fenster kein Urteil erlauben. Währenddessen lieferte v41 ' + F.ratio(v.stableErrorRatio) + ' Fehler; ein Mensch hat bei ' + F.clock(v.humanAt) + ' entschieden, vorwärts auszurollen.';
+          return 'Canary pausierte bei ' + v.pauseWeight + ' %, weil ' + F.n(v.pauseRequests) + ' Requests je Fenster kein Urteil erlauben. Währenddessen lieferte v41 ' + F.ratio(v.stableErrorRatio) + ' Fehler; ein Mensch hat bei ' + F.clock(v.humanAt) + ' entschieden, vorwärts auszurollen.';
         },
         'generic': function (v) { return v.strategyName + ': ' + v.result + '.'; }
       },
@@ -531,18 +828,26 @@
         failed: function (n, total, share, horizon, F) { return F.n(n) + ' von ' + F.n(total) + ' Requests in ' + horizon + ' sind fehlgeschlagen (' + share + ').'; },
         slow: function (n, total, share, limit, horizon, F) { return F.n(n) + ' von ' + F.n(total) + ' Requests in ' + horizon + ' fielen in Fenster mit p95 über ' + F.ms(limit) + ' (' + share + ').'; },
         both: function (failed, slow, total, share, horizon, F) { return F.n(failed) + ' Requests sind fehlgeschlagen, ' + F.n(slow) + ' fielen in zu langsame Fenster: zusammen ' + share + ' von ' + F.n(total) + ' Requests in ' + horizon + '.'; },
-        maxShare: function (p) { return 'v42 hat höchstens ' + p + ' % des Traffics bekommen.'; },
+        maxShare: function (p) { return 'v42 hat höchstens ' + p + ' % des Traffics bekommen.'; },
         compromised: 'Die Fehler stammen von v41: Die Schema-Migration von v42 hat die alten Pods gebrochen, solange sie noch Traffic bekamen.',
         whatIf: function (n, base, F) { return 'Ein Rollback hätte es verschlimmert. Im selben Modell scheitern dann ' + F.n(n) + ' statt ' + F.n(base) + ' Requests, weil v41 mit dem neuen Schema dauerhaft Fehler liefert.'; },
         signOff: 'Der Preis war ein Mensch, der die Pause auflösen musste.'
       },
       figure: {
         impact: 'Betroffene Requests',
-        impactShare: 'Anteil an allen Requests',
-        maxShare: 'Höchster Anteil auf v42',
-        settle: 'Dauer bis zum Endzustand',
-        human: 'Eingriffe von Hand',
-        peakPods: 'Pods in der Spitze'
+        impactNone: 'kein Nutzer-Request betroffen',
+        impactNote: {
+          failed: function (share, horizon) { return 'fehlgeschlagen, ' + share + ' aller Requests in ' + horizon; },
+          slow: function (share, horizon, limit, F) { return 'in Fenstern mit p95 über ' + F.ms(limit) + ', ' + share + ' aller Requests in ' + horizon; },
+          both: function (share, horizon) { return 'fehlgeschlagen oder zu langsam, ' + share + ' aller Requests in ' + horizon; },
+          blips: function (share, horizon) { return 'mit 502 beendet, ' + share + ' aller Requests in ' + horizon; }
+        },
+        maxShare: 'Max. Traffic auf v42',
+        maxShareNote: 'höchster Anteil des Kandidaten',
+        settle: 'Zeit bis zum Ergebnis',
+        settleAuto: 'ab Rollout-Start, ohne Eingriff',
+        settleHuman: function (n) { return 'ab Rollout-Start, ' + (n === 1 ? '1 Eingriff' : n + ' Eingriffe') + ' von Hand'; },
+        settleNone: 'im Modellzeitraum nicht abgeschlossen'
       }
     },
 
@@ -557,11 +862,10 @@
         return 'Geringste Auswirkung: ' + best + ' mit ' + F.n(bestN) + ' betroffenen Requests. Größte: ' + worst + ' mit ' + F.n(worstN) + '.';
       },
       impact: 'Betroffene Requests',
-      maxShare: 'Höchster Anteil auf v42',
-      settle: 'Bis zum Endzustand',
+      maxShare: 'Max. Traffic auf v42',
+      settle: 'Zeit bis zum Ergebnis',
       human: 'Eingriffe von Hand',
       peakPods: 'Pods in der Spitze',
-      final: 'Am Ende läuft',
       barAria: function (n, max, F) { return F.n(n) + ' von höchstens ' + F.n(max) + ' in diesem Vergleich'; }
     },
 
@@ -604,7 +908,7 @@
     'mail.ph.name': '[Your name]',
 
     'pal.group.nav': 'Go to',
-    'pal.group.preset': 'Teaching run',
+    'pal.group.preset': 'Scenario',
     'pal.group.strategy': 'Strategy',
     'pal.group.action': 'Action',
     'pal.theme': 'Toggle color scheme',
@@ -614,17 +918,46 @@
     'pal.count': function (n) { return n === 1 ? '1 command' : n + ' commands'; },
 
     'presets': {
-      abort10: { title: 'Abort at 10%', meta: 'Canary against a 5xx regression' },
-      lowtraffic: { title: 'Too little traffic for a verdict', meta: 'Canary at 20 rps' },
-      smoke: { title: 'Smoke green, production slow', meta: 'Blue/green against latency under load' },
-      cautious: { title: 'The most cautious strategy loses', meta: 'Canary against a schema migration' },
-      drain: { title: '502s despite a healthy release', meta: 'Rolling update without drain' },
-      stalled: { title: 'Stalled is not a rollback', meta: 'Rolling update, v42 never ready' }
+      abort10: {
+        title: 'Abort at 10%', meta: 'Canary · 5xx regression',
+        question: 'Does a canary stop a faulty release before it reaches every user?'
+      },
+      lowtraffic: {
+        title: 'Too little traffic for a verdict', meta: 'Canary · 5xx at 20 rps',
+        question: 'What happens when the canary sees too few requests to judge?'
+      },
+      smoke: {
+        title: 'Smoke green, production slow', meta: 'Blue/green · latency under load',
+        question: 'Is a green smoke test enough to release all traffic?'
+      },
+      cautious: {
+        title: 'The most cautious strategy loses', meta: 'Canary · schema migration',
+        question: 'Can the most cautious strategy, of all things, cause the most damage?'
+      },
+      drain: {
+        title: '502s despite a healthy release', meta: 'Rolling update · no drain',
+        question: 'Why do requests fail when nothing is wrong with the new release?'
+      },
+      stalled: {
+        title: 'Stalled is not a rollback', meta: 'Rolling update · v42 never ready',
+        question: 'Does a stuck deployment roll back by itself?'
+      }
     },
 
-    'hint': function (key, seed, ticks, tick) {
-      return 'Run ' + key + ', seed ' + seed + ', ' + ticks + ' ticks of ' + tick + ' s each';
+    'brief.custom': function (strategy, scenario, fault) {
+      return scenario === 'healthy'
+        ? 'Custom run: how does ' + strategy + ' go when nothing is wrong with v42?'
+        : 'Custom run: how does ' + strategy + ' react to the fault “' + fault + '”?';
     },
+    'brief.fault': function (scenario, fault) { return scenario === 'healthy' ? 'no fault' : 'Fault: ' + fault; },
+
+    'step.next': 'Next',
+    'step.restart': 'Start over',
+    'step.count': function (i, n, label) { return label ? (i + '/' + n + ' · ' + label) : ('Moment ' + i + NBSP + '/' + NBSP + n); },
+    'step.of': function (i, n) { return 'Moment ' + i + ' of ' + n; },
+    'card.at': function (clock) { return 'at ' + clock; },
+    'speed.label': function (x) { return 'Playback speed ' + x + ', change'; },
+    'tab.focus': '(focus metric)',
 
     'phase': function (id, w) {
       switch (id) {
@@ -665,26 +998,24 @@
     'now.none': 'no pods',
     'now.load': function (v, F) { return F.d(v, 1) + NBSP + 'rps per pod'; },
     'now.noTraffic': 'no traffic',
-    'now.share': 'Share of traffic on v42',
-    'now.capacity': function (cap, F) { return 'Capacity ' + F.n(cap) + NBSP + 'rps per pod'; },
-    'now.time': function (clock) { return 'At ' + clock; },
+    'now.loadSyn': function (v, F) { return F.d(v, 1) + NBSP + 'rps per pod, synthetic only'; },
 
-    'read.total': 'total',
     'read.syn': 'synthetic',
-    'read.ready': function (n) { return n + ' ready'; },
-    'legend.v41': 'v41 stable',
-    'legend.v42': 'v42 candidate',
-    'legend.syn': 'synthetic traffic',
+    'read.sat': 'Saturation',
+    'read.pods': 'Pods ready',
     'legend.total': 'all users',
     'legend.limit': 'limit',
     'limit.slo': function (v) { return 'SLO ' + v; },
+    'chart': {
+      errors: { name: 'Error rate', unit: '% of requests' },
+      latency: { name: 'Latency p95', unit: 'ms by version' },
+      traffic: { name: 'Traffic', unit: 'rps by version' }
+    },
     'chart.aria': function (name) { return name + ' chart. The values at the playhead are in the line above.'; },
-    'marker.aria': function (clock, text) { return clock + ' ' + text; },
 
     'actor': { controller: 'Controller', analysis: 'Analysis', alert: 'Alerting', human: 'Human', world: 'World' },
     'actor.world.title': 'What really happens in the model. Controllers cannot see this.',
     'log.jump': function (clock) { return 'Jump to ' + clock; },
-    'log.empty': 'No events yet.',
 
     'event': {
       deploy: function (e) { return { title: 'Rollout of ' + e.version + ' starts', detail: 'Image registry.example.com/demo-api:' + e.version }; },
@@ -769,6 +1100,269 @@
       }
     },
 
+    'moment': {
+      baseline: function (e, F, A, c) {
+        var plan = {
+          rolling: 'The plan is a rolling update: pods are swapped step by step, and the only check is whether new pods report ready.',
+          bluegreen: 'The plan is blue/green: v42 starts in full next to v41, is tested synthetically and then takes all traffic in one step.',
+          canary: 'The plan is a canary: v42 first receives ' + A.canary.steps[0] + '% of the traffic and only gets more while the measurements stay within limits.'
+        }[c.cfg.strategy];
+        return {
+          label: 'Baseline',
+          title: 'v41 runs stable',
+          text: c.replicas + ' pods of the stable version v41 serve all traffic of ' + F.rps(c.rps) + '. ' + plan
+        };
+      },
+      deploy: function (e, F, A, c) {
+        var s = c.find('scale');
+        var text = 'The controller starts rolling out ' + e.version + '.';
+        if (s && s.preview) {
+          text = 'The controller starts the preview environment: ' + enChanges(s) + ' pods. v42 receives no user traffic yet.';
+        } else if (s && s.forWeight != null) {
+          text = 'The controller starts the pods for ' + s.forWeight + '% of traffic: ' + enChanges(s) + '. Until they are ready, all traffic stays on v41.';
+        } else if (s) {
+          text = 'The controller swaps the first pods: ' + enChanges(s) + '. New pods receive traffic as soon as they are ready.';
+        }
+        return { label: 'Rollout starts', title: 'Rollout of ' + e.version + ' starts', text: text };
+      },
+      weight: function (e, F, A, c) {
+        if (e.weight >= 100) {
+          return {
+            label: '100% on v42',
+            title: 'v42 receives all traffic',
+            text: e.pods + ' v42 pods now serve every request' + (e.forced ? ', triggered by hand.' : '.')
+          };
+        }
+        return {
+          label: c.strategy + ' ' + e.weight + '%',
+          title: e.weight + '% of traffic goes to v42',
+          text: e.pods + ' v42 pods are ready and receive ' + e.weight + '% of the requests; the rest stays on v41. From now on the analysis measures the error rate and p95 latency of v42 every ' +
+            F.secs(A.analysis.intervalSeconds) + ', up to ' + A.analysis.count + ' times.'
+        };
+      },
+      smokeStart: function (e, F, A, c) {
+        var real = c.rps / c.replicas;
+        return {
+          label: 'Smoke test',
+          title: 'v42 is tested synthetically',
+          text: e.pods + ' v42 pods run in the preview and receive ' + e.rpsPerPod + ' rps per pod for ' + F.secs(e.seconds) + ', synthetic only. ' +
+            'Under user traffic it would be about ' + F.d(real, real % 1 === 0 ? 0 : 1) + ' rps per pod.'
+        };
+      },
+      measure: function (e, F, A, c) {
+        var where = e.stage === 'smoke' ? 'in the smoke test' : e.stage === 'post' ? 'after the switch' : 'at ' + e.weight + '% of traffic';
+        if (e.result === 'failed') {
+          return {
+            label: 'Limit exceeded',
+            title: 'A measurement is over the limit',
+            text: 'Measurement window ' + e.index + ' of ' + e.of + ' ' + where + ': ' + enWhich(c.which(e), F) + ' over ' + F.n(e.requests) + ' requests to v42. ' +
+              A.analysis.failureLimit + ' window over the limit is allowed; the next one stops the rollout.'
+          };
+        }
+        if (e.result === 'inconclusive') {
+          return {
+            label: 'Inconclusive measurement',
+            title: 'Too few requests for a verdict',
+            text: 'Measurement window ' + e.index + ' of ' + e.of + ' ' + where + ': v42 received ' + F.n(e.requests) + ' requests, and a verdict needs ' +
+              A.analysis.minRequests + '. ' + (e.errorRatio > 0 ? 'The measured error rate of ' + F.ratio(e.errorRatio) + ' therefore does not count.' : 'The measured values therefore do not count.')
+          };
+        }
+        return null;
+      },
+      analysisDone: function (e, F, A) {
+        if (e.result !== 'successful') { return null; }
+        var good = e.measured - (e.failed || 0) - (e.inconclusive || 0);
+        var where = e.stage === 'post' ? 'after the switch' : e.stage === 'smoke' ? 'in the smoke test' : 'at ' + e.weight + '% of traffic';
+        return {
+          label: 'Analysis passed',
+          title: 'The analysis has passed',
+          text: good + ' of ' + e.measured + ' measurement windows ' + where + ' stayed within limits: at most ' + F.ratio(A.analysis.maxErrorRatio) +
+            ' errors and p95 up to ' + F.ms(A.analysis.maxP95Ms) + '.'
+        };
+      },
+      promote: function (e, F, A, c) {
+        var smoke = c.find('measure', function (m) { return m.stage === 'smoke' && m.result === 'successful'; });
+        return {
+          label: 'Switch',
+          title: '100% of traffic goes to v42',
+          text: (smoke ? 'The smoke test was green: ' + F.ratio(smoke.errorRatio) + ' errors and p95 ' + F.ms(smoke.p95Ms) + ' over ' + F.n(smoke.requests) + ' synthetic requests. ' : '') +
+            c.strategy + ' switches all traffic to v42 in one step' + (e.forced ? ', triggered by hand' : '') +
+            '. v41 stays warm, and from now on the analysis measures under real traffic.'
+        };
+      },
+      switchBack: function (e, F, A, c) {
+        var done = c.find('analysisDone');
+        return {
+          label: 'Back to v41',
+          title: c.strategy + ' switches back to v41',
+          text: (done ? done.failed + ' of ' + done.measured + ' measurement windows after the switch were over the limit, most recently ' : 'The analysis measured ') +
+            enWhich(c.which(e), F) + '. ' + F.secs(e.after) + ' after the switch the controller routes all traffic back to v41, which was still standing by warm.'
+        };
+      },
+      abort: function (e, F, A, c) {
+        if (e.reason === 'smokeFailed') {
+          return {
+            label: 'Abort before the switch',
+            title: 'The smoke test stops v42',
+            text: 'The smoke test shows ' + enWhich(c.which(e), F) + ' over ' + F.n(e.requests) + ' synthetic requests. ' + c.strategy +
+              ' aborts before v42 receives user traffic.'
+          };
+        }
+        if (e.reason === 'deadline') {
+          return {
+            label: 'Abort: deadline',
+            title: 'The controller aborts after ' + F.secs(e.seconds),
+            text: 'After ' + F.secs(e.seconds) + ', ' + (e.ready === 0 ? 'no v42 pod is' : 'only ' + e.ready + ' of ' + e.desired + ' v42 pods are') +
+              ' ready. That exceeds the progress deadline, and the controller aborts by itself. All traffic is on v41.'
+          };
+        }
+        if (e.reason === 'human') {
+          var h = c.find('human');
+          var hc = h && h.candidate && h.candidate.requests ? h.candidate : null;
+          return {
+            label: 'Abort by hand',
+            title: 'A human aborts the rollout',
+            text: (hc ? 'Over the last ' + F.secs(A.human.reviewWindowSeconds) + ' v42 shows ' + F.ratio(hc.errorRatio) + ' errors and p95 ' + F.ms(hc.p95Ms) + ' over ' +
+              F.n(hc.requests) + ' requests. On that basis a human aborts. ' : '') + 'All traffic returns to v41.'
+          };
+        }
+        var done = c.find('analysisDone');
+        return {
+          label: 'Automatic abort',
+          title: 'The controller aborts at ' + e.weight + '%',
+          text: (done ? done.failed + ' of ' + done.measured + ' measurement windows were over the limit, most recently ' : 'The analysis measured ') + enWhich(c.which(e), F) +
+            '. The controller aborts without any human action and routes all traffic back to v41.'
+        };
+      },
+      paused: function (e, F, A) {
+        return {
+          label: 'Pause: no verdict',
+          title: 'The controller pauses at ' + e.weight + '%',
+          text: 'With ' + F.n(e.requests) + ' requests per measurement window the analysis stays inconclusive; ' + A.analysis.minRequests +
+            ' would be needed. The controller neither rolls on nor back: v42 keeps ' + e.weight + '% of the traffic until a human decides.'
+        };
+      },
+      stalled: function (e, F) {
+        return {
+          label: 'Rollout is stuck',
+          title: 'The rollout stops moving',
+          text: 'There has been no progress for ' + F.secs(e.seconds) + ': ' + e.unavailable + ' v42 pods are not ready, and only ' + e.ready + ' of ' + e.desired +
+            ' desired pods are ready. A Deployment merely reports that. It does not roll back by itself.'
+        };
+      },
+      alert: function (e, F, A) {
+        var human = ' In the model a human looks at it ' + F.secs(A.human.responseSeconds) + ' later.';
+        if (e.rule === 'RolloutStalled') {
+          return {
+            label: 'Alert: rollout stuck',
+            title: 'The ' + e.rule + ' alert fires',
+            text: 'The progress deadline of ' + F.secs(e.threshold) + ' is exceeded.' + human
+          };
+        }
+        if (e.rule === 'HighLatencyP95') {
+          return {
+            label: 'Alert: latency',
+            title: 'The ' + e.rule + ' alert fires',
+            text: 'The p95 latency of all requests has been above ' + F.ms(e.threshold) + ' for ' + F.secs(e.forSeconds) + ', most recently at ' + F.ms(e.observed) + '.' + human
+          };
+        }
+        return {
+          label: 'Alert: error rate',
+          title: 'The ' + e.rule + ' alert fires',
+          text: 'The error rate of all requests has been above ' + F.ratio(e.threshold) + ' for ' + F.secs(e.forSeconds) + ', most recently at ' + F.ratio(e.observed) + '.' + human
+        };
+      },
+      human: function (e, F, A) {
+        var k = e.candidate || {};
+        var s = e.stable || {};
+        var span = F.secs(A.human.reviewWindowSeconds);
+        if (e.forced) { return null; }
+        if (e.decision === 'rollForward') {
+          return {
+            label: 'Human rolls forward',
+            title: 'A human decides: forward',
+            text: 'Over the last ' + span + ' v41 returns ' + F.ratio(s.errorRatio) + ' errors, while v42 returns ' + F.ratio(k.errorRatio) + ' over ' + F.n(k.requests) +
+              ' requests. So the errors come from the old version, and a rollback would heal nothing. The human has v42 rolled out to all replicas.'
+          };
+        }
+        if (e.decision === 'resume') {
+          return {
+            label: 'Manual approval',
+            title: 'A human approves the rollout',
+            text: 'Over the last ' + span + ' v42 shows ' + F.ratio(k.errorRatio) + ' errors and p95 ' + F.ms(k.p95Ms) + ' over ' + F.n(k.requests) +
+              ' requests. That is enough for approval, and the controller continues the rollout.'
+          };
+        }
+        if (e.decision === 'rollback') {
+          return {
+            label: 'Human rolls back',
+            title: 'A human rolls back',
+            text: (k.requests
+              ? 'Over the last ' + span + ' v42 shows ' + F.ratio(k.errorRatio) + ' errors and p95 ' + F.ms(k.p95Ms) + ' over ' + F.n(k.requests) + ' requests.'
+              : 'v42 has not received a single request, and the rollout makes no progress.') +
+              ' A human triggers the undo: v41 returns to all replicas.'
+          };
+        }
+        return null;
+      },
+      complete: function (e, F, A, c) {
+        if (e.result === 'rolledBack') {
+          return { label: 'v41 everywhere again', title: 'v41 runs on all replicas again', text: 'The undo is finished: all ' + c.replicas + ' replicas run v41 again.' };
+        }
+        if (e.result === 'rolledForward') {
+          return { label: 'v42 carries everything', title: 'v42 carries all traffic', text: 'v42 runs on all ' + c.replicas + ' replicas and serves all traffic.' };
+        }
+        return {
+          label: 'v42 is live',
+          title: 'The rollout is finished',
+          text: e.warmUntil != null
+            ? 'v42 serves all traffic. v41 stays warm until ' + F.clock(e.warmUntil) + '.'
+            : (c.find('blip')
+              ? 'v42 runs on all ' + c.replicas + ' replicas; for another ' + F.secs(A.drain.blipSeconds) + ' the load balancer still sends a sliver to the v41 pods it just terminated.'
+              : 'v42 runs on all ' + c.replicas + ' replicas and serves all traffic.')
+        };
+      },
+      blip: function (e, F, A, c) {
+        return {
+          label: c.nth === 0 ? '502s during the pod swap' : '502s again',
+          title: F.n(e.errors) + ' requests end with 502',
+          text: e.pods + ' pods are terminated while the load balancer keeps sending them requests for another ' + F.secs(A.drain.blipSeconds) + '. ' +
+            'The graceful drain is missing: a preStop hook would first take the pods out of rotation and stop them afterwards.'
+        };
+      },
+      fault: function (e, F) {
+        var blind = ' The controllers do not know the cause. They only see its effects in their measurements.';
+        if (e.effect === 'migration') {
+          return {
+            label: 'Migration breaks v41',
+            title: 'The migration of v42 breaks v41',
+            text: 'On startup v42 changes the database schema. The old version cannot cope with it: from now on ' + F.ratio(e.value) + ' of the requests to ' + e.version + ' fail.' + blind
+          };
+        }
+        if (e.effect === 'neverReady') {
+          return {
+            label: 'v42 never gets ready',
+            title: e.pods + ' v42 pods never become ready',
+            text: 'The readiness probe of the new pods keeps failing. They therefore receive no traffic, and the rollout waits for them.'
+          };
+        }
+        if (e.effect === 'slow') {
+          return {
+            label: 'v42 turns slow',
+            title: 'v42 turns slow under load',
+            text: 'At ' + F.d(e.load, 1) + ' rps per pod the p95 latency of v42 rises to ' + F.ms(e.value) + '.' + blind
+          };
+        }
+        return {
+          label: 'v42 returns 5xx',
+          title: 'v42 answers requests with 5xx',
+          text: F.ratio(e.value) + ' of the requests to v42 fail.' + blind
+        };
+      }
+    },
+    'moment.hidden': function (title, detail) { return 'What no controller knows: ' + title + (detail ? ' (' + detail + ')' : '') + '.'; },
+    'moment.also': function (title, detail) { return 'At the same time: ' + title + (detail ? ' (' + detail + ')' : '') + '.'; },
+
     'verdict': {
       state: {
         cleanPromoted: 'Rolled out, no impact',
@@ -843,11 +1437,19 @@
       },
       figure: {
         impact: 'Affected requests',
-        impactShare: 'Share of all requests',
-        maxShare: 'Highest share on v42',
-        settle: 'Time to final state',
-        human: 'Manual interventions',
-        peakPods: 'Peak pod count'
+        impactNone: 'no user request affected',
+        impactNote: {
+          failed: function (share, horizon) { return 'failed, ' + share + ' of all requests in ' + horizon; },
+          slow: function (share, horizon, limit, F) { return 'in windows with p95 above ' + F.ms(limit) + ', ' + share + ' of all requests in ' + horizon; },
+          both: function (share, horizon) { return 'failed or too slow, ' + share + ' of all requests in ' + horizon; },
+          blips: function (share, horizon) { return 'ended with 502, ' + share + ' of all requests in ' + horizon; }
+        },
+        maxShare: 'Max. traffic on v42',
+        maxShareNote: 'highest share of the candidate',
+        settle: 'Time to outcome',
+        settleAuto: 'from rollout start, no intervention',
+        settleHuman: function (n) { return 'from rollout start, ' + (n === 1 ? '1 manual intervention' : n + ' manual interventions'); },
+        settleNone: 'not finished within the model period'
       }
     },
 
@@ -862,11 +1464,10 @@
         return 'Lowest impact: ' + best + ' with ' + F.n(bestN) + ' affected requests. Highest: ' + worst + ' with ' + F.n(worstN) + '.';
       },
       impact: 'Affected requests',
-      maxShare: 'Highest share on v42',
-      settle: 'To final state',
+      maxShare: 'Max. traffic on v42',
+      settle: 'Time to outcome',
       human: 'Manual interventions',
       peakPods: 'Peak pod count',
-      final: 'Running at the end',
       barAria: function (n, max, F) { return F.n(n) + ' of at most ' + F.n(max) + ' in this comparison'; }
     },
 

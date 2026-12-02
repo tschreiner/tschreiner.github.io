@@ -10,6 +10,8 @@
 
   var D = window.TS_DATA;
   if (!D) return;
+  /* Optional: without schematics.js the comparator and the reader stay text only. */
+  var SCH = window.TS_SCHEMATICS;
 
   var doc = document;
   var root = doc.documentElement;
@@ -313,25 +315,88 @@
     return phase === 'situation' ? t.cmpSituation : phase === 'decision' ? t.cmpDecision : t.cmpOutcome;
   }
 
+  /* The list of a phase: its items are the ones the schematic tags. */
+  function phaseList(p, phase) {
+    return phase === 'situation' ? p.constraints : phase === 'decision' ? p.approach : p.lessons;
+  }
+
+  function phaseKeys(p, phase) {
+    var prefix = T().figKeys[phase];
+    return phaseList(p, phase).map(function (x, i) { return prefix ? prefix + (i + 1) : pad2(i + 1); });
+  }
+
+  /* Same list, each item led by the tag it carries in the schematic. */
+  function keyedPts(p, phase) {
+    var keys = phaseKeys(p, phase);
+    var tag = phase === 'decision' ? 'ol' : 'ul';
+    return '<' + tag + ' class="pts pts--keyed' + (phase === 'situation' ? '' : ' pts--acc') + '">' + phaseList(p, phase).map(function (x, i) {
+      return '<li data-k="' + esc(keys[i]) + '">' + esc(x) + '</li>';
+    }).join('') + '</' + tag + '>';
+  }
+
   /* Each phase sets two parts of a case study against each other. */
-  function phaseCols(p, phase) {
+  function phaseCols(p, phase, keyed) {
     var L = C().caseLabels;
+    var list = keyed ? keyedPts(p, phase) : pts(phaseList(p, phase), phase === 'decision');
     if (phase === 'situation') {
-      return [[L.problem, '<p>' + esc(p.problem) + '</p>'], [L.constraints, pts(p.constraints)]];
+      return [[L.problem, '<p>' + esc(p.problem) + '</p>'], [L.constraints, list]];
     }
     if (phase === 'decision') {
-      return [[L.approach, pts(p.approach, true)], [L.solution, '<p>' + esc(p.solution) + '</p>']];
+      return [[L.approach, list], [L.solution, '<p>' + esc(p.solution) + '</p>']];
     }
     return [
       [L.result, '<p>' + esc(p.result) + '</p><p class="cmp-impact"><strong>' + esc(L.impact) + '</strong> ' + esc(p.impact) + '</p>'],
-      [L.lessons, pts(p.lessons)]
+      [L.lessons, list]
     ];
   }
 
-  function splitHtml(p, phase, tag) {
-    return '<div class="cmp-split">' + phaseCols(p, phase).map(function (col) {
+  function figTitle(phase) {
+    var t = T();
+    return '<span class="fig-title"><b>' + esc(t.figNo + ' ' + pad2(PHASES.indexOf(phase) + 1)) + '</b> · ' + esc(t.figTitles[phase]) + '</span>';
+  }
+
+  /* One line that reads the three marks a schematic of this phase uses. */
+  function figLegend(phase) {
+    var labels = T().figLegend[phase];
+    var key = (T().figKeys[phase] || '0') + '1';
+    var marks = phase === 'situation' ? ['lg-line', 'lg-line is-dash', 'lg-key']
+      : phase === 'decision' ? ['lg-line', 'lg-box', 'lg-key is-acc']
+        : ['lg-line is-dash', 'lg-line is-acc', 'lg-key is-acc'];
+    return '<p class="fig-legend" aria-hidden="true">' + labels.map(function (label, i) {
+      return '<span class="lg"><span class="' + marks[i] + '">' + (i === 2 ? esc(key) : '') + '</span>' + esc(label) + '</span>';
+    }).join('') + '</p>';
+  }
+
+  /*
+   * The schematic of one phase as a figure, or '' when there is none.
+   * `o.mini` leaves caption and legend to the caller (the matrix sets them once).
+   */
+  function figureHtml(p, phase, o) {
+    var svg = SCH ? SCH.svg(p.slug, phase, state.locale, phaseKeys(p, phase)) : '';
+    if (!svg) return '';
+    var t = T();
+    return '<figure class="fig ' + o.cls + '"' +
+      (o.mini ? ' aria-label="' + esc(t.figNo + ' ' + pad2(PHASES.indexOf(phase) + 1) + ' · ' + t.figTitles[phase] + ' – ' + p.title) + '"' : '') + '>' +
+      (o.mini ? '' : '<figcaption class="fig-cap">' + figTitle(phase) + '<span>' + esc(t.figNote) + '</span></figcaption>') +
+      '<div class="fig-plate">' + svg + '</div>' + (o.mini ? '' : figLegend(phase)) + '</figure>';
+  }
+
+  /*
+   * The two parts of a phase. `o.fig` sets the schematic between them; the
+   * stylesheet arranges the three by the room there is, and `data-list` tells it
+   * which part is the list the sheet tags. `o.keyed` tags the list for a
+   * schematic shown elsewhere; `o.foot` closes the block.
+   */
+  function splitHtml(p, phase, tag, o) {
+    o = o || {};
+    var fig = o.fig ? figureHtml(p, phase, { cls: 'cmp-fig' }) : '';
+    var cols = phaseCols(p, phase, !!fig || o.keyed).map(function (col) {
       return '<div class="cmp-col"><' + tag + ' class="cmp-col-label">' + esc(col[0]) + '</' + tag + '>' + col[1] + '</div>';
-    }).join('') + '</div>';
+    });
+    var foot = o.foot || '';
+    return fig
+      ? '<div class="cmp-split cmp-split--fig" data-list="' + (phase === 'decision' ? 1 : 2) + '">' + cols[0] + fig + cols[1] + foot + '</div>'
+      : '<div class="cmp-split">' + cols.join('') + '</div>' + foot;
   }
 
   function phaseTabs() {
@@ -359,15 +424,20 @@
       '<span class="cmp-hint">' + esc(t.cmpKeys) + '</span></div>';
 
     if (matrix) {
+      var figs = d.projects.map(function (item) { return figureHtml(item, phase, { cls: 'matrix-fig', mini: true }); });
+      var drawn = figs.every(Boolean);
       html += '<div class="cmp-frame">' + phaseTabs() +
-        '<div class="cmp-panel" id="cmp-panel" role="tabpanel" tabindex="0" aria-labelledby="cmp-phase-' + phase + '"><div class="matrix">' +
-        d.projects.map(function (item) {
+        '<div class="cmp-panel" id="cmp-panel" role="tabpanel" tabindex="0" aria-labelledby="cmp-phase-' + phase + '"><div class="matrix' + (drawn ? ' matrix--fig' : '') + '">' +
+        d.projects.map(function (item, i) {
           return '<article class="matrix-col" data-fitem="case:' + item.slug + '"><div><p class="tab-kicker">' + esc(item.category) + '</p>' +
             '<h3><button type="button" class="linklike" data-read-case="' + item.slug + '" aria-haspopup="dialog">' + esc(item.title) + '</button></h3></div>' +
-            phaseCols(item, phase).map(function (col) {
+            (drawn ? figs[i] : '') +
+            phaseCols(item, phase, drawn).map(function (col) {
               return '<div class="matrix-block"><h4 class="cmp-col-label">' + esc(col[0]) + '</h4>' + col[1] + '</div>';
             }).join('') + '</article>';
-        }).join('') + '</div></div></div>';
+        }).join('') + '</div>' +
+        (drawn ? '<div class="matrix-legend"><p class="fig-cap">' + figTitle(phase) + '</p>' + figLegend(phase) + '</div>' : '') +
+        '</div></div>';
     } else {
       html += '<div class="tabs--case" role="tablist" aria-label="' + esc(t.cmpCaseLabel) + '">' + d.projects.map(function (p) {
         var on = p.slug === cur.slug;
@@ -375,10 +445,12 @@
           '<span class="tab-kicker">' + esc(p.category) + '</span><span class="tab-title">' + esc(p.title) + '</span></button>';
       }).join('') + '</div>' +
         '<div class="cmp-frame">' + phaseTabs() +
-        '<div class="cmp-panel" id="cmp-panel" role="tabpanel" tabindex="0" aria-labelledby="cmp-case-' + cur.slug + ' cmp-phase-' + phase + '">' + splitHtml(cur, phase, 'h3') + '</div>' +
-        '<div class="cmp-foot">' + chipList(cur.technologies) +
-        '<button type="button" class="btn btn--sm" id="cmp-read" data-read-case="' + cur.slug + '" aria-haspopup="dialog">' + esc(t.cmpOpen) + icon('arrowRight', 'icon--sm') + '</button>' +
-        '</div></div>';
+        '<div class="cmp-panel" id="cmp-panel" role="tabpanel" tabindex="0" aria-labelledby="cmp-case-' + cur.slug + ' cmp-phase-' + phase + '">' +
+        splitHtml(cur, phase, 'h3', {
+          fig: true,
+          foot: '<div class="cmp-foot">' + chipList(cur.technologies) +
+            '<button type="button" class="btn btn--sm" id="cmp-read" data-read-case="' + cur.slug + '" aria-haspopup="dialog">' + esc(t.cmpOpen) + icon('arrowRight', 'icon--sm') + '</button></div>'
+        }) + '</div></div>';
     }
     rootEl.innerHTML = html;
   }
@@ -965,6 +1037,9 @@
       .map(function (s) { return { station: s, shared: sharedLabels(s.technologies, keys) }; })
       .filter(function (x) { return x.shared.length; });
     var section = function (body, cls) { return '<section class="rd-sec' + (cls ? ' ' + cls : '') + '">' + body + '</section>'; };
+    /* Problem and solution as a pair of schematics; their tags recur in the two lists below. */
+    var pair = ['situation', 'decision'].map(function (ph) { return figureHtml(p, ph, { cls: 'fig--framed' }); });
+    var paired = pair.every(Boolean);
     state.reader.slug = p.slug;
 
     els.reader.innerHTML = '<div class="drawer-head"><div>' +
@@ -976,9 +1051,11 @@
         tagList(p.technologies, L.technologies)) +
       section('<div class="grid-2"><div class="stack"><h3 class="rd-label">' + esc(L.context) + '</h3><p>' + esc(p.context) + '</p></div>' +
         '<div class="stack"><h3 class="rd-label">' + esc(L.role) + '</h3><p>' + esc(p.role) + '</p></div></div>') +
+      (paired ? section('<h3 class="rd-label">' + esc(t.figPair) + '</h3><div class="fig-pair">' + pair[0] +
+        '<span class="fig-pair-arrow" aria-hidden="true">' + icon('arrowRight') + '</span>' + pair[1] + '</div>') : '') +
       PHASES.map(function (ph, n) {
         return section('<h3 class="rd-phase"><span aria-hidden="true">' + pad2(n + 1) + '</span>' + esc(phaseLabel(ph)) + '</h3>' +
-          '<div class="cmp-frame">' + splitHtml(p, ph, 'h4') + '</div>', 'rd-sec--phase');
+          '<div class="cmp-frame">' + splitHtml(p, ph, 'h4', { keyed: paired && ph !== 'outcome' }) + '</div>', 'rd-sec--phase');
       }).join('') +
       section('<h3 class="rd-label">' + esc(L.body) + '</h3><div class="prose">' + paragraphs(p.body) + '</div>' +
         '<p class="note"><strong>' + esc(L.confidential) + ':</strong> ' + esc(p.confidentialNote) + '</p>') +

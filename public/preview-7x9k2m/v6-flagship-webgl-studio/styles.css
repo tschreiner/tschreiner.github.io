@@ -1702,10 +1702,12 @@ html.no-webgl .stage-fallback {
 }
 
 .case-stage {
+  --stage-pad: clamp(18px, 3.2vw, 40px);
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  padding: clamp(18px, 3.2vw, 40px);
+  padding: var(--stage-pad);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface-1);
@@ -1740,9 +1742,10 @@ html.no-webgl .stage-fallback {
   color: var(--ink-2);
 }
 
+/* Four phases, each with its own drawing: problem, approach, solution, result. */
 .steps {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -1751,10 +1754,10 @@ html.no-webgl .stage-fallback {
   display: grid;
   gap: 4px;
   justify-items: start;
+  min-width: 0;
   min-height: 56px;
-  padding: 10px 12px;
+  padding: 10px 8px;
   border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
   color: var(--ink-3);
   font-size: 0.8rem;
   line-height: 1.2;
@@ -1763,12 +1766,8 @@ html.no-webgl .stage-fallback {
     background-color 0.2s;
 }
 
-.step-tab:nth-child(3n) {
+.step-tab:last-child {
   border-right: 0;
-}
-
-.step-tab:nth-child(n + 4) {
-  border-bottom: 0;
 }
 
 .step-tab .step-n {
@@ -1808,19 +1807,23 @@ html.no-webgl .stage-fallback {
   font-weight: 500;
 }
 
-.step-viewport {
-  position: relative;
-  min-height: 250px;
-}
-
+/* Phase panel: heading, drawing, narrative. Stacked in that order; from 1280px the narrative runs
+   down the left and the drawing takes the larger right-hand side. */
 .step-panel {
   display: grid;
-  gap: 16px;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
 }
 
 .step-panel:focus-visible {
   outline-offset: 8px;
+}
+
+.step-head {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 
 .step-kicker {
@@ -1834,9 +1837,71 @@ html.no-webgl .stage-fallback {
 .step-body {
   display: grid;
   gap: 14px;
+  align-content: start;
+  min-width: 0;
   max-width: 70ch;
   font-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
   color: var(--ink);
+}
+
+.step-sub {
+  display: grid;
+  gap: 8px;
+}
+
+.step-sub > .label {
+  color: var(--ink-2);
+}
+
+/* Legend of a drawing: the numbers are the numbered markers inside the SVG. */
+.plan-key {
+  display: grid;
+  gap: 8px;
+  font-size: 0.96rem;
+}
+
+.plan-key li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  color: var(--ink-2);
+}
+
+.plan-key.is-short li {
+  align-items: center;
+  color: var(--ink);
+}
+
+.plan-key-n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 0.12em;
+  border: 1px solid var(--brass);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--brass-text);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.plan-key.is-short .plan-key-n {
+  margin-top: 0;
+}
+
+.plan-key li.is-lit {
+  color: var(--ink);
+}
+
+.plan-key li.is-lit .plan-key-n {
+  background: var(--brass);
+  color: var(--on-brass);
 }
 
 .check-list,
@@ -1907,7 +1972,7 @@ html.no-webgl .stage-fallback {
   height: 3px;
   margin-top: -1px;
   background: var(--brass);
-  transform: scaleX(var(--p, 0.1667));
+  transform: scaleX(var(--p, 0.25));
   transform-origin: 0 50%;
   transition: transform 0.6s var(--ease-out);
 }
@@ -1955,18 +2020,8 @@ html.no-webgl .stage-fallback {
 }
 
 @media (min-width: 720px) {
-  .steps {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .step-tab,
-  .step-tab:nth-child(3n) {
-    border-right: 1px solid var(--line);
-    border-bottom: 0;
-  }
-
-  .step-tab:last-child {
-    border-right: 0;
+  .step-tab {
+    padding: 10px 14px;
   }
 
   .case-tabs {
@@ -1992,6 +2047,522 @@ html.no-webgl .stage-fallback {
     font-size: 0.66rem;
     letter-spacing: 0.06em;
     color: var(--ink-3);
+  }
+}
+
+@media (min-width: 1320px) {
+  .step-panel {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'head plan'
+      'body plan';
+    gap: 18px 28px;
+  }
+
+  .step-head {
+    grid-area: head;
+  }
+
+  .step-panel > .plan {
+    grid-area: plan;
+  }
+
+  .step-body {
+    grid-area: body;
+  }
+}
+
+/* ------------------------------------------------------------------ 03 case drawings (case-visuals.js) */
+
+/* The sheet a drawing lies on. Its ground is the page colour, so the white (light) or raised (dark)
+   boxes of a schematic stand out without any colour that is not a token. */
+.plan {
+  --cv-ground: var(--bg);
+  --cv-line: color-mix(in srgb, var(--ink) 56%, var(--cv-ground));
+  --cv-grid: color-mix(in srgb, var(--ink) 6%, transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--cv-ground);
+}
+
+.plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 52px;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.9em;
+  color: var(--ink-2);
+}
+
+.plan-sheet .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--brass-text);
+}
+
+.plan-flip button {
+  min-width: 84px;
+  min-height: 38px;
+  padding: 0 1em;
+  color: var(--ink-2);
+}
+
+/* A fine drawing grid; the SVG scales with the sheet, the grid stays at 24px. */
+.plan-canvas {
+  position: relative;
+  container-type: inline-size;
+  background-image:
+    linear-gradient(var(--cv-grid) 1px, transparent 1px), linear-gradient(90deg, var(--cv-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+.cv-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.plan-foot {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.plan-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.plan-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-swatch {
+  flex: none;
+  width: 26px;
+  height: 0;
+  border-top: 2px solid var(--cv-line);
+}
+
+.plan-swatch.is-dashed {
+  border-top-style: dashed;
+}
+
+.plan-legend .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+}
+
+/* Phones: the sheet runs to the edges of the stage, which keeps the labels at reading size. */
+@media (max-width: 599px) {
+  .step-panel > .plan {
+    margin-inline: calc(-1 * var(--stage-pad));
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+/* Both layouts of a drawing are in the DOM; the sheet width decides which one is shown. */
+.cv {
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+  overflow: hidden;
+}
+
+.cv-wide {
+  display: none;
+}
+
+.cv-tall {
+  max-width: 470px;
+  margin-inline: auto;
+}
+
+@container (min-width: 720px) {
+  .cv-wide {
+    display: block;
+  }
+
+  .cv-tall {
+    display: none;
+  }
+}
+
+@media (max-width: 1319.98px) {
+  .step-panel > .plan .cv-wide {
+    max-width: 900px;
+    margin-inline: auto;
+  }
+}
+
+/* Type. Sizes are user units of the drawing: 13 for labels, 10.5 for mono annotations. */
+.cv-t {
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.cv-t.is-lg {
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.cv-t.is-sm {
+  font-size: 12.5px;
+}
+
+.cv-s,
+.cv-note,
+.cv-k,
+.cv-mark-t,
+.cv-g {
+  font-family: var(--font-mono);
+}
+
+.cv-s,
+.cv-note {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+
+.cv-s.is-strong,
+.cv-chip .cv-s {
+  fill: var(--ink);
+}
+
+.cv-k {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  fill: var(--ink-2);
+}
+
+.cv-zone .cv-k {
+  fill: var(--ink);
+}
+
+.cv-mark-t {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--brass-text);
+}
+
+.cv-g {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cv-note.is-brass,
+.cv-k.is-brass {
+  fill: var(--brass-text);
+}
+
+.cv-note.is-blue,
+.cv-k.is-blue {
+  fill: var(--blue);
+}
+
+.cv-note.is-danger,
+.cv-k.is-danger,
+.cv-g.is-danger {
+  fill: var(--danger);
+}
+
+.cv-note.is-ok,
+.cv-k.is-ok {
+  fill: var(--ok);
+}
+
+/* Boxes. A solid outline is something defined, a dashed one something open, missing or manual;
+   the tone repeats what glyph and label already say. */
+.cv-box,
+.cv-sq {
+  fill: var(--surface-1);
+  stroke: var(--cv-line);
+  stroke-width: 1.25;
+  transition: stroke-width 0.2s;
+}
+
+.cv-n.is-brass .cv-box,
+.cv-sq.is-brass {
+  fill: color-mix(in srgb, var(--brass) 10%, var(--surface-1));
+  stroke: var(--brass);
+}
+
+.cv-n.is-blue .cv-box,
+.cv-sq.is-blue {
+  fill: color-mix(in srgb, var(--blue) 10%, var(--surface-1));
+  stroke: var(--blue);
+}
+
+.cv-n.is-danger .cv-box,
+.cv-sq.is-danger {
+  fill: color-mix(in srgb, var(--danger) 9%, var(--surface-1));
+  stroke: var(--danger);
+}
+
+.cv-n.is-ok .cv-box,
+.cv-sq.is-ok {
+  fill: color-mix(in srgb, var(--ok) 9%, var(--surface-1));
+  stroke: var(--ok);
+}
+
+.cv-n.is-dashed .cv-box,
+.cv-sq.is-dashed {
+  fill: var(--cv-ground);
+  stroke-dasharray: 5 4;
+}
+
+/* A cell is its own ground, so label plates inside it match the cell instead of the sheet. */
+.cv-cell {
+  --cv-ground: color-mix(in srgb, var(--surface-1) 50%, var(--bg));
+}
+
+.cv-cell-box {
+  fill: var(--cv-ground);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: stroke 0.2s;
+}
+
+.cv-knock,
+.cv-badge circle,
+.cv-end {
+  fill: var(--cv-ground);
+}
+
+.cv-mark {
+  fill: var(--cv-ground);
+  stroke: var(--brass);
+  stroke-width: 1.25;
+  transition: fill 0.2s;
+}
+
+/* Lines. */
+.cv-edge,
+.cv-pulse,
+.cv-ico,
+.cv-frame-line,
+.cv-boundary,
+.cv-crop {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cv-edge,
+.cv-end,
+.cv-badge circle {
+  stroke: var(--cv-line);
+  stroke-width: 1.4;
+}
+
+.cv-edge.is-bold {
+  stroke-width: 2.4;
+}
+
+.cv-edge.is-dashed {
+  stroke-dasharray: 5 4;
+}
+
+.cv-arrow,
+.cv-dot {
+  fill: var(--cv-line);
+}
+
+.cv-dot.is-hollow {
+  fill: var(--surface-1);
+  stroke: var(--cv-line);
+  stroke-width: 1.25;
+}
+
+.cv-frame-line {
+  stroke: var(--cv-line);
+  stroke-width: 1.25;
+  stroke-dasharray: 7 5;
+  transition: stroke-width 0.2s;
+}
+
+.cv-frame-line.is-solid {
+  stroke-dasharray: none;
+}
+
+.cv-hatch {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 16%, var(--cv-ground));
+  stroke-width: 1;
+}
+
+.cv-boundary {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 11 6;
+}
+
+.cv-crop {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.cv-ico {
+  stroke-width: 1.8;
+}
+
+.cv-edge.is-brass,
+.cv-end.is-brass,
+.cv-pulse.is-brass,
+.cv-badge.is-brass circle,
+.cv-frame.is-brass .cv-frame-line,
+.cv-frame-line.is-brass {
+  stroke: var(--brass);
+}
+
+.cv-edge.is-blue,
+.cv-end.is-blue,
+.cv-pulse.is-blue,
+.cv-badge.is-blue circle,
+.cv-frame.is-blue .cv-frame-line,
+.cv-frame-line.is-blue {
+  stroke: var(--blue);
+}
+
+.cv-edge.is-danger,
+.cv-end.is-danger,
+.cv-pulse.is-danger,
+.cv-ico.is-danger,
+.cv-badge.is-danger circle,
+.cv-frame.is-danger .cv-frame-line,
+.cv-frame-line.is-danger {
+  stroke: var(--danger);
+}
+
+.cv-edge.is-ok,
+.cv-end.is-ok,
+.cv-pulse.is-ok,
+.cv-ico.is-ok,
+.cv-badge.is-ok circle,
+.cv-frame.is-ok .cv-frame-line,
+.cv-frame-line.is-ok {
+  stroke: var(--ok);
+}
+
+.cv-arrow.is-brass,
+.cv-dot.is-brass {
+  fill: var(--brass);
+}
+
+.cv-arrow.is-blue,
+.cv-dot.is-blue {
+  fill: var(--blue);
+}
+
+.cv-arrow.is-danger,
+.cv-dot.is-danger {
+  fill: var(--danger);
+}
+
+.cv-arrow.is-ok,
+.cv-dot.is-ok {
+  fill: var(--ok);
+}
+
+.cv-hatch.is-brass {
+  stroke: color-mix(in srgb, var(--brass) 30%, var(--cv-ground));
+}
+
+.cv-hatch.is-danger {
+  stroke: color-mix(in srgb, var(--danger) 30%, var(--cv-ground));
+}
+
+.cv-hatch.is-ok {
+  stroke: color-mix(in srgb, var(--ok) 30%, var(--cv-ground));
+}
+
+/* Linked highlight between the legend beside a drawing and its numbered parts: the part gains
+   weight, nothing else is dimmed. */
+.cv .is-lit .cv-box,
+.cv .is-lit .cv-frame-line,
+.cv .is-lit .cv-edge {
+  stroke-width: 2.4;
+}
+
+.cv .is-lit .cv-mark {
+  fill: var(--brass);
+}
+
+.cv .is-lit .cv-mark-t {
+  fill: var(--on-brass);
+}
+
+.cv .cv-cell.is-lit .cv-cell-box {
+  stroke: var(--brass);
+}
+
+.cv .cv-boundary.is-lit {
+  stroke-width: 3;
+}
+
+/* Data flow: small beads travel along the solid line. The bead layer only exists in full motion;
+   Eco mode and prefers-reduced-motion keep the plain line, so nothing has to be stopped. */
+.cv-pulse {
+  display: none;
+  stroke-width: 3.4;
+  stroke-dasharray: 2 24;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='full'] .cv-pulse {
+    display: inline;
+    animation: cv-flow 1.7s linear infinite;
+  }
+}
+
+@keyframes cv-flow {
+  from {
+    stroke-dashoffset: 26;
+  }
+
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -3538,7 +4109,71 @@ html.no-webgl .stage-fallback {
   text-align: left;
 }
 
-@media (min-width: 960px) {
+/* Drawings in the reader: problem and solution open the monograph as two sheets side by side,
+   approach and result carry their own sheet below the text. */
+.reader-plan {
+  margin-top: 6px;
+}
+
+.reader-plan .plan-head {
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.reader .reader-plan .plan-sheet {
+  color: var(--ink-2);
+}
+
+.reader-compare > .label {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.reader-compare > .label .icon,
+.toc-num .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.compare-grid .reader-plan {
+  margin-top: 0;
+}
+
+.compare-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--brass-text);
+}
+
+.compare-arrow .icon {
+  width: 20px;
+  height: 20px;
+  transform: rotate(90deg);
+}
+
+@media (min-width: 768px) {
+  .compare-grid {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .compare-arrow {
+    align-self: center;
+  }
+
+  .compare-arrow .icon {
+    transform: none;
+  }
+}
+
+@media (min-width: 1200px) {
   .reader-grid {
     grid-template-columns: 250px minmax(0, 1fr);
     gap: clamp(40px, 6vw, 96px);

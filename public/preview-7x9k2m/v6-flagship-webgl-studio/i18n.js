@@ -20,14 +20,13 @@
     ],
     // Five acts. The same ids key the camera stops in webgl-scene.js (TSScene.chapters).
     chapters: ['intro', 'system', 'work', 'career', 'contact'],
-    steps: ['problem', 'role', 'approach', 'solution', 'result', 'lessons'],
+    // Four phases on the stage, each with its own drawing (case-visuals.js). The reader keeps all eight sections.
+    steps: ['problem', 'approach', 'solution', 'result'],
     stepIcons: {
       problem: 'crosshair',
-      role: 'user',
       approach: 'route',
       solution: 'blocks',
       result: 'flag',
-      lessons: 'lightbulb',
     },
 
     de: {
@@ -116,6 +115,15 @@
         contents: 'Inhalt',
         readerPrev: 'Vorherige Case Study',
         readerNext: 'Nächste Case Study',
+        flip: 'Problem und Lösung vergleichen',
+        sheet: 'Blatt {n} / {total}',
+        inPlan: 'Im Plan',
+        legendSolid: 'definiert',
+        legendDashed: 'offen oder manuell',
+        abstract: 'Abstrahierte Darstellung',
+        compare: 'Problem und Lösung im Vergleich',
+        compareNav: 'Im Vergleich',
+        figure: 'Schema',
       },
       career: {
         domainFilter: 'Nach Domäne filtern',
@@ -283,6 +291,15 @@
         contents: 'Contents',
         readerPrev: 'Previous case study',
         readerNext: 'Next case study',
+        flip: 'Compare problem and solution',
+        sheet: 'Sheet {n} / {total}',
+        inPlan: 'In the drawing',
+        legendSolid: 'defined',
+        legendDashed: 'open or manual',
+        abstract: 'Abstracted view',
+        compare: 'Problem and solution compared',
+        compareNav: 'Compared',
+        figure: 'Schematic',
       },
       career: {
         domainFilter: 'Filter by domain',

@@ -30,7 +30,7 @@
     tiltAxo: L('Axonometrie', 'Axonometric'),
     tiltFlat: L('Schnitt', 'Section'),
     stageCap: L('ref-eks · eu-central-1 · illustrativ', 'ref-eks · eu-central-1 · illustrative'),
-    stageAlt: L('Fünf Ebenen in der Reihenfolge der Anfrage: Edge, VPC, Node, Pod, Data. Der Pfad der Anfrage und die Hops stehen als Liste in der Karte „Paket-Header“.', 'Five layers in request order: Edge, VPC, Node, Pod, Data. The request path and its hops are listed in the “Packet header” card.'),
+    stageAlt: L('Fünf Ebenen in der Reihenfolge der Anfrage: Edge, VPC, Node, Pod, Data. Die Hops der Anfrage lassen sich über die Leiste unter dem Schnittbild einzeln durchgehen; der Paket-Header zum gewählten Hop steht in der Detailkarte.', 'Five layers in request order: Edge, VPC, Node, Pod, Data. The bar below the cutaway steps through the request hop by hop; the packet header for the selected hop is shown in the detail card.'),
     layers: L('Ebenen', 'Layers'),
     layer: L('Ebene', 'Layer'),
     symptom: L('Symptom', 'Symptom'),
@@ -39,18 +39,29 @@
     early: L('Frühwarnung', 'Early alert'),
     modeVerdict: L('Befund', 'Finding'),
     modeGuide: L('Untersuchen', 'Investigate'),
-    mode: L('Darstellung des Befunds', 'Finding display'),
+    mode: L('Inhalt der Detailkarte', 'Detail card content'),
+    paneAria: L('Details zum gewählten Hop oder zur gewählten Ebene', 'Details for the selected hop or layer'),
     stepOf: L('Schritt {n} von {m}', 'Step {n} of {m}'),
     back: L('Zurück', 'Back'),
     next: L('Weiter', 'Next'),
     restart: L('Von vorn', 'Start over'),
     refTitle: L('Gesunde Anfrage', 'Healthy request'),
-    refText: L('`GET /orders/42` von der Namensauflösung bis zur Abfrage in PostgreSQL: zehn Hops über fünf Ebenen. Jede Änderung am Paket-Header ist markiert.', '`GET /orders/42` from name resolution to the query in PostgreSQL: ten hops across five layers. Every change to the packet header is marked.'),
+    refReq: 'GET /orders/42',
+    refText: L('Zehn Hops über fünf Ebenen, jede Header-Änderung markiert.', 'Ten hops across five layers, every header change marked.'),
     refHint: L('Die vier Befunde F1 bis F4 zeigen, was auf demselben Weg schiefgehen kann. Symptom und Ursache liegen dabei nie auf derselben Ebene.', 'Findings F1 to F4 show what can go wrong along the same route. Symptom and cause never sit on the same layer.'),
 
     pktTitle: L('Paket-Header', 'Packet header'),
     hopOf: L('Hop {n} von {m}', 'Hop {n} of {m}'),
     hops: L('Hops', 'Hops'),
+    hopbarAria: L('Hops der Anfrage durchgehen', 'Step through the request hops'),
+    hopCount: L('Hop {n} / {m}', 'Hop {n} / {m}'),
+    hopPrev: L('Zurück', 'Prev'),
+    hopNext: L('Nächster Hop', 'Next hop'),
+    hopNextShort: L('Nächster', 'Next'),
+    hopPlay: L('Durchlauf', 'Play'),
+    hopPause: L('Pause', 'Pause'),
+    hopHint: L('Schrittweise durchgehen oder direkt einen Knoten im Schnittbild anklicken.', 'Step through hop by hop or click any node in the cutaway.'),
+    playOff: L('Durchlauf angehalten', 'Playback paused'),
     fSrc: L('Quelle', 'Source'),
     fDst: L('Ziel', 'Destination'),
     fProto: L('Protokoll', 'Protocol'),
@@ -59,11 +70,12 @@
     fL7: L('Anwendung', 'Application'),
     fT: L('Zeit', 'Elapsed'),
     changed: L('geändert', 'changed'),
+    changedN: L('{n} Felder geändert', '{n} fields changed'),
+    changed1: L('1 Feld geändert', '1 field changed'),
     added: L('neu', 'new'),
     was: L('vorher', 'before'),
     newFlow: L('Neue Verbindung', 'New connection'),
     noChange: L('Header unverändert', 'Header unchanged'),
-    illus: L('Zeiten illustrativ', 'Timings illustrative'),
     by: L('durch', 'by'),
 
     codeTitle: L('Code, dem diese Ebene gehört', 'Code that owns this layer'),
@@ -133,6 +145,7 @@
     cmdTheme: L('Hell und Dunkel umschalten', 'Toggle light and dark'),
     cmdLang: L('Sprache: English', 'Sprache: Deutsch'),
     cmdMode: L('Befund und Untersuchen umschalten', 'Toggle finding and investigate'),
+    cmdPlay: L('Durchlauf starten oder anhalten', 'Start or pause playback'),
 
     illusTag: L('illustrativ', 'illustrative'),
     notOnPath: L('Diese Anfrage berührt die Ebene {p} nicht. Die Linsen Code, Signal und Kosten zeigen, was dort liegt.', 'This request does not touch the {p} layer. The Code, Signal and Cost lenses show what lives there.'),
@@ -679,7 +692,7 @@ sum by (namespace, pod, container) (
   var scenarios = [
     /* ------------------------------------------------------------ healthy */
     {
-      id: 'ok', tag: 'Ref', finding: false, start: 2,
+      id: 'ok', tag: 'Ref', finding: false,
       short: L('Gesunde Anfrage', 'Healthy request'),
       title: L('Gesunde Anfrage', 'Healthy request'),
       hops: [
@@ -748,7 +761,7 @@ sum by (namespace, pod, container) (
 
     /* ----------------------------------------------------------------- F1 */
     {
-      id: 'f1', tag: 'F1', finding: true, start: 3,
+      id: 'f1', tag: 'F1', finding: true,
       short: L('Connect-Timeouts', 'Connect timeouts'),
       title: L('Connect-Timeouts zur externen API unter Last', 'Connect timeouts to an external API under load'),
       symptom: 'pod.ctr', cause: 'vpc.nat',
@@ -845,7 +858,7 @@ resource "aws_nat_gateway" "this" {
 
     /* ----------------------------------------------------------------- F2 */
     {
-      id: 'f2', tag: 'F2', finding: true, start: 2,
+      id: 'f2', tag: 'F2', finding: true,
       short: L('DNS: 5 s', 'DNS: 5 s'),
       title: L('Sporadische 5-Sekunden-Lookups, während CoreDNS grün ist', 'Sporadic 5-second DNS lookups while CoreDNS dashboards are green'),
       symptom: 'pod.ctr', cause: 'node.ct',
@@ -948,7 +961,7 @@ net.netfilter.nf_conntrack_max = 262144`
 
     /* ----------------------------------------------------------------- F3 */
     {
-      id: 'f3', tag: 'F3', finding: true, start: 4,
+      id: 'f3', tag: 'F3', finding: true,
       short: L('p99 verdoppelt', 'p99 doubled'),
       title: L('p99-Latenz verdoppelt sich, der CPU-Graph bleibt ruhig', 'p99 latency doubles while the CPU graph looks calm'),
       symptom: 'edge.lsn', cause: 'pod.cg',
@@ -1050,7 +1063,7 @@ throttled_usec 6207311842`
 
     /* ----------------------------------------------------------------- F4 */
     {
-      id: 'f4', tag: 'F4', finding: true, start: 3,
+      id: 'f4', tag: 'F4', finding: true,
       short: L('504 am ALB', '504 at the ALB'),
       title: L('504 am Load Balancer, die Pods wirken gesund, Skalieren verschlimmert es', '504s at the load balancer while pods look healthy and scaling makes it worse'),
       symptom: 'edge.lsn', cause: 'data.pg',

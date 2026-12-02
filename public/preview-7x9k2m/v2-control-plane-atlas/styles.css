@@ -1156,38 +1156,316 @@ button.tag:hover {
 
 /* ---------- Atlas ----------------------------------------------------------------- */
 
+/*
+ * Three calm parts instead of one wired drawing: a source filter, a deck with one lane
+ * per layer, and a focus flow that draws only the evidenced connections of the selection.
+ */
+
 .atlas {
   container-type: inline-size;
 }
 
-.atlas-tools {
+/* Source filter */
+.atlas-filter {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+.atlas-filter > legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.filter-grid {
+  display: grid;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.filter-pills {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 12px 24px;
-  margin-bottom: 12px;
+  gap: 6px;
+  min-width: 0;
 }
 
-.field-inline {
+@container (max-width: 759.98px) {
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filter-pills > * {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+@container (min-width: 760px) {
+  .filter-grid {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .filter-all {
+    grid-row: span 2;
+    align-self: start;
+  }
+}
+
+/* Deck: one lane per layer */
+.deck {
+  overflow: hidden;
+}
+
+.lane {
   display: grid;
-  gap: 4px;
+  border-top: 1px solid var(--line);
 }
 
-.select {
+.lane:first-child {
+  border-top: 0;
+}
+
+.lane-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: var(--panel-2);
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  transition: background-color 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+
+.lane-head:hover,
+.lane[data-state='on'] .lane-head {
+  box-shadow: inset 3px 0 0 var(--signal);
+}
+
+.lane-head[aria-pressed='true'] {
+  background: var(--signal-soft);
+  box-shadow: inset 3px 0 0 var(--signal);
+}
+
+.lane-head:focus-visible {
+  outline-offset: -2px;
+}
+
+.lane-idx,
+.lane-count {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.lane-name {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.lane-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+@container (min-width: 760px) {
+  .lane {
+    grid-template-columns: 268px minmax(0, 1fr);
+  }
+
+  .lane-head {
+    border-right: 1px solid var(--line);
+  }
+}
+
+/* A technology. Filled LED and a source count: named in CV or case study. Dashed outline
+   and hollow LED: listed in the skill profile only. */
+.tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 40px;
-  max-width: 100%;
-  padding: 0 34px 0 12px;
-  background-color: var(--panel);
+  padding: 0 12px;
+  background: var(--panel-2);
   border: 1px solid var(--line-strong);
   border-radius: var(--r1);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: inset 0 1px 0 var(--bevel);
+  transition: border-color 120ms var(--ease), background-color 120ms var(--ease), color 120ms var(--ease);
+}
+
+.tech:hover {
+  border-color: var(--ink);
+}
+
+.tech[data-evidence='false'] {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+
+.tech-led {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: 1.5px solid var(--teal);
+}
+
+.tech[data-evidence='false'] .tech-led {
+  background: transparent;
+  border-color: var(--ink-3);
+}
+
+.tech-count {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.tech-mark {
+  display: inline-block;
+  flex: none;
+  width: 1.15ch;
+  margin-left: -3px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tech-mark:empty {
+  visibility: hidden;
+}
+
+/* Relation to the current selection. Receding items swap colour tokens instead of opacity,
+   so their text keeps its contrast. */
+.tech[data-state='up'],
+.tech[data-src='in'] {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+  border-style: solid;
+  color: var(--ink);
+}
+
+.tech[data-state='up'] .tech-mark {
+  color: var(--teal);
+}
+
+.tech[data-state='down'] {
+  border-color: var(--signal);
+  box-shadow: inset 0 -2px 0 var(--signal);
+}
+
+.tech[data-state='down'] .tech-mark {
+  color: var(--signal);
+}
+
+.tech[data-state='peer'] {
+  background: var(--teal-soft);
+  border: 1px dashed var(--teal);
+}
+
+.tech[data-state='dim'],
+.tech[data-src='out'] {
+  background: transparent;
+  border-color: var(--line);
+  box-shadow: none;
+  color: var(--ink-3);
+}
+
+.tech[data-state='dim'] .tech-led,
+.tech[data-src='out'] .tech-led {
+  border-color: var(--line-strong);
+}
+
+.tech[data-state='dim'][data-evidence='true'] .tech-led,
+.tech[data-src='out'][data-evidence='true'] .tech-led {
+  background: var(--line-strong);
+}
+
+.tech[data-state='active'] {
+  background: var(--signal-soft);
+  border-color: var(--signal);
+  border-style: solid;
+  box-shadow: inset 0 0 0 1px var(--signal);
+  color: var(--ink);
+}
+
+.tech[aria-pressed='true'] {
+  background: var(--signal);
+  border-color: var(--signal);
+  border-style: solid;
+  box-shadow: none;
+  color: var(--on-signal);
+}
+
+.tech[aria-pressed='true'] .tech-count,
+.tech[aria-pressed='true'] .tech-mark {
+  color: inherit;
+}
+
+.tech[aria-pressed='true'] .tech-led {
+  border-color: var(--on-signal);
+}
+
+.tech[aria-pressed='true'][data-evidence='true'] .tech-led {
+  background: var(--on-signal);
+}
+
+.deck-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 10px 16px;
+  background: var(--panel-2);
+  border-top: 1px solid var(--line);
+}
+
+/* The key hint only matters to someone on the keyboard; it appears with the focus ring. */
+.deck-keys {
+  display: none;
+}
+
+@container (min-width: 760px) {
+  .deck-keys {
+    display: block;
+    visibility: hidden;
+  }
+
+  .deck:has(:focus-visible) .deck-keys {
+    visibility: visible;
+  }
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  margin-left: auto;
 }
 
 .legend-item {
@@ -1199,305 +1477,289 @@ button.tag:hover {
 }
 
 .legend-line {
+  flex: none;
   width: 26px;
   height: 0;
-  border-top: 2px solid var(--signal);
+  border-top: 2px solid var(--teal);
 }
 
-.legend-line[data-kind='up'] {
-  border-top: 2px dashed var(--teal);
+.legend-line[data-kind='down'] {
+  border-top-color: var(--signal);
+}
+
+.legend-line[data-kind='peer'] {
+  border-top: 2px dashed var(--ink-3);
 }
 
 .legend-dot {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--teal);
+  border: 1.5px solid var(--teal);
 }
 
 .legend-dot[data-kind='hollow'] {
   background: transparent;
-  border: 1.5px solid var(--ink-3);
+  border-color: var(--ink-3);
 }
 
-.atlas-grid {
+/* Focus flow and inspector */
+.atlas-work {
   display: grid;
   gap: 16px;
+  margin-top: 16px;
   align-items: start;
 }
 
-@container (min-width: 1000px) {
-  .atlas-grid {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: stretch;
-  }
-
-  .atlas-grid .inspector {
-    height: 0;
-    min-height: 100%;
-    overflow-y: auto;
+@container (min-width: 980px) {
+  .atlas-work {
+    grid-template-columns: minmax(0, 1fr) 360px;
   }
 }
 
-.atlas-canvas {
-  position: relative;
-  padding: 8px;
+.flow-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.flow-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.flow-heading {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.flow-title {
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* The drawing board. Its dot grid marks it as a diagram surface; the drawing sits centred. */
+.flow-canvas {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  min-height: 180px;
+  padding: 22px 18px;
   background-color: var(--well);
-  background-image: radial-gradient(circle, var(--line) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-  background-position: 11px 11px;
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow: inset 0 1px 3px var(--recess);
 }
 
-.atlas-svg {
-  display: block;
+.flow-fit {
   width: 100%;
+  min-width: 0;
+}
+
+.flow {
+  display: block;
+  margin-inline: auto;
   height: auto;
-  font-family: var(--sans);
   overflow: visible;
 }
 
-.a-band {
-  fill: var(--panel);
-  stroke: var(--line);
+.flow-foot {
+  display: grid;
+  gap: 12px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
 }
 
-.a-band[data-state='on'] {
-  stroke: var(--line-strong);
+.flow-note {
+  max-width: 78ch;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--ink-2);
 }
 
-.a-layer {
-  cursor: pointer;
+.flow-also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
-.a-layer:focus,
-.a-node:focus {
-  outline: none;
-}
-
-.a-layer-hit {
-  fill: transparent;
-  stroke: transparent;
-}
-
-.a-layer:hover .a-layer-hit,
-.a-layer[data-state='active'] .a-layer-hit {
-  fill: var(--panel-2);
-  stroke: var(--line-strong);
-}
-
-.a-layer-plate {
-  fill: var(--panel);
-}
-
-.a-layer-idx {
-  fill: var(--ink-3);
+.f-head {
   font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  fill: var(--ink-3);
+}
+
+.f-box {
+  fill: var(--panel);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  transition: stroke 120ms var(--ease);
+}
+
+.f-stripe {
+  fill: var(--teal);
+}
+
+.f-title {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 650;
+  fill: var(--ink);
+}
+
+.flow[data-compact='true'] .f-title {
+  font-size: 12.5px;
+}
+
+.flow[data-compact='tight'] .f-title {
   font-size: 11px;
 }
 
-.a-layer-label {
-  fill: var(--ink-2);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.a-layer[data-state='active'] .a-layer-label {
-  fill: var(--ink);
-}
-
-.a-flow {
-  stroke: var(--line-strong);
-  stroke-width: 1.25;
-  fill: none;
-}
-
-.a-flow-head {
-  fill: var(--line-strong);
-}
-
-.a-flow[data-state='on'] {
-  stroke: var(--ink-2);
-  stroke-width: 2;
-}
-
-.a-flow-head[data-state='on'] {
-  fill: var(--ink-2);
-}
-
-.a-line {
-  fill: none;
-  stroke: var(--line-strong);
-  stroke-width: 1.25;
-  transition: stroke 140ms var(--ease);
-}
-
-.a-head {
-  fill: var(--line-strong);
-  transition: fill 140ms var(--ease);
-}
-
-.a-edge[data-peer='true'] .a-line {
-  stroke-dasharray: 2 4;
-}
-
-.a-edge[data-state='dim'] .a-line {
-  stroke: var(--line);
-}
-
-.a-edge[data-state='dim'] .a-head {
-  fill: var(--line);
-}
-
-.a-edge[data-state='down'] .a-line,
-.a-edge[data-state='trace'] .a-line {
-  stroke: var(--signal);
-  stroke-width: 2.25;
-}
-
-.a-edge[data-state='down'] .a-head,
-.a-edge[data-state='trace'] .a-head {
-  fill: var(--signal);
-}
-
-.a-edge[data-state='up'] .a-line {
-  stroke: var(--teal);
-  stroke-width: 2.25;
-  stroke-dasharray: 7 4;
-}
-
-.a-edge[data-state='up'] .a-head {
-  fill: var(--teal);
-}
-
-.a-edge[data-state='peer'] .a-line {
-  stroke: var(--ink-2);
-  stroke-width: 2.25;
-  stroke-dasharray: 2 4;
-}
-
-.a-node {
-  cursor: pointer;
-}
-
-.a-box {
-  fill: var(--panel-2);
-  stroke: var(--line-strong);
-  stroke-width: 1;
-  transition: stroke 140ms var(--ease), fill 140ms var(--ease);
-}
-
-.a-text {
-  fill: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
-.a-led {
-  fill: var(--teal);
-  stroke: var(--teal);
-  stroke-width: 1.25;
-}
-
-.a-node[data-evidence='false'] .a-led {
-  fill: transparent;
-  stroke: var(--ink-3);
-}
-
-.a-mark {
-  fill: var(--ink-2);
+.f-meta {
   font-family: var(--mono);
-  font-size: 10px;
-  opacity: 0;
-  pointer-events: none;
+  font-size: 11px;
+  fill: var(--ink-3);
 }
 
-.a-pin {
-  fill: var(--signal);
-  opacity: 0;
-}
-
-.a-focus {
-  fill: none;
-  stroke: var(--signal);
-  stroke-width: 2;
-  opacity: 0;
-}
-
-.a-node:focus-visible .a-focus,
-.a-layer:focus-visible .a-focus {
-  opacity: 1;
-}
-
-.a-node:hover .a-box {
-  stroke: var(--ink);
-}
-
-.a-node[data-state='active'] .a-box {
+.f-card[data-tone='active'] .f-box {
   fill: var(--signal-soft);
   stroke: var(--signal);
   stroke-width: 2;
 }
 
-.a-node[data-state='member'] .a-box {
-  stroke: var(--ink-2);
-  stroke-width: 1.5;
+.f-card[data-tone='active'] .f-stripe,
+.f-card[data-tone='down'] .f-stripe {
+  fill: var(--signal);
 }
 
-.a-node[data-state='up'] .a-box {
-  fill: var(--teal-soft);
+.f-card[data-tone='active'] .f-meta {
+  fill: var(--ink-2);
+}
+
+.f-card[data-tone='peer'] .f-box,
+.f-card[data-tone='band'] .f-box {
+  stroke-dasharray: 5 4;
+}
+
+/* A placeholder where no connection is evidenced: an outline, never a line to it. */
+.f-card[data-tone='ghost'] .f-box {
+  fill: none;
+  stroke-dasharray: 3 4;
+}
+
+.f-card[data-tone='ghost'] .f-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  fill: var(--ink-3);
+}
+
+.f-card[role='button'] {
+  cursor: pointer;
+  outline: none;
+}
+
+.f-card[role='button']:hover .f-box {
+  stroke: var(--ink);
+}
+
+.f-ring {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+.f-card:focus-visible .f-ring {
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+
+.f-line {
+  fill: none;
   stroke: var(--teal);
   stroke-width: 1.75;
 }
 
-.a-node[data-state='down'] .a-box,
-.a-node[data-state='trace'] .a-box {
+.f-arrow {
+  fill: var(--teal);
+}
+
+.f-link[data-tone='down'] .f-line {
   stroke: var(--signal);
-  stroke-width: 1.75;
 }
 
-.a-node[data-state='peer'] .a-box {
-  stroke: var(--ink-2);
-  stroke-width: 1.75;
-  stroke-dasharray: 3 3;
+.f-link[data-tone='down'] .f-arrow {
+  fill: var(--signal);
 }
 
-.a-node[data-state='up'] .a-mark,
-.a-node[data-state='down'] .a-mark,
-.a-node[data-state='peer'] .a-mark {
-  opacity: 1;
+.f-link[data-tone='peer'] .f-line {
+  stroke: var(--ink-3);
+  stroke-dasharray: 5 4;
 }
 
-.a-node[data-state='dim'] .a-box {
+.f-badge circle {
   fill: var(--panel);
-  stroke: var(--line);
+  stroke: var(--teal);
+  stroke-width: 1.5;
 }
 
-.a-node[data-state='dim'] .a-text {
-  fill: var(--ink-3);
-  font-weight: 500;
+.f-badge[data-tone='down'] circle {
+  stroke: var(--signal);
 }
 
-.a-node[aria-pressed='true'] .a-pin,
-.a-layer[aria-pressed='true'] .a-pin {
-  opacity: 1;
+.f-badge text {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
 }
 
-.atlas-hint {
-  margin-top: 10px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  align-items: center;
-  font-size: 0.8125rem;
-  color: var(--ink-3);
+/* A new selection draws its lines in once. Resizing redraws without motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .flow[data-anim='on'] .f-line[pathLength] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: f-draw 320ms var(--ease) 40ms forwards;
+  }
+
+  .flow[data-anim='on'] .f-arrow,
+  .flow[data-anim='on'] .f-badge {
+    opacity: 0;
+    animation: f-show 160ms var(--ease) 300ms forwards;
+  }
+}
+
+@keyframes f-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes f-show {
+  to {
+    opacity: 1;
+  }
 }
 
 /* Inspector */
 .inspector {
   display: flex;
   flex-direction: column;
-  min-height: 260px;
+  min-width: 0;
 }
 
 .insp-head {
@@ -1512,6 +1774,8 @@ button.tag:hover {
   font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .insp-body {
@@ -1563,39 +1827,133 @@ button.tag:hover {
   color: var(--ink);
 }
 
-.conn {
+/* One aligned line of the inspector: a short label on the left, its content on the right. */
+.insp-row {
   display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--signal);
-  border-radius: var(--r1);
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
 }
 
-.conn[data-dir='up'] {
-  border-left-color: var(--teal);
-  border-left-style: dashed;
+/* On very narrow screens the label moves above its content, so long names keep their room. */
+@container (max-width: 340px) {
+  .insp-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.conn[data-dir='peer'] {
-  border-left-color: var(--ink-3);
-  border-left-style: dotted;
+.insp-fields {
+  display: grid;
+  gap: 2px;
 }
 
-.conn-node {
-  justify-self: start;
-  padding: 0;
-  background: none;
-  border: 0;
-  font-weight: 650;
+.insp-fields li,
+.src-list li,
+.pairs li {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.insp-row > p {
+  font-size: 0.875rem;
+}
+
+/* Jump chips: a technology or layer that becomes the next selection. */
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  text-align: left;
+  transition: border-color 120ms var(--ease);
+}
+
+.jump:hover {
+  border-color: var(--ink);
+}
+
+.jump[data-dir='up'] {
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+
+.jump[data-dir='down'] {
+  box-shadow: inset 3px 0 0 var(--signal);
+}
+
+.jump[data-dir='peer'] {
+  border-style: dashed;
+}
+
+.jump b {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+/* Sources that name the selection, each linking to the exact case study or station. */
+.src-list,
+.pairs {
+  display: grid;
+  gap: 2px;
+}
+
+.src {
+  display: inline-block;
+  padding-block: 3px;
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 
-.conn-node:hover {
+.src:hover {
   text-decoration-color: var(--signal);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--r1);
+  overflow: hidden;
+}
+
+.figure-cell {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 10px 12px;
+  box-shadow: -1px -1px 0 var(--line);
+}
+
+.figure-cell dd {
+  order: -1;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .quote {
@@ -1658,6 +2016,19 @@ button.tag:hover {
 .table td:first-child {
   white-space: nowrap;
   font-weight: 600;
+}
+
+/* Rows that back the current selection of the atlas. */
+.table tr[data-hit='true'] td {
+  background: var(--teal-soft);
+}
+
+.table tr[data-hit='true'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+
+.table tr:focus-visible {
+  outline-offset: -2px;
 }
 
 /* ---------- Case studies ---------------------------------------------------------- */
@@ -2634,15 +3005,6 @@ textarea.input {
   gap: 4px;
 }
 
-.a-layer[aria-pressed='true'] .a-layer-hit {
-  fill: var(--panel-2);
-  stroke: var(--signal);
-}
-
-.atlas-svg[data-compact='true'] .a-text {
-  font-size: 12px;
-}
-
 button.insp-link {
   cursor: pointer;
 }
@@ -2779,10 +3141,6 @@ button.insp-link {
     padding: 0 8px;
   }
 
-  .legend {
-    margin-left: 0;
-  }
-
   .cockpit-photo {
     max-width: 300px;
   }
@@ -2833,15 +3191,25 @@ button.insp-link {
 }
 
 @media (forced-colors: active) {
-  .a-box,
-  .a-line {
+  .f-box,
+  .f-line {
     stroke: CanvasText;
   }
 
-  .a-node[data-state='active'] .a-box,
-  .a-edge[data-state='down'] .a-line,
-  .a-edge[data-state='up'] .a-line {
+  .f-arrow {
+    fill: CanvasText;
+  }
+
+  .f-card[data-tone='active'] .f-box,
+  .f-card:focus-visible .f-ring {
     stroke: Highlight;
+  }
+
+  .tech[data-state='active'],
+  .tech[aria-pressed='true'],
+  .lane-head[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }
 

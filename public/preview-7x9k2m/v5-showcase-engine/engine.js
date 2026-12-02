@@ -628,6 +628,7 @@
    * Sim — pipeline sandbox
    * State: idle → running ⇄ paused → done | halted. One stage executes at a
    * time; a gate stage halts the run while the fault switch is on.
+   * The rail and the system schematic (schematic.js) show the same run.
    * ==================================================================== */
   var STAGE_SECONDS = 1.25;
   var GLYPH = {
@@ -682,6 +683,7 @@
     this.el.fault.addEventListener('change', function () {
       self.fault = self.el.fault.checked;
       self._log(self.fault ? fill(self.t('logFaultOn'), { label: self.sim.fault.label[self.opts.locale] }) : self.t('logFaultOff'), self.fault ? 'warn' : '');
+      self._sync();
     }, { signal: signal });
     this.el.track.addEventListener('click', function (event) {
       var node = event.target.closest('[data-stage]');
@@ -707,7 +709,6 @@
     return '<div class="sim">' + cases +
       '<div class="sim-body" id="' + uid + '-panel" role="tabpanel" aria-labelledby="' + uid + '-case' + current + '">' +
         '<div class="sim-top"><h3 class="sim-name" data-sim-name></h3><span class="badge badge-amber">' + esc(t('simBadge')) + '</span></div>' +
-        '<ol class="sim-track" aria-label="' + esc(t('simTrack')) + '" data-sim-track></ol>' +
         '<div class="sim-controls">' +
           '<button class="btn btn-primary" type="button" data-sim="play"></button>' +
           '<button class="btn" type="button" data-sim="step">' + icon('<path d="M6 5l9 7-9 7z"/><path d="M18 5v14"/>') + '<span>' + esc(t('simStep')) + '</span></button>' +
@@ -716,6 +717,14 @@
             '<span class="switch-text">' + esc(t('simFault')) + ': <span data-sim-faultlabel></span></span></label>' +
         '</div>' +
         '<p class="sim-status" role="status" data-sim-status></p>' +
+        '<ol class="sim-track" aria-label="' + esc(t('simTrack')) + '" data-sim-track></ol>' +
+        '<figure class="sim-viz" data-sim-viz data-fault="off" data-status="idle">' +
+          '<figcaption class="sim-viz-head"><span class="sim-h">' + esc(t('simScene')) + '</span>' +
+            '<span class="sim-viz-hud" aria-hidden="true"><span class="badge" data-viz-hud></span>' +
+            '<span class="badge badge-amber" data-viz-armed hidden>' + esc(t('hudArmed')) + '</span></span></figcaption>' +
+          '<div class="sim-viz-canvas" data-viz-canvas></div>' +
+          '<p class="sim-viz-cap" data-viz-cap></p>' +
+        '</figure>' +
         '<div class="sim-grid">' +
           '<section class="sim-box sim-detail" aria-labelledby="' + uid + '-dh"><h4 class="sim-h" id="' + uid + '-dh">' + esc(t('simDetail')) + '</h4><div data-sim-detail></div></section>' +
           '<section class="sim-box sim-logbox" aria-labelledby="' + uid + '-lh"><h4 class="sim-h" id="' + uid + '-lh">' + esc(t('simLog')) + '</h4><ol class="sim-log" data-sim-log tabindex="0" aria-labelledby="' + uid + '-lh"></ol></section>' +
@@ -741,14 +750,19 @@
     this.el.link.setAttribute('data-open-case', this.sim.slug);
     this.el.track.innerHTML = this.stages.map(function (stage, i) {
       return '<li class="sim-stage" data-kind="' + stage.kind + '" data-state="pending">' +
-        '<button class="sim-node" type="button" data-stage="' + i + '" aria-pressed="false">' +
+        '<button class="sim-node" type="button" data-stage="' + i + '" aria-pressed="false" title="' + esc('0' + (i + 1) + ' · ' + stage.label[locale]) + '">' +
           '<span class="sim-glyph" aria-hidden="true">' + icon(GLYPH[stage.kind]) + '</span>' +
-          '<span class="sim-text"><span class="sim-kind">0' + (i + 1) + ' ' + esc(t(kindKey[stage.kind])) + '</span>' +
-          '<span class="sim-label">' + esc(stage.label[locale]) + '</span></span>' +
-          '<span class="visually-hidden" data-st>' + esc(t('stPending')) + '</span>' +
+          '<span class="sim-text"><span class="sim-kind">0' + (i + 1) + ' ' + esc(t(kindKey[stage.kind])) + ': </span>' +
+          '<span class="sim-label">' + esc(stage.label[locale]) + ' </span></span>' +
+          '<span class="visually-hidden" data-st>(' + esc(t('stPending')) + ')</span>' +
         '</button></li>';
     }).join('');
     this.nodes = Array.prototype.slice.call(this.el.track.children);
+    if (this.viz) this.viz.destroy();
+    this.viz = new V5.Schematic(this.root.querySelector('[data-sim-viz]'), {
+      sim: this.sim, locale: locale, t: t,
+      onPick: function (i) { self._inspect(i, true); }
+    });
     this.el.fault.checked = false;
     this.fault = false;
     this.reset(true);
@@ -785,6 +799,12 @@
     var playing = this.status === 'running';
     this.el.play.innerHTML = icon(playing ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l11 7-11 7z"/>') +
       '<span>' + esc(this.t(playing ? 'simPause' : 'simPlay')) + '</span>';
+    this._sync();
+  };
+
+  // Hands the whole run state to the schematic; it derives its own look.
+  Sim.prototype._sync = function () {
+    if (this.viz) this.viz.update({ states: this.states, inspected: this.inspected, fault: this.fault, status: this.status, idx: this.idx });
   };
 
   Sim.prototype._log = function (text, tone) {
@@ -846,6 +866,7 @@
     this._setState(i, 'active');
     this._inspect(i, false);
     this._announce();
+    if (this.viz && this.viz.focusCell) this.viz.focusCell(i, this.reduced.matches);
   };
 
   Sim.prototype._announce = function () {
@@ -854,7 +875,7 @@
     if (this.status === 'running') this._status(fill(this.t('simRunning'), vars));
     else if (this.status === 'paused') this._status(fill(this.t('simPaused'), vars));
     else if (this.status === 'done') this._status(fill(this.t('simDone'), vars), 'ok');
-    else if (this.status === 'halted') this._status(fill(this.t('simHalted'), vars) + ' ' + this.sim.fault.message[this.opts.locale], 'warn');
+    else if (this.status === 'halted') this._status(fill(this.t('simHalted'), vars), 'warn');
   };
 
   Sim.prototype._complete = function () {
@@ -870,6 +891,7 @@
       this.status = 'halted';
       this._inspect(i, false);
       this._announce();
+      if (this.viz && this.viz.focusCell) this.viz.focusCell(i, this.reduced.matches);
       return;
     }
     this._setState(i, 'done');
@@ -906,7 +928,11 @@
     this.last = now;
     this.p += dt / STAGE_SECONDS;
     // Reduced motion: the stage still takes its time, but nothing tweens.
-    if (!this.reduced.matches) this.nodes[this.idx].style.setProperty('--p', Math.min(this.p, 1).toFixed(3));
+    if (!this.reduced.matches) {
+      var p = Math.min(this.p, 1).toFixed(3);
+      this.nodes[this.idx].style.setProperty('--p', p);
+      this.viz.progress(this.idx, p);
+    }
     this.raf = requestAnimationFrame(this._frame);
     if (this.p >= 1) this._complete();
   };
@@ -933,11 +959,65 @@
         '<blockquote class="quote">' + esc(this._source(this.sim.fault.src)) + '</blockquote></div>';
     }
     this.el.detail.innerHTML = html;
+    this._sync();
+  };
+
+  Sim.prototype.snapshot = function () {
+    return {
+      caseIndex: this.caseIndex,
+      idx: this.idx,
+      p: this.p,
+      stepOnce: this.stepOnce,
+      status: this.status,
+      fault: this.fault,
+      states: this.states.slice(),
+      inspected: this.inspected
+    };
+  };
+
+  Sim.prototype.restore = function (snap) {
+    if (!snap || snap.caseIndex !== this.caseIndex) return;
+    var self = this, locale = this.opts.locale, n = this.stages.length;
+    this._stop();
+    this.fault = !!snap.fault;
+    this.el.fault.checked = this.fault;
+    this.idx = snap.idx;
+    this.p = snap.p || 0;
+    this.stepOnce = !!snap.stepOnce;
+    this.status = snap.status || 'idle';
+    if (snap.states && snap.states.length === n) {
+      snap.states.forEach(function (st, i) { self._setState(i, st); });
+    }
+    if (this.status !== 'idle') {
+      this.el.log.innerHTML = '';
+      this._log(fill(this.t('logStart'), { name: this.sim.name[locale] }));
+      this.stages.forEach(function (stage, i) {
+        var st = self.states[i];
+        var vars = { i: i + 1, n: n, label: stage.label[locale] };
+        if (st === 'done') self._log(fill(self.t('logStage'), vars));
+        else if (st === 'halted') {
+          self._log(fill(self.t('logGate'), vars), 'warn');
+          self._log(self.sim.fault.message[locale], 'warn');
+          self._log(self.t('logSkip'), 'warn');
+        }
+      });
+      if (this.status === 'done') this._log(this.t('logDone'), 'ok');
+    }
+    this._inspect(typeof snap.inspected === 'number' ? snap.inspected : 0, false);
+    if (this.status === 'idle') this._status(this.t('simIdle'));
+    else this._announce();
+    if ((this.status === 'running' || this.status === 'paused') && this.idx >= 0 && !this.reduced.matches) {
+      var pv = Math.min(this.p, 1).toFixed(3);
+      this.nodes[this.idx].style.setProperty('--p', pv);
+      if (this.viz) this.viz.progress(this.idx, pv);
+    }
+    if (this.status === 'running') this._start();
   };
 
   Sim.prototype.destroy = function () {
     this._stop();
     this.ac.abort();
+    if (this.viz) this.viz.destroy();
   };
 
   V5.Sim = Sim;

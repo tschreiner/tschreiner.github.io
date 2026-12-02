@@ -210,11 +210,15 @@
       const sim = M.sims.find((item) => item.slug === project.slug);
       const gateIndex = sim.stages.findIndex((stage) => stage.id === sim.fault.at);
       const flow = sim.stages.map((stage, i) => `<i${i === gateIndex ? ' data-kind="gate"' : ''}></i>`).join('');
+      const first = sim.stages[0], last = sim.stages[sim.stages.length - 1];
       return `<li class="plate case" data-tilt>
         <p class="case-meta"><span class="case-num">0${index + 1}</span><span class="badge">${esc(data.category)}</span></p>
         <h3>${esc(data.title)}</h3>
         <p class="case-hook">${esc(data.hook)}</p>
-        <div class="case-flow" role="img" aria-label="${esc(t('caseFlow', { i: gateIndex + 1 }))}">${flow}</div>
+        <div class="case-path" role="img" aria-label="${esc(t('caseFlow', { i: gateIndex + 1, from: L(first.label), to: L(last.label) }))}">
+          <div class="case-flow">${flow}</div>
+          <p class="case-ends"><span>${esc(L(first.label))}</span><span>${esc(L(last.label))}</span></p>
+        </div>
         <p class="case-gate"><span class="case-gate-k">${esc(t('caseGate'))}</span><span>${esc(L(sim.stages[gateIndex].label))}</span></p>
         ${tags(data.technologies)}
         <div class="case-actions">
@@ -446,7 +450,7 @@
     // Focus and run start wait until the sandbox has arrived: the first stage
     // is then seen from its beginning, and neither the focus change nor the
     // run's own updates can stall the scroll on the way there.
-    const target = $('#sandbox');
+    const target = $('.sim-body') || $('#sandbox');
     const run = () => {
       if (!view.sim || view.sim.caseIndex !== index) return;
       $('[data-sim="play"]').focus({ preventScroll: true });
@@ -914,6 +918,7 @@
       state.openStations = stations.filter((node) => { const more = $('.station-more', node); return more && more.open; })
         .map((node) => node.getAttribute('data-station'));
     }
+    if (view.sim && view.sim.snapshot) state.simSnap = view.sim.snapshot();
   }
 
   /* ---------- Render ---------- */
@@ -954,6 +959,10 @@
       caseIndex: state.simCase,
       onCase(index) { state.simCase = index; }
     });
+    if (state.simSnap && view.sim.restore) {
+      view.sim.restore(state.simSnap);
+      state.simSnap = null;
+    }
 
     const log = $('#term-log');
     log.scrollTop = log.scrollHeight;
