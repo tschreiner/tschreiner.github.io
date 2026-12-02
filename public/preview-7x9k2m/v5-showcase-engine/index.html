@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <script>
+    /* Runs before first paint: stored colour scheme and language, nothing else. */
+    (function () {
+      try {
+        var scheme = localStorage.getItem('v5_scheme');
+        if (scheme === 'light' || scheme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = scheme;
+        }
+        var lang = localStorage.getItem('v5_lang');
+        if (lang === 'de' || lang === 'en') document.documentElement.lang = lang;
+      } catch (error) { /* storage blocked: defaults stay in place */ }
+    })();
+  </script>
+  <title>Tedd Schreiner | DevOps Engineer für AWS Cloud, Automation &amp; AI-assisted Software Engineering</title>
+  <meta name="description" content="Tedd Schreiner ist DevOps Engineer mit Fokus auf AWS Cloud, CI/CD, Kubernetes, Infrastrukturautomatisierung, Netzwerkautomatisierung, ITSM-Prozesse und AI-assisted Software Engineering.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23070a0f'/%3E%3Cpath d='M7 10h18M16 10v13' stroke='%2338bdf8' stroke-width='3' stroke-linecap='square' fill='none'/%3E%3Ccircle cx='24' cy='22' r='2.5' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-skip>Zum Inhalt springen</a>
+
+  <header class="hdr" data-header></header>
+
+  <!-- One page, five sections: Studio, Sandbox, Praxis, Werdegang, Kontakt. app.js renders them. -->
+  <main id="main" tabindex="-1">
+    <noscript>
+      <div class="wrap noscript">
+        <h1>Tedd Schreiner</h1>
+        <p>DevOps Engineer für AWS Cloud, Automatisierung und AI-assisted Software Engineering.</p>
+        <p>Dieser Prototyp rendert seine Inhalte mit JavaScript. Ohne JavaScript erreichen Sie mich direkt per E-Mail: <a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>.</p>
+        <p lang="en">This prototype renders its content with JavaScript. Without it, email works directly: <a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <footer class="ftr" data-footer></footer>
+
+  <!-- Command palette: native modal dialog, so focus containment, Esc and the inert page come from the browser. -->
+  <dialog class="palette" id="palette" closedby="any" aria-labelledby="palette-title">
+    <h2 class="visually-hidden" id="palette-title"></h2>
+    <div class="palette-head">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <input class="palette-input" id="palette-input" type="text" role="combobox" autocomplete="off" autocapitalize="off" spellcheck="false"
+        aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autofocus>
+      <form method="dialog"><button class="btn btn-quiet btn-small" data-palette-close></button></form>
+    </div>
+    <ul class="palette-list" id="palette-list" role="listbox"></ul>
+    <p class="palette-empty" data-palette-empty hidden></p>
+    <p class="palette-hint" data-palette-hint></p>
+  </dialog>
+
+  <!-- Sheet: one modal dialog for the case reader and the legal texts. -->
+  <dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheet-title">
+    <div class="sheet-bar">
+      <p class="sheet-kicker" data-sheet-kicker></p>
+      <button class="tool" type="button" data-sheet-close>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body" data-sheet-body tabindex="-1"></div>
+  </dialog>
+
+  <div class="visually-hidden" id="announcer" aria-live="polite"></div>
+</body>
+</html>

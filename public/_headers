@@ -19,3 +19,6 @@ https://:version.:project.pages.dev/*
 
 /favicon.svg
   Cache-Control: public, max-age=604800
+
+/preview-7x9k2m/*
+  X-Robots-Tag: noindex, nofollow, noarchive

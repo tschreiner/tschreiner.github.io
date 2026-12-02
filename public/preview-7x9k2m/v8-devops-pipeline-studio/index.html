@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Tedd Schreiner · DevOps Engineer</title>
+<meta name="description" content="Persönliche Website von Tedd Schreiner, DevOps Engineer: Leistungen, Kompetenzen, Fallstudien und Werdegang, dazu ein interaktives Release-Trace-Lab als Referenzmodell.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg fill='%2316141f'%3E%3Crect y='4' width='5' height='5'/%3E%3Crect x='7' y='4' width='5' height='5'/%3E%3Crect y='11' width='5' height='5'/%3E%3Crect x='7' y='11' width='5' height='5'/%3E%3Crect x='14' y='11' width='5' height='5'/%3E%3Crect x='21' y='11' width='5' height='5'/%3E%3Crect y='18' width='5' height='5'/%3E%3Crect x='7' y='18' width='5' height='5'/%3E%3Crect x='14' y='18' width='5' height='5'/%3E%3Crect x='21' y='18' width='5' height='5'/%3E%3C/g%3E%3Cg fill='%237a4fd6'%3E%3Crect x='14' y='4' width='5' height='5'/%3E%3Crect x='21' y='4' width='5' height='5'/%3E%3C/g%3E%3C/svg%3E">
+<script>
+/* Theme and language are set before first paint, so nothing flashes. */
+(function () {
+  var d = document.documentElement, theme = 'light', lang = 'de';
+  try {
+    var t = localStorage.getItem('v8_theme'), l = localStorage.getItem('v8_lang');
+    if (t === 'dark' || t === 'light') { theme = t; }
+    if (l === 'en' || l === 'de') { lang = l; }
+  } catch (e) { /* storage blocked: defaults apply */ }
+  d.setAttribute('data-theme', theme);
+  d.setAttribute('lang', lang);
+  var m = document.querySelector('meta[name="color-scheme"]');
+  if (m) { m.setAttribute('content', theme); }
+  if (lang !== 'de') { d.setAttribute('data-i18n-pending', ''); }
+  d.className = 'js';
+}());
+</script>
+<link rel="stylesheet" href="vendor/uPlot.min.css">
+<link rel="stylesheet" href="styles.css">
+<script defer src="vendor/uPlot.iife.min.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/content.js"></script>
+<script defer src="js/sim.js"></script>
+<script defer src="js/lab.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+  <symbol id="i-bell-ring" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+  <symbol id="i-circle-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></symbol>
+  <symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M12 20v2"/><path d="M12 2v2"/><path d="M17 20v2"/><path d="M17 2v2"/><path d="M2 12h2"/><path d="M2 17h2"/><path d="M2 7h2"/><path d="M20 12h2"/><path d="M20 17h2"/><path d="M20 7h2"/><path d="M7 20v2"/><path d="M7 2v2"/><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+  <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/></symbol>
+  <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+</svg>
+
+<a class="skip-link" href="#inhalt" data-i18n="skip">Zum Inhalt springen</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top" aria-label="Tedd Schreiner, zum Seitenanfang" data-i18n-attr="aria-label:brand.label">
+      <svg class="brand-mark" viewBox="0 0 26 19" width="26" height="19" aria-hidden="true" focusable="false">
+        <g class="brand-old"><rect width="5" height="5"/><rect x="7" width="5" height="5"/><rect y="7" width="5" height="5"/><rect x="7" y="7" width="5" height="5"/><rect x="14" y="7" width="5" height="5"/><rect x="21" y="7" width="5" height="5"/><rect y="14" width="5" height="5"/><rect x="7" y="14" width="5" height="5"/><rect x="14" y="14" width="5" height="5"/><rect x="21" y="14" width="5" height="5"/></g>
+        <g class="brand-new"><rect x="14" width="5" height="5"/><rect x="21" width="5" height="5"/></g>
+      </svg>
+      <span class="brand-name">Tedd Schreiner</span>
+    </a>
+    <nav class="site-nav" aria-label="Hauptnavigation" data-i18n-attr="aria-label:nav.label">
+      <a href="#leistungen" data-i18n="nav.services">Leistungen</a>
+      <a href="#lab" data-i18n="nav.lab">Lab</a>
+      <a href="#praxis" data-i18n="nav.cases">Praxis</a>
+      <a href="#werdegang" data-i18n="nav.career">Werdegang</a>
+      <a href="#kontakt" data-i18n="nav.contact">Kontakt</a>
+    </nav>
+    <div class="header-tools">
+      <button class="palette-trigger" id="open-palette" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span class="palette-trigger-label" data-i18n="palette.open">Befehle</span>
+        <kbd class="kbd" id="palette-kbd"><span class="kbd-ctrl">Ctrl</span><svg class="icon kbd-cmd" aria-hidden="true"><use href="#i-command"/></svg><span>K</span></kbd>
+      </button>
+      <div class="switch-pair" role="group" aria-label="Sprache" data-i18n-attr="aria-label:lang.label">
+        <button type="button" data-lang="de" aria-pressed="true" lang="de" aria-label="Deutsch">DE</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en" aria-label="English">EN</button>
+      </div>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Dunkles Farbschema" data-i18n-attr="aria-label:theme.label" hidden>
+        <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt" tabindex="-1">
+
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <h1 id="hero-name"><span class="hero-h1-name">Tedd Schreiner</span> <span class="hero-h1-role">DevOps Engineer</span></h1>
+        <p class="hero-lead" data-i18n="hero.lead">Mich interessieren Systeme, in denen gute Daten, klare Abläufe und ruhiger Betrieb zusammenkommen.</p>
+        <p class="hero-intro" data-i18n="hero.intro">Ich entwickle und betreibe Cloud-Infrastruktur, CI/CD-Workflows und Automatisierungen für Software-Deployments, ITSM-Prozesse und Netzwerkbetrieb.</p>
+        <p class="hero-actions">
+          <a class="btn btn-primary" href="#werdegang" data-i18n="hero.cta.career">Werdegang ansehen</a>
+          <a class="btn" href="#kontakt" data-i18n="hero.cta.contact">Kontakt aufnehmen</a>
+        </p>
+      </div>
+      <figure class="hero-portrait">
+        <img src="/images/tedd-schreiner-hero.jpg" width="1600" height="1600" alt="Portrait von Tedd Schreiner auf einer Treppe" data-i18n-attr="alt:hero.alt" loading="eager" fetchpriority="high" decoding="async">
+      </figure>
+      <dl class="hero-facts">
+        <div><dt data-i18n="fact.profile">Profil</dt><dd>DevOps, Cloud, Platform</dd></div>
+        <div><dt>Stack</dt><dd>AWS, Kubernetes, CI/CD</dd></div>
+        <div><dt data-i18n="fact.focus">Fokus</dt><dd>Automation, NSoT, AI Engineering</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="services" id="leistungen" aria-labelledby="services-title">
+    <div class="wrap">
+      <header class="section-head">
+        <div class="section-head-main">
+          <h2 id="services-title" data-i18n="services.title">Leistungen und Kompetenzen</h2>
+        </div>
+        <p class="section-intro" data-i18n="services.intro">Fünf Arbeitsfelder, in denen ich Teams unterstütze, vom Plattformfundament bis zum Netzwerkbetrieb. Daneben stehen die Werkzeuge und Themen, mit denen ich dort arbeite.</p>
+      </header>
+
+      <ul class="service-list">
+        <li class="service">
+          <div class="service-main">
+            <h3>AWS Cloud &amp; Infrastructure</h3>
+            <p class="service-text" data-i18n="svc.f1">Ich betreibe AWS-Infrastruktur, Linux-Systeme und Container und schaffe damit belastbare Plattformgrundlagen für den laufenden Betrieb.</p>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>AWS</li><li>Linux</li><li>Docker</li><li>Kubernetes</li><li>Cloud Infrastructure</li><li>Infrastructure Operations</li>
+          </ul>
+        </li>
+        <li class="service">
+          <div class="service-main">
+            <h3>CI/CD &amp; Deployment Automation</h3>
+            <div class="service-body">
+              <p class="service-text" data-i18n="svc.f2">Ich baue nachvollziehbare Build-, Test- und Release-Pipelines mit klaren Übergängen in den Betrieb.</p>
+              <a class="ref-link" href="#lab"><span data-i18n="svc.f2.ref">Im Release-Trace-Lab ausprobieren</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>GitHub Actions</li><li>GitLab CI</li><li>Jenkins</li><li>Git</li><li>Deployment Automation</li><li>Release Workflows</li>
+          </ul>
+        </li>
+        <li class="service">
+          <div class="service-main">
+            <h3>Automation &amp; ITSM Workflows</h3>
+            <p class="service-text" data-i18n="svc.f3">Ich automatisiere Prozesse zwischen Betrieb, Service Management und Engineering mit Skripten und APIs.</p>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>Ansible</li><li>Python</li><li>PowerShell</li><li>Jira Service Management</li><li>REST APIs</li><li>Workflow Automation</li>
+          </ul>
+        </li>
+        <li class="service">
+          <div class="service-main">
+            <h3>Network Automation &amp; NSoT</h3>
+            <div class="service-body">
+              <p class="service-text" data-i18n="svc.f4">Ich sorge für saubere Netzwerkdatenmodelle, REST-Schnittstellen und prüfbare Automation im Netzwerkbetrieb.</p>
+              <a class="ref-link" href="#praxis"><span data-i18n="svc.f4.ref">Drei Fallstudien aus der Praxis</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>Ansible</li><li>i-doit</li><li>NetBox</li><li>NSoT</li><li>REST APIs</li><li>Network Automation</li>
+          </ul>
+        </li>
+        <li class="service">
+          <div class="service-main">
+            <h3>AI-assisted Engineering</h3>
+            <p class="service-text" data-i18n="svc.f5">Ich nutze AI-gestützte Entwicklung, technische Analyse und automatisierte Workflows im Engineering-Alltag.</p>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>AI-assisted Development</li><li>AI Workflows</li><li>Code Review</li><li>Automation</li><li>Developer Tooling</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lab" id="lab" aria-labelledby="lab-title">
+    <div class="wrap">
+      <header class="section-head lab-head">
+        <div class="section-head-main">
+          <h2 id="lab-title" data-i18n="lab.title">Wie ich Delivery denke: Release-Trace-Lab</h2>
+          <p class="section-kind" data-i18n="lab.kind">Technische Spielerei: ein interaktives Referenzmodell. Alle Werte sind simuliert, nichts davon stammt aus realen Systemen.</p>
+        </div>
+        <p class="section-intro" data-i18n="lab.intro">Ein Rollout bleibt ruhig, wenn vorher feststeht, was gemessen wird und bei welchem Wert jemand stoppt. Das Lab rechnet das im Browser durch: zwölf Replikas, v41 läuft stabil, v42 soll ausgerollt werden. Wählen Sie, was an v42 nicht stimmt, und verfolgen Sie am Zeitstrahl, wie jede Strategie reagiert.</p>
+      </header>
+
+      <noscript><p class="noscript">Das Lab rechnet im Browser und braucht dafür JavaScript. Alle anderen Inhalte dieser Seite funktionieren ohne.</p></noscript>
+
+      <div class="lab-frame" id="lab-frame" hidden>
+
+        <div class="presets" role="group" aria-labelledby="presets-label">
+          <h3 class="lab-label" id="presets-label" data-i18n="lab.presets">Lehrläufe</h3>
+          <div class="preset-list" id="presets"></div>
+        </div>
+
+        <form class="controls" id="lab-controls" aria-label="Lauf konfigurieren" data-i18n-attr="aria-label:ctl.label">
+          <fieldset class="ctl ctl-scenario">
+            <legend class="lab-label" data-i18n="ctl.scenario">Was an v42 nicht stimmt</legend>
+            <div class="choice">
+              <label><input type="radio" name="scenario" value="healthy"><span data-i18n="scenario.healthy">Nichts</span></label>
+              <label><input type="radio" name="scenario" value="errors"><span data-i18n="scenario.errors">5xx-Regression</span></label>
+              <label><input type="radio" name="scenario" value="readiness"><span data-i18n="scenario.readiness">Nie Ready</span></label>
+              <label><input type="radio" name="scenario" value="latency"><span data-i18n="scenario.latency">Langsam unter Last</span></label>
+              <label><input type="radio" name="scenario" value="schema"><span data-i18n="scenario.schema">Schema-Migration</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="ctl ctl-strategy">
+            <legend class="lab-label" data-i18n="ctl.strategy">Strategie</legend>
+            <div class="choice">
+              <label><input type="radio" name="strategy" value="rolling"><span>Rolling Update</span></label>
+              <label><input type="radio" name="strategy" value="bluegreen"><span>Blue/Green</span></label>
+              <label><input type="radio" name="strategy" value="canary"><span>Canary</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="ctl ctl-traffic">
+            <legend class="lab-label" data-i18n="ctl.traffic">Traffic</legend>
+            <div class="choice">
+              <label><input type="radio" name="traffic" value="low"><span>20 rps</span></label>
+              <label><input type="radio" name="traffic" value="normal"><span>240 rps</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="ctl ctl-drain">
+            <legend class="lab-label" data-i18n="ctl.drain">Graceful Drain</legend>
+            <div class="choice">
+              <label><input type="radio" name="drain" value="on"><span data-i18n="ctl.on">an</span></label>
+              <label><input type="radio" name="drain" value="off"><span data-i18n="ctl.off">aus</span></label>
+            </div>
+          </fieldset>
+          <p class="ctl-hint" id="ctl-hint"></p>
+        </form>
+
+        <div class="verdict" id="verdict" data-level="ok">
+          <div class="verdict-text" role="status" aria-live="polite" aria-atomic="true">
+            <p class="verdict-state"><svg class="icon" aria-hidden="true"><use id="verdict-icon" href="#i-circle-check"/></svg><span id="verdict-state"></span></p>
+            <p class="verdict-headline" id="verdict-headline"></p>
+            <p class="verdict-detail" id="verdict-detail"></p>
+          </div>
+          <dl class="verdict-figures" id="verdict-figures"></dl>
+        </div>
+
+        <div class="lab-main">
+          <div class="trace" id="trace">
+            <div class="transport" role="group" aria-labelledby="transport-label">
+              <span class="sr-only" id="transport-label" data-i18n="transport.label">Wiedergabe</span>
+              <div class="transport-buttons">
+                <button class="icon-btn" id="btn-prev" type="button" aria-label="Vorheriges Ereignis" data-i18n-attr="aria-label:transport.prev" aria-keyshortcuts="[">
+                  <svg class="icon" aria-hidden="true"><use href="#i-skip-back"/></svg>
+                </button>
+                <button class="play-btn" id="btn-play" type="button" aria-pressed="false" aria-label="Abspielen" aria-keyshortcuts="k">
+                  <svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg>
+                  <svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+                </button>
+                <button class="icon-btn" id="btn-next" type="button" aria-label="Nächstes Ereignis" data-i18n-attr="aria-label:transport.next" aria-keyshortcuts="]">
+                  <svg class="icon" aria-hidden="true"><use href="#i-skip-forward"/></svg>
+                </button>
+              </div>
+              <fieldset class="speed">
+                <legend class="sr-only" data-i18n="transport.speed">Tempo</legend>
+                <label><input type="radio" name="speed" value="0.5"><span>0.5×</span></label>
+                <label><input type="radio" name="speed" value="1" checked><span>1×</span></label>
+                <label><input type="radio" name="speed" value="2"><span>2×</span></label>
+                <label><input type="radio" name="speed" value="4"><span>4×</span></label>
+              </fieldset>
+              <input class="scrub" id="scrub" type="range" min="0" max="48" step="1" value="0" aria-label="Zeitpunkt im Lauf" data-i18n-attr="aria-label:transport.scrub">
+              <p class="clock"><output id="clock" for="scrub">0:00</output><span class="clock-end" id="clock-end"></span></p>
+              <p class="transport-phase" id="transport-phase"></p>
+            </div>
+
+            <div class="stack" id="stack">
+              <div class="track track-ruler">
+                <span class="track-name" data-i18n="track.time">Zeit</span>
+                <div class="plot ruler" id="ruler"></div>
+              </div>
+              <div class="track track-phases">
+                <span class="track-name" data-i18n="track.phase">Phase</span>
+                <div class="plot phases" id="phases"></div>
+              </div>
+              <div class="track track-pods">
+                <div class="track-head">
+                  <h3 class="track-title" data-i18n="track.pods">Pods</h3>
+                  <ul class="legend legend-pods" id="pod-legend"></ul>
+                </div>
+                <div class="pod-groups" id="pods"></div>
+              </div>
+              <div class="track track-chart" data-chart="traffic">
+                <div class="track-head">
+                  <h3 class="track-title"><span data-i18n="chart.traffic">Traffic</span> <span class="track-unit" data-i18n="chart.traffic.unit">rps nach Version</span></h3>
+                  <p class="readout" id="read-traffic"></p>
+                </div>
+                <div class="chart" id="chart-traffic"></div>
+              </div>
+              <div class="track track-chart" data-chart="errors">
+                <div class="track-head">
+                  <h3 class="track-title"><span data-i18n="chart.errors">Fehlerrate</span> <span class="track-unit" data-i18n="chart.errors.unit">% der Requests</span></h3>
+                  <p class="readout" id="read-errors"></p>
+                </div>
+                <div class="chart" id="chart-errors"></div>
+              </div>
+              <div class="track track-chart" data-chart="latency">
+                <div class="track-head">
+                  <h3 class="track-title"><span data-i18n="chart.latency">Latenz p95</span> <span class="track-unit" data-i18n="chart.latency.unit">ms nach Version</span></h3>
+                  <p class="readout" id="read-latency"></p>
+                </div>
+                <div class="chart" id="chart-latency"></div>
+              </div>
+              <div class="track track-chart" data-chart="saturation">
+                <div class="track-head">
+                  <h3 class="track-title"><span data-i18n="chart.saturation">Sättigung</span> <span class="track-unit" data-i18n="chart.saturation.unit">% der Pod-Kapazität</span></h3>
+                  <p class="readout" id="read-saturation"></p>
+                </div>
+                <div class="chart" id="chart-saturation"></div>
+              </div>
+              <div class="stack-overlay" id="stack-overlay" aria-hidden="true">
+                <div class="gridlines" id="gridlines"></div>
+                <div class="playhead" id="playhead"><span class="playhead-flag" id="playhead-flag"></span></div>
+              </div>
+            </div>
+            <ul class="legend legend-series" id="series-legend"></ul>
+          </div>
+
+          <aside class="side" aria-label="Zustand am Playhead" data-i18n-attr="aria-label:side.label">
+            <section class="now" aria-labelledby="now-title">
+              <h3 class="side-title" id="now-title" data-i18n="now.title">Pods am Playhead</h3>
+              <div class="now-body" id="now"></div>
+            </section>
+            <section class="log" aria-labelledby="log-title">
+              <h3 class="side-title" id="log-title" data-i18n="log.title">Ereignisse</h3>
+              <ol class="log-list" id="log"></ol>
+            </section>
+          </aside>
+        </div>
+      </div>
+
+      <div class="lab-below" id="lab-below" hidden>
+        <section class="scorecard" aria-labelledby="score-title">
+          <header class="sub-head">
+            <h3 id="score-title" data-i18n="score.title">Dieselbe Störung, drei Strategien</h3>
+            <p data-i18n="score.sub">Für jede Auswahl laufen alle drei Strategien mit identischem Traffic und Seed. Die Zahlen entstehen daraus, keine ist fest eingetragen.</p>
+          </header>
+          <div class="score-grid" id="scorecard"></div>
+        </section>
+
+        <details class="fold lab-more" id="lab-more">
+          <summary><span data-i18n="lab.more">Manifest und Modellannahmen anzeigen</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+          <div class="lab-details">
+          <section class="manifest" aria-labelledby="manifest-title">
+            <header class="sub-head">
+              <h3 id="manifest-title" data-i18n="manifest.title">Manifest zum Lauf</h3>
+              <p data-i18n="manifest.sub">Illustrativ: Feldnamen stammen aus Kubernetes und Argo Rollouts, die Werte aus der Simulation. Markiert ist, was Strategie und Drain-Schalter bestimmen.</p>
+            </header>
+            <div class="code-panel">
+              <p class="code-file" id="manifest-file"></p>
+              <pre class="code" id="manifest" tabindex="0" aria-labelledby="manifest-title"></pre>
+            </div>
+          </section>
+
+          <section class="assumptions" aria-labelledby="assume-title">
+            <header class="sub-head">
+              <h3 id="assume-title" data-i18n="assume.title">Annahmen</h3>
+              <p data-i18n="assume.sub">Das Modell ist klein genug, um es vollständig zu lesen. Jede Zahl unten steuert die Simulation direkt.</p>
+            </header>
+            <details class="assume-details" id="assume-details">
+              <summary><span data-i18n="assume.summary">Alle Parameter anzeigen</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+              <dl class="assume-list" id="assumptions"></dl>
+            </details>
+            <ul class="assume-notes">
+              <li data-i18n="assume.n1">Drei getrennte Schichten: Fehlerprofil, Welt, Controller. Controller sehen nur Replika-Zahlen und Request-Metriken, nie das Fehlerprofil.</li>
+              <li data-i18n="assume.n2">Der Mensch im Modell reagiert 120 Sekunden nach Alert oder Pause und entscheidet nach dem, was die Metriken der letzten 180 Sekunden zeigen.</li>
+              <li data-i18n="assume.n3">Vereinfacht: gleichmäßiger Traffic, kein Autoscaling, keine Abhängigkeiten, ein Cluster. Die Zahlen erklären Mechanik, sie sagen keine Produktion voraus.</li>
+            </ul>
+          </section>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cases" id="praxis" aria-labelledby="cases-title">
+    <div class="wrap">
+      <header class="section-head">
+        <div class="section-head-main">
+          <h2 id="cases-title" data-i18n="cases.title">Praxis: drei Fallstudien</h2>
+        </div>
+        <p class="section-intro" data-i18n="cases.intro">Drei Projekte aus Netzwerkbetrieb und Automatisierung, bewusst anonymisiert. Sensible Details, nicht öffentliche Namen, konkrete Netzstrukturen und geschützte Betriebsinformationen habe ich weggelassen.</p>
+      </header>
+
+      <article class="case" aria-labelledby="case-nsot-title">
+        <header class="case-head">
+          <div class="case-head-main">
+            <h3 id="case-nsot-title" data-i18n="c1.title">Network Source of Truth mit i-doit</h3>
+            <p class="case-lede" data-i18n="c1.lede">Strukturierte Netzwerkdaten als belastbare Grundlage für Inventar, Betrieb, Synchronisation und Automatisierung.</p>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>i-doit</li><li>NSoT</li><li>REST APIs</li><li>Ansible</li><li data-i18n="tag.datamodel">Datenmodellierung</li><li data-i18n="tag.docs">Dokumentation</li>
+          </ul>
+        </header>
+        <div class="case-grid">
+          <section class="case-block">
+            <h4 data-i18n="case.h.situation">Ausgangslage</h4>
+            <p data-i18n="c1.situation">Netzwerkdaten lagen in verschiedenen Systemen, Exporten und Pflegekontexten. Für Betrieb, Dokumentation und Automatisierung fehlte eine zentrale, nachvollziehbare Sicht auf Geräte, Beziehungen, Verantwortlichkeiten und Metadaten.</p>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.guardrails">Leitplanken</h4>
+            <ul>
+              <li data-i18n="c1.g1">Das Datenmodell musste im Betrieb pflegbar bleiben und durfte nicht nur für eine einmalige Migration funktionieren.</li>
+              <li data-i18n="c1.g2">Automatisierung durfte nur auf Informationen aufbauen, deren Bedeutung und Pflegeweg ausreichend klar waren.</li>
+              <li data-i18n="c1.g3">Uneinheitliche Datenqualität musste sichtbar werden, ohne daraus vorschnell Automatismen abzuleiten.</li>
+            </ul>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.work">Umsetzung</h4>
+            <p data-i18n="c1.work">Ich habe bestehende Datenquellen fachlich sortiert und Objekte, Felder und Beziehungen so modelliert, dass sie für Menschen lesbar und für Schnittstellen nutzbar bleiben. Pflege- und Validierungsregeln habe ich von Anfang an mitgedacht. Automatisierung kam bewusst danach: erst Daten verstehen, dann Abläufe darauf aufbauen. So entstand eine belastbarere Datenbasis für Dokumentation, Betrieb und spätere Automatisierungsschritte.</p>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.learnings">Learnings</h4>
+            <ul>
+              <li data-i18n="c1.l1">Eine Source of Truth ist zuerst ein belastbares Datenmodell und erst danach ein Tool.</li>
+              <li data-i18n="c1.l2">Automatisierung verstärkt vorhandene Datenqualität; sie ersetzt keine Ownership für Felder, Beziehungen und Pflegewege.</li>
+              <li data-i18n="c1.l3">Pflegeprozesse müssen in den Betrieb passen, sonst veraltet selbst ein fachlich gutes Modell.</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <article class="case" aria-labelledby="case-ansible-title">
+        <header class="case-head">
+          <div class="case-head-main">
+            <h3 id="case-ansible-title" data-i18n="c2.title">Netzwerkautomatisierung mit Ansible</h3>
+            <p class="case-lede" data-i18n="c2.lede">Wiederholbare Netzwerkänderungen und Abfragen mit Ansible, REST-Schnittstellen und strukturierten Inventardaten.</p>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>Ansible</li><li>REST</li><li>YAML</li><li>Git</li><li>Aruba</li><li>HPE/H3C</li>
+          </ul>
+        </header>
+        <div class="case-grid">
+          <section class="case-block">
+            <h4 data-i18n="case.h.situation">Ausgangslage</h4>
+            <p data-i18n="c2.situation">Manuelle Netzwerkänderungen und wiederkehrende Abfragen sind fehleranfällig, schwer vergleichbar und oft nur begrenzt nachvollziehbar. Gleichzeitig verhalten sich Netzwerkgeräte anders als Server und brauchen vorsichtigere Guardrails.</p>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.guardrails">Leitplanken</h4>
+            <ul>
+              <li data-i18n="c2.g1">Abfrage, Prüfung und Änderung mussten nachvollziehbar voneinander getrennt bleiben.</li>
+              <li data-i18n="c2.g2">Inventardaten mussten vor der Nutzung plausibel sein; fehlerhafte Eingaben durften nie stillschweigend zu produktiven Änderungen werden.</li>
+              <li data-i18n="c2.g3">Die Automatisierung sollte schrittweise wachsen und keine Big-Bang-Ablösung etablierter Betriebsroutinen erzwingen.</li>
+            </ul>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.work">Umsetzung</h4>
+            <p data-i18n="c2.work">Ich habe wiederkehrende Aufgaben nach Risiko und Wiederholbarkeit sortiert und zuerst die geeigneten automatisiert. Playbooks und Schnittstellenaufrufe habe ich bewusst klein gehalten, damit Eingaben, erwartete Zustände und Ergebnisse prüfbar bleiben. So wurden die Abläufe stärker standardisiert, und manuelle Wiederholung nahm ab.</p>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.learnings">Learnings</h4>
+            <ul>
+              <li data-i18n="c2.l1">Netzwerkautomation braucht Validierung an den Eingaben und an den erwarteten Zuständen, nicht nur ein ausführbares Playbook.</li>
+              <li data-i18n="c2.l2">Vendor-Eigenheiten gehören früh ins Design, damit sie nicht als schwer wartbare Sonderfälle wachsen.</li>
+              <li data-i18n="c2.l3">Kleine, klar benannte Playbooks sind im Betrieb oft wertvoller als ein großer Alleskönner.</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+
+      <article class="case" aria-labelledby="case-lab-title">
+        <header class="case-head">
+          <div class="case-head-main">
+            <h3 id="case-lab-title" data-i18n="c3.title">Virtuelles Netzwerk-Lab</h3>
+            <p class="case-lede" data-i18n="c3.lede">Virtuelle Netzwerkumgebung zur Abbildung relevanter Szenarien, Tests und reproduzierbarer Automatisierungsabläufe.</p>
+          </div>
+          <ul class="tag-list" aria-label="Werkzeuge und Themen" data-i18n-attr="aria-label:tags.label">
+            <li>EVE-NG</li><li>GNS3</li><li data-i18n="tag.virt">Virtualisierung</li><li>Ansible</li><li data-i18n="tag.netdesign">Netzwerkdesign</li><li data-i18n="tag.docs">Dokumentation</li>
+          </ul>
+        </header>
+        <div class="case-grid">
+          <section class="case-block">
+            <h4 data-i18n="case.h.situation">Ausgangslage</h4>
+            <p data-i18n="c3.situation">Viele Netzwerkentscheidungen lassen sich schwer risikobewusst vorbereiten, wenn Verhalten, Abhängigkeiten und Automatisierungsannahmen erst in produktionsnahen Umgebungen sichtbar werden.</p>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.guardrails">Leitplanken</h4>
+            <ul>
+              <li data-i18n="c3.g1">Das Lab durfte keine nicht öffentlichen Netzpläne, Gerätenamen oder produktiven Gerätezustände enthalten.</li>
+              <li data-i18n="c3.g2">Virtuelle Szenarien mussten relevante Fragen beantworten, ohne eine produktive Umgebung vollständig nachzubauen.</li>
+              <li data-i18n="c3.g3">Testbarkeit und Dokumentierbarkeit waren wichtiger als maximale technische Komplexität.</li>
+            </ul>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.work">Umsetzung</h4>
+            <p data-i18n="c3.work">Mit EVE-NG und GNS3 habe ich ein virtuelles Lab aufgebaut, das relevante Szenarien abstrahiert nachbildet. Die Szenarien habe ich nach ihrem praktischen Nutzen ausgewählt und Dokumentation, Testschritte und Automatisierungsideen gemeinsam betrachtet. Änderungen und Annahmen ließen sich dadurch kontrollierter vorbereiten und testen.</p>
+          </section>
+          <section class="case-block">
+            <h4 data-i18n="case.h.learnings">Learnings</h4>
+            <ul>
+              <li data-i18n="c3.l1">Ein Lab muss die richtigen Betriebs- und Designfragen beantworten, nicht jede physische Komponente perfekt kopieren.</li>
+              <li data-i18n="c3.l2">Dokumentation wird stärker, wenn sie mit testbaren Annahmen und reproduzierbaren Schritten verbunden ist.</li>
+              <li data-i18n="c3.l3">Virtuelle Szenarien helfen, implizites Betriebswissen sichtbar und diskutierbar zu machen.</li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="career" id="werdegang" aria-labelledby="career-title">
+    <div class="wrap">
+      <header class="section-head">
+        <div class="section-head-main">
+          <h2 id="career-title" data-i18n="career.title">Werdegang und Hintergrund</h2>
+        </div>
+        <div class="career-actions">
+          <button class="btn" type="button" data-print hidden><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="career.print">Lebenslauf drucken oder als PDF sichern</span></button>
+        </div>
+      </header>
+
+      <div class="career-story">
+<!-- begin:story (verbatim from the verified site content, see CREDITS.md) -->
+        <p data-i18n="story.p1">Mein Weg begann in der Softwareentwicklung und führte über Webprojekte, E-Commerce, Online-Marketing-Automation und Systemadministration immer stärker in Richtung Infrastruktur, DevOps und Automatisierung.</p>
+        <p data-i18n="story.p2">Dadurch betrachte ich technische Arbeit nicht nur als Betrieb, sondern auch als Gestaltung von Abläufen: Ein gutes System muss verständlich, wartbar und erklärbar sein. Es soll Deployments, Änderungen und Entscheidungen nachvollziehbarer machen.</p>
+        <p data-i18n="story.p3">Heute liegt mein Fokus auf Cloud- und Infrastrukturthemen, CI/CD-Workflows, Netzwerkautomatisierung, ITSM-Prozessen und AI-gestützten Engineering-Workflows. Entscheidend ist für mich nicht das einzelne Tool, sondern ob daraus robuste und praktikable Lösungen für den Betrieb entstehen.</p>
+<!-- end:story -->
+      </div>
+
+      <ol class="stations">
+<!-- begin:stations (verbatim from the verified site content, see CREDITS.md) -->
+        <li class="station">
+          <div class="station-lead">
+            <div class="station-side">
+              <p class="station-when"><time datetime="2022-09">09/2022</time> – <span data-i18n="career.now">heute</span></p>
+              <div class="logo-plate" data-plate="light"><img src="/images/logos/eos-technology-solutions.svg" width="507" height="190" alt="" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="station-main">
+              <h3>DevOps Engineer</h3>
+              <p class="station-org">EOS Technology Solutions GmbH, Hamburg</p>
+              <p class="station-summary" data-i18n="s1.summary">Aktuelle Rolle mit Schwerpunkt auf Netzwerkautomatisierung, Source-of-Truth-Daten, Linux-Automation und technischem Betrieb.</p>
+              <ul class="tag-list" aria-label="Technologien" data-i18n-attr="aria-label:tech.label"><li>Ansible</li><li>i-doit</li><li>REST APIs</li><li data-i18n="s1.t4">Netzwerkplattformen</li><li>AlmaLinux</li><li>Foreman</li><li>EVE-NG</li><li>GNS3</li></ul>
+            </div>
+          </div>
+          <ul class="station-points">
+              <li data-i18n="s1.h1">Netzwerkautomatisierung mit Ansible, REST und herstellerspezifischen Netzwerkplattformen.</li>
+              <li data-i18n="s1.h2">Aufbau und Pflege einer Network Source of Truth mit i-doit als Grundlage für Betrieb, Dokumentation und Automatisierung.</li>
+              <li data-i18n="s1.h3">Linux-Systemadministration und Automatisierung mit AlmaLinux, Foreman und Ansible.</li>
+              <li data-i18n="s1.h4">Virtual Network Lab für Topologieverständnis, Tests und reproduzierbare Szenarien.</li>
+          </ul>
+        </li>
+        <li class="station">
+          <div class="station-lead">
+            <div class="station-side">
+              <p class="station-when"><time datetime="2020-01">01/2020</time> – <time datetime="2022-08">08/2022</time></p>
+              <div class="logo-plate" data-plate="light"><img src="/images/logos/wunschgutschein.png" width="360" height="360" alt="" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="station-main">
+              <h3 data-i18n="s2.role">IT-Systemadministrator</h3>
+              <p class="station-org">Wunschgutschein GmbH, Brilon</p>
+              <p class="station-summary" data-i18n="s2.summary">Breite Infrastrukturrolle in einem wachsenden Umfeld mit Fokus auf Modernisierung, ITSM, Monitoring und Automatisierung.</p>
+              <ul class="tag-list" aria-label="Technologien" data-i18n-attr="aria-label:tech.label"><li>Microsoft 365</li><li>PowerShell</li><li>Ansible</li><li>NetBox</li><li>Jira Service Management</li><li>PRTG</li><li>Graylog</li><li>Docker</li></ul>
+            </div>
+          </div>
+          <ul class="station-points">
+              <li data-i18n="s2.h1">Modernisierung von Netzwerk-, Server-, Datenbank- und Monitoring-Systemen.</li>
+              <li data-i18n="s2.h2">Einführung von Microsoft 365 und Endpoint-Management-Prozessen.</li>
+              <li data-i18n="s2.h3">Automatisierung von ITSM-Abläufen mit Jira Service Management, PowerShell und CI-Workflows.</li>
+              <li data-i18n="s2.h4">Aufbau von IPAM- und Automatisierungsgrundlagen mit NetBox, REST, Ansible und NAPALM.</li>
+          </ul>
+        </li>
+        <li class="station">
+          <div class="station-lead">
+            <div class="station-side">
+              <p class="station-when"><time datetime="2018-09">09/2018</time> – <time datetime="2019-12">12/2019</time></p>
+              <div class="logo-plate" data-plate="dark"><img src="/images/logos/hammelsprung.png" width="760" height="75" alt="" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="station-main">
+              <h3>Head of Online Marketing</h3>
+              <p class="station-org">HAMMELSPRUNG GmbH, Brilon</p>
+              <p class="station-summary" data-i18n="s3.summary">Verbindung aus Kampagnenautomation, Webprojekten und Verantwortung für On-Premise- sowie Cloud-Infrastruktur.</p>
+              <ul class="tag-list" aria-label="Technologien" data-i18n-attr="aria-label:tech.label"><li>Python</li><li>REST</li><li>Ansible</li><li>Docker</li><li>AWS</li><li>WordPress</li></ul>
+            </div>
+          </div>
+          <ul class="station-points">
+              <li data-i18n="s3.h1">Automatisierte Auswertung von Kampagnen-KPIs mit Python und APIs.</li>
+              <li data-i18n="s3.h2">Deployment-Prozesse für Landing Pages und Nischenseiten mit Ansible und Docker.</li>
+              <li data-i18n="s3.h3">Betrieb von Cloud- und On-Premise-Systemen für interne und externe Webprojekte.</li>
+          </ul>
+        </li>
+        <li class="station">
+          <div class="station-lead">
+            <div class="station-side">
+              <p class="station-when"><time datetime="2017-08">08/2017</time> – <time datetime="2019-07">07/2019</time></p>
+              <div class="logo-plate" data-plate="light"><img src="/images/logos/maxconvert.svg" width="120" height="30" alt="" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="station-main">
+              <h3 data-i18n="s4.role">Gründer und Softwareentwickler</h3>
+              <p class="station-org">maxconvert UG (haftungsbeschränkt), Brilon</p>
+              <p class="station-summary" data-i18n="s4.summary">Selbstständige Arbeit an Webprojekten, Linux-Systemen und automatisierten Entwicklungs- und Betriebsumgebungen.</p>
+              <ul class="tag-list" aria-label="Technologien" data-i18n-attr="aria-label:tech.label"><li>PHP</li><li>Symfony</li><li>Docker</li><li>Ansible</li><li>AWS</li><li>Linux</li></ul>
+            </div>
+          </div>
+          <ul class="station-points">
+              <li data-i18n="s4.h1">Administration von Linux-Systemen und AWS-basierten Umgebungen.</li>
+              <li data-i18n="s4.h2">Aufbau von Development-, Staging- und Produktionsabläufen mit Vagrant, Docker und Ansible.</li>
+              <li data-i18n="s4.h3">Umsetzung eigener Kunden- und Produktprojekte als Gründer.</li>
+          </ul>
+        </li>
+        <li class="station">
+          <div class="station-lead">
+            <div class="station-side">
+              <p class="station-when"><time datetime="2015-07">07/2015</time> – <time datetime="2018-08">08/2018</time></p>
+              <div class="logo-plate" data-plate="light"><img src="/images/logos/myboom.png" width="520" height="85" alt="" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="station-main">
+              <h3>Software Developer</h3>
+              <p class="station-org">MyBOOM Internet GmbH, Bottrop</p>
+              <p class="station-summary" data-i18n="s5.summary">Entwicklung von Webanwendungen, Shop-Erweiterungen und Integrationen im angestellten E-Commerce-Umfeld.</p>
+              <ul class="tag-list" aria-label="Technologien" data-i18n-attr="aria-label:tech.label"><li>PHP</li><li>Symfony</li><li>Magento</li><li>Docker</li><li>Vagrant</li></ul>
+            </div>
+          </div>
+          <ul class="station-points">
+              <li data-i18n="s5.h1">Entwicklung von Webanwendungen, Shop-Erweiterungen und Integrationen.</li>
+              <li data-i18n="s5.h2">Einsatz von PHP, Symfony und Magento in produktiven Shop-Projekten.</li>
+              <li data-i18n="s5.h3">Mitwirkung an Development- und Staging-Umgebungen mit Vagrant und Docker.</li>
+          </ul>
+        </li>
+<!-- end:stations -->
+      </ol>
+
+      <div class="career-extra">
+        <section class="edu" aria-labelledby="edu-title">
+          <h3 id="edu-title" data-i18n="edu.title">Ausbildung und Qualifikation</h3>
+          <ul class="edu-list">
+<!-- begin:education (verbatim from the verified site content, see CREDITS.md) -->
+            <li>
+              <p class="edu-what" data-i18n="edu1.title">IHK-zertifizierter Fachinformatiker für Anwendungsentwicklung</p>
+              <p class="edu-where">MyBOOM Internet GmbH, 2012 – 2015</p>
+            </li>
+            <li>
+              <p class="edu-what" data-i18n="edu2.title">IHK-zertifizierter Ausbilder für Fachinformatiker Systemintegration</p>
+              <p class="edu-where">IHK Arnsberg, 2022</p>
+            </li>
+<!-- end:education -->
+          </ul>
+        </section>
+        <section class="langs" aria-labelledby="langs-title">
+          <h3 id="langs-title" data-i18n="langs.title">Sprachen</h3>
+          <dl class="lang-list">
+<!-- begin:languages (verbatim from the verified site content, see CREDITS.md) -->
+            <div><dt data-i18n="lang1.name">Deutsch</dt><dd data-i18n="lang1.level">Muttersprache</dd></div>
+            <div><dt data-i18n="lang2.name">Englisch</dt><dd data-i18n="lang2.level">Verhandlungssicher</dd></div>
+<!-- end:languages -->
+          </dl>
+        </section>
+      </div>
+
+      <section class="drk" aria-labelledby="drk-title">
+<!-- begin:drk (verbatim from the verified site content, see CREDITS.md) -->
+        <div class="drk-text">
+          <h3 id="drk-title" data-i18n="drk.title">Ehrenamt beim DRK Dortmund</h3>
+          <p data-i18n="drk.p1">Neben meiner technischen Arbeit engagiere ich mich seit Juni 2025 beim Deutschen Roten Kreuz in Dortmund. Seit Dezember 2025 bin ich Sanitätshelfer und unterstütze Sanitätsdienste bei Fußballspielen, Festivals und Konzerten.</p>
+          <p data-i18n="drk.p2">Dabei geht es um Teamarbeit, ruhige Entscheidungen und praktische Hilfe vor Ort, wenn viele Dinge gleichzeitig passieren.</p>
+          <dl class="drk-facts">
+            <div><dt data-i18n="drk.f1.label">Organisation</dt><dd>DRK Dortmund</dd></div>
+            <div><dt data-i18n="drk.f2.label">Aktiv seit</dt><dd data-i18n="drk.f2.value">Juni 2025</dd></div>
+            <div><dt data-i18n="drk.f3.label">Qualifikation</dt><dd data-i18n="drk.f3.value">Sanitätshelfer seit Dezember 2025</dd></div>
+          </dl>
+        </div>
+        <figure class="drk-figure">
+          <img src="/images/drk-engagement.jpg" width="1122" height="1402" alt="Tedd Schreiner in DRK-Einsatzkleidung vor einem Einsatzfahrzeug" data-i18n-attr="alt:drk.alt" loading="lazy" decoding="async">
+          <figcaption data-i18n="drk.caption">In DRK-Einsatzkleidung vor einem Einsatzfahrzeug, Dortmund</figcaption>
+        </figure>
+<!-- end:drk -->
+      </section>
+    </div>
+  </section>
+
+  <section class="contact" id="kontakt" aria-labelledby="contact-title">
+    <div class="wrap contact-grid">
+      <header class="contact-head">
+        <h2 id="contact-title" data-i18n="contact.title">Kontakt</h2>
+        <p class="contact-lead" data-i18n="contact.lead">Für fachlichen Austausch zu Cloud-Infrastruktur, Delivery, Netzwerkautomatisierung oder AI-gestütztem Engineering erreichen Sie mich am direktesten per E-Mail.</p>
+      </header>
+      <div class="contact-ways">
+        <p class="contact-direct">
+          <a class="mail-link" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+          <button class="text-btn" type="button" data-copy-email hidden><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="contact.copy">Adresse kopieren</span></button>
+          <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
+        </p>
+        <ul class="link-list">
+          <li><a href="https://www.linkedin.com/in/teddschreiner/" rel="noopener noreferrer">LinkedIn<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+          <li><a href="https://www.xing.com/profile/Tedd_Schreiner" rel="noopener noreferrer">Xing<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+          <li><a href="https://github.com/tschreiner" rel="noopener noreferrer">GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+        </ul>
+        <div class="contact-draft" data-draft-box hidden>
+          <button class="btn" type="button" data-open-contact><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="contact.draft">Nachricht vorformulieren</span></button>
+          <p class="contact-draft-note" data-i18n="contact.draft.note">Öffnet einen Entwurf mit Vorschau. Diese Seite sendet nichts; abgeschickt wird erst aus Ihrem E-Mail-Programm.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="legal" id="rechtliches" aria-labelledby="legal-title">
+    <div class="wrap">
+      <header class="legal-head">
+        <h2 id="legal-title" data-i18n="legal.title">Rechtliches</h2>
+        <p class="legal-note" data-i18n="legal.note">Beide Texte sind unverändert von der Live-Website teddschreiner.de übernommen und beschreiben deren Betrieb. Dieser Prototyp selbst lädt kein Analytics, setzt keine Cookies und versendet keine Formulardaten; er speichert nur Sprache und Farbschema lokal im Browser.</p>
+      </header>
+      <details class="fold legal-doc" id="impressum">
+        <summary><span data-i18n="legal.imprint.title">Impressum</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="legal-body" data-i18n-html="legal.imprint">
+<!-- begin:legal-imprint (verbatim copy of the live site's text, see CREDITS.md) -->
+          <p class="legal-lede">Angaben gemäß § 5 DDG und Kontaktinformationen.</p>
+          <h3>Angaben gemäß § 5 DDG</h3>
+          <address>Tedd Schreiner<br>Nordring 56<br>59929 Brilon<br>Deutschland</address>
+          <h3>Kontakt</h3>
+          <p>E-Mail: <a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a></p>
+          <h3>Verantwortlich für den Inhalt</h3>
+          <p>Verantwortlich für journalistisch-redaktionelle Inhalte im Sinne von § 18 Abs. 2 MStV:</p>
+          <address>Tedd Schreiner<br>Nordring 56<br>59929 Brilon</address>
+          <h3>Verbraucherstreitbeilegung</h3>
+          <p>Ich bin nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+          <h3>Haftung für Inhalte</h3>
+          <p>Die Inhalte dieser Website wurden mit Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann ich jedoch keine Gewähr übernehmen. Gesetzliche Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen bleiben unberührt.</p>
+          <h3>Haftung für Links</h3>
+          <p>Diese Website enthält Links zu externen Websites Dritter, auf deren Inhalte ich keinen Einfluss habe. Für diese fremden Inhalte ist stets der jeweilige Anbieter oder Betreiber der verlinkten Seiten verantwortlich. Bei Bekanntwerden von Rechtsverletzungen entferne ich entsprechende Links.</p>
+          <h3>Urheberrecht</h3>
+          <p>Die auf dieser Website erstellten Inhalte und Werke unterliegen dem deutschen Urheberrecht. Beiträge Dritter werden als solche gekennzeichnet. Jede Verwertung außerhalb der Grenzen des Urheberrechts bedarf der vorherigen Zustimmung des jeweiligen Rechteinhabers.</p>
+<!-- end:legal-imprint -->
+        </div>
+      </details>
+      <details class="fold legal-doc" id="datenschutz">
+        <summary><span data-i18n="legal.privacy.title">Datenschutzerklärung</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+        <div class="legal-body" data-i18n-html="legal.privacy">
+<!-- begin:legal-privacy (verbatim copy of the live site's text, see CREDITS.md) -->
+          <p class="legal-lede">Hinweise zur Verarbeitung personenbezogener Daten auf dieser statischen Website.</p>
+          <p>In dieser Datenschutzerklärung informiere ich darüber, welche personenbezogenen Daten beim Besuch dieser Website und bei einer Kontaktaufnahme verarbeitet werden.</p>
+          <h3>Verantwortlicher</h3>
+          <address>Tedd Schreiner<br>Nordring 56<br>59929 Brilon<br>Deutschland<br><a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a></address>
+          <h3>Grundsätze</h3>
+          <p>Diese Website ist eine statische Astro-Seite. Ich binde keine externen Webfonts und keine eingebetteten Inhalte von Drittplattformen ein. Google Analytics wird nur geladen, wenn Sie zuvor über den Cookie-Hinweis in die Statistik-Verarbeitung eingewilligt haben.</p>
+          <h3>Hosting und Serverlogs</h3>
+          <p>Beim Aufruf der Website werden technisch notwendige Daten verarbeitet, damit die Seite an Ihr Endgerät ausgeliefert werden kann. Dazu können insbesondere IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Datei, übertragene Datenmenge, Referrer-URL, Browser- und Betriebssysteminformationen sowie der anfragende Provider gehören.</p>
+          <p>Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt im sicheren, stabilen und effizienten Betrieb der Website. Soweit Hosting-Dienstleister oder Content-Delivery-Netzwerke eingesetzt werden, verarbeiten diese Daten im Rahmen der technischen Bereitstellung der Website.</p>
+          <h3>Kontaktaufnahme</h3>
+          <p>Wenn Sie mich per E-Mail kontaktieren, verarbeite ich die von Ihnen übermittelten Daten, insbesondere Ihre E-Mail-Adresse, den Inhalt der Nachricht und gegebenenfalls weitere von Ihnen angegebene Kontaktdaten. Die Verarbeitung erfolgt zur Bearbeitung der Anfrage auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wenn die Anfrage auf den Abschluss oder die Durchführung eines Vertrags gerichtet ist, erfolgt die Verarbeitung zusätzlich auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO.</p>
+          <p>Wenn Sie das Kontaktformular nutzen, werden Name, E-Mail-Adresse, Organisation, Betreff, Nachricht, optional angehängte Dateien und technische Versanddaten verarbeitet, um die Anfrage an meine Kontaktadresse zu übermitteln. Für den technischen E-Mail-Versand wird Resend genutzt. Hochgeladene Dateien werden nicht dauerhaft auf dem Server gespeichert, sondern nur zur Weiterleitung der Anfrage verarbeitet. Bitte senden Sie keine sensiblen oder unnötigen Daten mit. Die Daten werden nicht für Newsletter, Tracking oder Werbung verwendet.</p>
+          <h3>Cookies und lokale Speicherung</h3>
+          <p>Diese Website speichert technisch notwendige lokale Einstellungen, insbesondere Ihre Cookie-Auswahl. Wenn Sie Statistik-Cookies ablehnen, wird Google Analytics nicht geladen und es werden keine Analytics-Cookies gesetzt. Wenn Sie Statistik-Cookies akzeptieren, kann Google Analytics Cookies wie <code>_ga</code> setzen, um wiederkehrende Besuche und Interaktionen statistisch auszuwerten.</p>
+          <h3>Google Analytics</h3>
+          <p>Diese Website nutzt nach Ihrer Einwilligung Google Analytics 4, einen Webanalysedienst von Google. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Die Mess-ID lautet <code>G-W6T1TJ8W7N</code>.</p>
+          <p>Google Analytics wird mit Consent Mode eingesetzt. Vor Ihrer Einwilligung ist die Analytics-Speicherung deaktiviert, das Google-Analytics-Skript wird nicht geladen und es werden keine Analytics-Events gesendet. Nach Ihrer Einwilligung werden insbesondere Seitenaufrufe und ausgewählte Interaktionen erfasst, zum Beispiel Klicks auf Projekt-, Blog-, Kontakt-, Social- und E-Mail-Links sowie erfolgreiche Kontaktformular-Anfragen.</p>
+          <p>Die Verarbeitung erfolgt auf Grundlage Ihrer Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie können Ihre Auswahl jederzeit über die Schaltfläche „Cookie-Einstellungen“ am unteren linken Seitenrand ändern oder widerrufen. Beim Widerruf werden lokal erreichbare Google-Analytics-Cookies gelöscht und keine weiteren Analytics-Events gesendet.</p>
+          <h3>Empfänger personenbezogener Daten</h3>
+          <p>Personenbezogene Daten werden nicht an Dritte verkauft oder zu Werbezwecken weitergegeben. Eine Weitergabe kann erfolgen, wenn sie zur technischen Bereitstellung der Website, zur Bearbeitung einer Anfrage, zur Erfüllung gesetzlicher Pflichten oder zur Wahrung berechtigter Interessen erforderlich ist.</p>
+          <h3>Speicherdauer</h3>
+          <p>Personenbezogene Daten werden nur so lange gespeichert, wie es für die jeweiligen Zwecke erforderlich ist oder gesetzliche Aufbewahrungspflichten bestehen. E-Mail-Anfragen lösche ich, wenn die Anfrage abschließend bearbeitet ist und keine gesetzlichen oder berechtigten Gründe für eine weitere Speicherung bestehen.</p>
+          <h3>Ihre Rechte</h3>
+          <p>Sie haben im Rahmen der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen. Soweit eine Verarbeitung auf Einwilligung beruht, können Sie diese Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen.</p>
+          <p>Sie haben außerdem das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren, wenn Sie der Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen Datenschutzrecht verstößt.</p>
+          <h3>Änderungen dieser Datenschutzerklärung</h3>
+          <p>Ich passe diese Datenschutzerklärung an, wenn sich die Website, die eingesetzten Dienste oder die rechtlichen Anforderungen ändern.</p>
+          <h3>Stand</h3>
+          <p>Juli 2026</p>
+          <h3>Hinweis</h3>
+          <p>Diese Datenschutzerklärung ist auf die derzeitige Website mit zustimmungsbasiertem Google Analytics, ohne externe Einbettungen und ohne Marketing-Tracking zugeschnitten. Wenn später weitere Dienste wie Terminbuchung, Newsletter, Captcha, Karten, Videos oder Zahlungsfunktionen eingebunden werden, muss diese Erklärung entsprechend ergänzt werden.</p>
+<!-- end:legal-privacy -->
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <p class="colophon" data-i18n="footer.colophon">Statischer Prototyp ohne Tracker, Cookies oder Anfragen an fremde Server. Schriften: Schibsted Grotesk und Martian Mono. Diagramme: uPlot.</p>
+    <ul class="footer-links">
+      <li><a href="#impressum" data-open-legal="impressum" data-i18n="footer.imprint">Impressum</a></li>
+      <li><a href="#datenschutz" data-open-legal="datenschutz" data-i18n="footer.privacy">Datenschutz</a></li>
+      <li><a href="CREDITS.md" data-i18n="footer.credits">Lizenzen und Quellen</a></li>
+    </ul>
+    <p class="footer-id">Tedd Schreiner · teddschreiner.de</p>
+  </div>
+</footer>
+
+<dialog class="palette" id="palette" aria-labelledby="palette-title">
+  <h2 class="sr-only" id="palette-title" data-i18n="palette.title">Befehle</h2>
+  <div class="palette-field">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Befehl oder Ziel suchen" aria-label="Befehl oder Ziel suchen" data-i18n-attr="placeholder:palette.placeholder;aria-label:palette.placeholder">
+    <button class="icon-btn" type="button" data-close-dialog aria-label="Schließen" data-i18n-attr="aria-label:close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <ul class="palette-list" id="palette-list" role="listbox" aria-labelledby="palette-title"></ul>
+  <p class="palette-empty" id="palette-empty" hidden data-i18n="palette.empty">Kein Befehl passt zu dieser Eingabe.</p>
+</dialog>
+
+<dialog class="drawer" id="contact-dialog" aria-labelledby="drawer-title">
+  <form class="drawer-form" id="contact-form" novalidate>
+    <header class="drawer-head">
+      <h2 id="drawer-title" data-i18n="drawer.title">E-Mail-Entwurf</h2>
+      <button class="icon-btn" type="button" data-close-dialog aria-label="Schließen" data-i18n-attr="aria-label:close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </header>
+    <p class="drawer-note" data-i18n="drawer.note">Diese Seite sendet nichts. Der Entwurf öffnet sich in Ihrem E-Mail-Programm und geht erst von dort ab.</p>
+
+    <fieldset class="field">
+      <legend data-i18n="drawer.topic">Thema</legend>
+      <div class="radio-list">
+        <label><input type="radio" name="topic" value="delivery" checked><span data-i18n="topic.delivery">CI/CD und Release-Strategien</span></label>
+        <label><input type="radio" name="topic" value="platform"><span data-i18n="topic.platform">Cloud-Infrastruktur und Betrieb</span></label>
+        <label><input type="radio" name="topic" value="network"><span data-i18n="topic.network">Netzwerkautomatisierung und Source of Truth</span></label>
+        <label><input type="radio" name="topic" value="ai"><span data-i18n="topic.ai">AI-gestütztes Engineering</span></label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="contact-name" data-i18n="drawer.name">Ihr Name</label>
+      <input id="contact-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" aria-describedby="contact-name-error">
+      <p class="field-error" id="contact-name-error" hidden></p>
+    </div>
+
+    <div class="field">
+      <label for="contact-message" data-i18n="drawer.message">Worum geht es?</label>
+      <textarea id="contact-message" name="message" rows="5" required minlength="20" maxlength="1500" aria-describedby="contact-message-hint contact-message-error"></textarea>
+      <p class="field-hint" id="contact-message-hint" data-i18n="drawer.hint">Ein paar Sätze genügen, mindestens 20 Zeichen.</p>
+      <p class="field-error" id="contact-message-error" hidden></p>
+    </div>
+
+    <section class="preview" aria-labelledby="preview-title">
+      <h3 id="preview-title" data-i18n="drawer.preview">Vorschau</h3>
+      <dl class="preview-meta">
+        <div><dt data-i18n="drawer.to">An</dt><dd>info@teddschreiner.de</dd></div>
+        <div><dt data-i18n="drawer.subject">Betreff</dt><dd id="preview-subject"></dd></div>
+      </dl>
+      <pre class="preview-body" id="preview-body"></pre>
+    </section>
+
+    <footer class="drawer-actions">
+      <a class="btn btn-primary" id="contact-mailto" href="mailto:info@teddschreiner.de"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span data-i18n="drawer.open">Im E-Mail-Programm öffnen</span></a>
+      <button class="btn" type="button" data-copy-email><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="contact.copy">Adresse kopieren</span></button>
+      <span class="copy-status" role="status" aria-live="polite" data-copy-status></span>
+    </footer>
+  </form>
+</dialog>
+
+</body>
+</html>

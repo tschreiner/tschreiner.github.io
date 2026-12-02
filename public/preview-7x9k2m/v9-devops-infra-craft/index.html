@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex">
+<title>Tedd Schreiner · DevOps Engineer</title>
+<meta name="description" content="Tedd Schreiner, DevOps Engineer: AWS-Infrastruktur, CI/CD und Automatisierung. Leistungen, Praxisbeispiele, Werdegang und ein interaktives Schnittbild von Packet bis Pod.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23080b10'/%3E%3Cpath d='M12 5l7 3.5-7 3.5-7-3.5z' fill='%2360a5fa'/%3E%3Cpath d='M5 12.5l7 3.5 7-3.5M5 16l7 3.5 7-3.5' fill='none' stroke='%23eef2f8' stroke-width='1.4'/%3E%3C/svg%3E">
+<script>
+/* Runs before first paint: restore theme and language, keep Prism manual. */
+(function () {
+  var d = document.documentElement;
+  try {
+    var t = localStorage.getItem('ts_p9_theme');
+    var l = localStorage.getItem('ts_p9_lang');
+    if (t === 'light' || t === 'dark') { d.setAttribute('data-theme', t); }
+    if (l === 'en' || l === 'de') { d.lang = l; }
+  } catch (e) { /* storage unavailable: defaults stay */ }
+  window.Prism = { manual: true };
+})();
+</script>
+<link rel="stylesheet" href="styles.css">
+<script defer src="vendor/rough.js"></script>
+<script defer src="vendor/prism-core.min.js" data-manual></script>
+<script defer src="vendor/prism-bash.min.js"></script>
+<script defer src="vendor/prism-shell-session.min.js"></script>
+<script defer src="vendor/prism-yaml.min.js"></script>
+<script defer src="vendor/prism-hcl.min.js"></script>
+<script defer src="vendor/prism-json.min.js"></script>
+<script defer src="vendor/prism-ini.min.js"></script>
+<script defer src="vendor/prism-promql.min.js"></script>
+<script defer src="vendor/prism-sql.min.js"></script>
+<script defer src="vendor/prism-diff.min.js"></script>
+<script defer src="data.js"></script>
+<script defer src="profile.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.500 10.500z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3.500 7.500l8.500 6 8.500-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-symptom" viewBox="0 0 24 24"><path d="M12 4.500l8.500 14.500h-17z"/><path d="M12 10v4.500M12 17v.2"/></symbol>
+  <symbol id="i-cause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4"/><circle cx="12" cy="12" r="1.200"/></symbol>
+  <symbol id="i-fix" viewBox="0 0 24 24"><path d="M14.500 6.500a4 4 0 0 0-5.200 5.200L4 17l3 3 5.300-5.300a4 4 0 0 0 5.200-5.200l-2.600 2.600-2.400-.6-.6-2.400z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.500 16.500v-5a5.500 5.500 0 0 1 11 0v5l1.500 2h-14z"/><path d="M10 20.500a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4M4 16l8 4 8-4"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M11 7H6.500A1.500 1.500 0 0 0 5 8.500v9A1.500 1.500 0 0 0 6.500 19h9a1.500 1.500 0 0 0 1.500-1.500V13"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4.500h10V9"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14.500h10V20H7z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
+</svg>
+
+<a class="skip" href="#main" data-t="skip">Zum Inhalt springen</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top">
+      <svg class="i brand-mark" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg>
+      <span class="brand-name">Tedd Schreiner</span>
+    </a>
+    <nav class="nav" aria-label="Seite" data-t-aria="gSection">
+      <a href="#profil" data-t="navProfile">Profil</a>
+      <a href="#leistungen" data-t="navServices">Leistungen</a>
+      <a href="#schnittbild" data-t="navStage">Schnittbild</a>
+      <a href="#praxis" data-t="navCases">Praxis</a>
+      <a href="#werdegang" data-t="navCareer">Werdegang</a>
+      <a href="#kontakt" data-t="navContact">Kontakt</a>
+    </nav>
+    <div class="tools">
+      <button class="tool tool-jump" id="open-palette" type="button" aria-haspopup="dialog" aria-label="Schnellsprung öffnen" data-t-aria="jumpAria">
+        <svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+        <span class="tool-text" data-t="jump">Springen zu</span>
+        <kbd id="kbd-hint">Strg K</kbd>
+      </button>
+      <button class="tool tool-lang" id="lang-toggle" type="button" aria-label="Sprache wechseln" data-t-aria="langAria">
+        <span data-lang="de">DE</span><span class="tool-sep" aria-hidden="true">/</span><span data-lang="en">EN</span>
+      </button>
+      <button class="tool tool-theme" id="theme-toggle" type="button" aria-label="Farbschema wechseln" data-t-aria="themeAria">
+        <svg class="i i-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>
+        <svg class="i i-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="hero" id="profil" aria-labelledby="hero-h">
+    <div class="wrap hero-grid">
+      <h1 class="hero-h1" id="hero-h"><span data-t="heroName">Tedd Schreiner</span> <span data-t="heroRole">DevOps Engineer</span></h1>
+      <p class="hero-lead" data-t="heroLead">Infrastruktur, Automation und ruhiger Betrieb.</p>
+      <figure class="hero-photo">
+        <img id="hero-img" src="/images/tedd-schreiner-hero.jpg" width="1600" height="1600" alt="Portrait von Tedd Schreiner auf einer Treppe" loading="eager" fetchpriority="high" decoding="async">
+      </figure>
+      <div class="hero-copy">
+        <p class="hero-intro" data-t="heroIntro">Ich bin Tedd. Als DevOps Engineer baue und betreibe ich AWS-Infrastruktur, CI/CD-Pipelines und Automatisierungen für verlässliche Deployments, ITSM und Netzwerke.</p>
+        <p class="hero-intro hero-intro-2" data-t="heroIntro2">Mich interessieren Systeme, in denen gute Daten, klare Abläufe und ruhiger Betrieb zusammenkommen.</p>
+        <p class="print-only cv-contact">info@teddschreiner.de, teddschreiner.de, linkedin.com/in/teddschreiner</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#werdegang" data-t="heroCareer">Zum Werdegang</a>
+          <a class="btn" href="#kontakt" data-t="heroContact">Kontakt aufnehmen</a>
+        </div>
+        <a class="hero-bridge" href="#schnittbild">
+          <svg class="i" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg>
+          <span data-t="heroBridge">Technische Spielerei: Packet to Pod im Schnittbild</span>
+        </a>
+      </div>
+      <dl class="facts" id="facts" aria-label="Kurzprofil" data-t-aria="factsAria"></dl>
+    </div>
+  </section>
+
+  <section class="sec" id="leistungen" aria-labelledby="sv-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="sv-h" data-t="svTitle">Leistungen und Kompetenzen</h2>
+        <p data-t="svSub">Was ich in einem Team übernehme und womit ich dabei arbeite.</p>
+      </header>
+      <ul class="areas" id="areas"></ul>
+    </div>
+  </section>
+
+  <section class="sec bench" id="schnittbild" aria-labelledby="bench-h">
+    <div class="wrap">
+      <header class="sec-head bench-head">
+        <h2 id="bench-h"><span data-t="benchTitle">Wie ich Systeme denke</span> <span class="bench-sub" data-t="benchSub">Packet to Pod im Schnittbild</span></h2>
+        <p data-t="benchIntro">Eine technische Spielerei mit ernstem Kern: Eine Anfrage läuft durch die fünf Ebenen eines Referenzmodells, von der Edge bis zur Datenbank. Vier Befunde zeigen, wie ich Fehler eingrenze: Symptom, Messung, Ursache, Fix.</p>
+        <p class="bench-note"><span class="chip chip-accent" data-t="benchKind">Interaktive Referenzarchitektur</span> <span data-t="benchNote">Illustrativ: Adressen aus Dokumentationsbereichen, Ausgaben offline verfasst, kein reales System.</span></p>
+      </header>
+
+      <div class="bench-bar" id="bench-bar">
+        <div class="bar-group" role="group" aria-labelledby="scen-l">
+          <span class="bar-l" id="scen-l" data-t="scenario">Szenario</span>
+          <div class="scen-list" id="scen-list"></div>
+        </div>
+        <div class="bar-group bar-lens" role="group" aria-labelledby="lens-l">
+          <span class="bar-l" id="lens-l" data-t="lens">Linse</span>
+          <div class="seg" id="lens-list"></div>
+        </div>
+      </div>
+
+      <div class="bench-grid">
+        <div class="stage-col">
+          <figure class="stage" id="stage">
+            <div class="stage-top">
+              <span class="stage-cap" data-t="stageCap">ref-eks · eu-central-1 · illustrativ</span>
+              <div class="seg seg-tilt" id="tilt" role="group" aria-label="Ansicht" data-t-aria="view">
+                <button type="button" data-tilt="1" data-t="tiltAxo" aria-pressed="true">Axonometrie</button>
+                <button type="button" data-tilt="0" data-t="tiltFlat" aria-pressed="false">Schnitt</button>
+              </div>
+            </div>
+            <div class="canvas" id="canvas">
+              <svg class="geo" id="geo" aria-hidden="true" focusable="false"></svg>
+              <div class="labels" id="labels" role="group" aria-label="Ebenen" data-t-aria="layers"></div>
+              <svg class="marks" id="marks" aria-hidden="true" focusable="false"></svg>
+            </div>
+            <figcaption class="sr-only" data-t="stageAlt"></figcaption>
+          </figure>
+        </div>
+        <div class="side-col">
+          <article class="card finding" id="finding"></article>
+          <section class="card inspector" id="inspector" aria-live="off"></section>
+        </div>
+      </div>
+
+      <section class="dossier" id="dossier" hidden></section>
+
+      <details class="deep" id="arbeitsweise">
+        <summary><h3 data-t="prTitle">Arbeitsweise</h3><span class="deep-sub" data-t="prSub">Fünf Haltungen, jede mit einer Konsequenz in der Architektur.</span></summary>
+        <ul class="principles" id="principles"></ul>
+      </details>
+      <details class="deep" id="ebenen">
+        <summary><h3 data-t="dpTitle">Wo ich zuerst hinschaue</h3><span class="deep-sub" data-t="dpSub">Je Ebene eine Frage und die ersten Handgriffe, bevor ein Dashboard geöffnet wird.</span></summary>
+        <ol class="depth" id="depth"></ol>
+      </details>
+    </div>
+  </section>
+
+  <section class="sec" id="praxis" aria-labelledby="cs-h">
+    <div class="wrap">
+      <header class="sec-head">
+        <h2 id="cs-h" data-t="csTitle">Aus der Praxis</h2>
+        <p data-t="csSub">Drei Fallstudien aus meiner Arbeit, bewusst anonymisiert: ohne Namen, ohne interne Systeme und ohne Zahlen, die sich nicht öffentlich belegen lassen.</p>
+      </header>
+      <div class="case-pick" id="case-pick" role="group" aria-label="Fallstudie wählen" data-t-aria="csPick"></div>
+      <div class="cases" id="cases"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="werdegang" aria-labelledby="cv-h">
+    <div class="wrap">
+      <header class="sec-head sec-head-row">
+        <div class="sec-head-text">
+          <h2 id="cv-h" data-t="cvTitle">Werdegang</h2>
+          <p data-t="cvSub">Von der Softwareentwicklung über Systemadministration zu Infrastruktur, DevOps und Automatisierung.</p>
+        </div>
+        <button class="btn" id="print-cv" type="button" data-act="print">
+          <svg class="i" aria-hidden="true" focusable="false"><use href="#i-print"/></svg>
+          <span data-t="cvPrint">Lebenslauf drucken oder als PDF sichern</span>
+        </button>
+      </header>
+      <div class="story">
+        <h3 data-t="cvBackground">Hintergrund</h3>
+        <div class="story-text" id="story"></div>
+      </div>
+      <h3 class="sub-h" id="st-h" data-t="cvStations">Stationen</h3>
+      <ol class="stations" id="stations" aria-labelledby="st-h"></ol>
+      <div class="cv-extra">
+        <div>
+          <h3 class="sub-h" id="edu-h" data-t="cvEdu">Ausbildung und Zertifikate</h3>
+          <ul class="cv-list" id="edu" aria-labelledby="edu-h"></ul>
+        </div>
+        <div>
+          <h3 class="sub-h" id="lang-h" data-t="cvLang">Sprachen</h3>
+          <ul class="cv-list" id="langs" aria-labelledby="lang-h"></ul>
+        </div>
+      </div>
+      <div class="drk" id="drk"></div>
+    </div>
+  </section>
+
+  <section class="sec sec-contact" id="kontakt" aria-labelledby="ct-sec-h">
+    <div class="wrap contact-in">
+      <div>
+        <h2 id="ct-sec-h" data-t="ctTitle">Direkter Kontakt</h2>
+        <p class="contact-text" data-t="ctText">Für einen fachlichen Austausch zu Plattform, Automatisierung, Netzwerk oder Betrieb erreichen Sie mich am schnellsten per E-Mail. Eine kurze Nachricht mit etwas Kontext genügt.</p>
+      </div>
+      <div class="contact-card">
+        <a class="contact-mail" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+        <div class="contact-actions">
+          <button class="btn btn-primary" id="open-contact" type="button" aria-haspopup="dialog">
+            <svg class="i" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
+            <span data-t="ctOpen">Nachricht vorbereiten</span>
+          </button>
+          <button class="btn" id="copy-mail" type="button">
+            <svg class="i" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>
+            <span data-t="ctCopy">Adresse kopieren</span>
+          </button>
+          <span class="ct-status" id="copy-status" role="status"></span>
+        </div>
+        <ul class="contact-links" id="contact-links" aria-label="Profile" data-t-aria="ctProfiles"></ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-id">Tedd Schreiner · DevOps Engineer</p>
+    <ul class="foot-links" aria-label="Rechtliches" data-t-aria="footLegal">
+      <li><button class="foot-btn" type="button" data-act="legal" data-v="imprint" aria-haspopup="dialog" data-t="footImprint">Impressum</button></li>
+      <li><button class="foot-btn" type="button" data-act="legal" data-v="privacy" aria-haspopup="dialog" data-t="footPrivacy">Datenschutz</button></li>
+    </ul>
+    <p class="foot-note"><span data-t="footNote">Prototyp 9. Das Schnittbild ist ein Referenzmodell: Snippets, Adressen und Ausgaben sind illustrativ.</span> <span data-t="footFonts">Schrift: Atkinson Hyperlegible Next und Mono, lokal eingebunden.</span></p>
+  </div>
+</footer>
+
+<dialog class="dlg palette" id="palette" aria-labelledby="pal-h">
+  <h2 class="sr-only" id="pal-h" data-t="palTitle">Schnellsprung</h2>
+  <div class="pal-field">
+    <svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+    <input id="pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-labelledby="pal-h" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Abschnitt, Fallstudie, Ebene oder Befund" data-t-ph="palPlaceholder">
+    <button class="icon-btn" type="button" data-close aria-label="Schließen" data-t-aria="close">
+      <svg class="i" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+    </button>
+  </div>
+  <ul class="pal-list" id="pal-list" role="listbox" aria-labelledby="pal-h"></ul>
+  <p class="pal-empty" id="pal-empty" hidden data-t="palEmpty">Kein Treffer.</p>
+  <p class="pal-hint" data-t="palHint">Pfeiltasten wählen, Enter springt, Esc schließt.</p>
+</dialog>
+
+<dialog class="dlg contact-dlg" id="contact-dialog" aria-labelledby="ct-h">
+  <form id="ct-form" novalidate>
+    <header class="dlg-head">
+      <h2 id="ct-h" data-t="ctOpen">Nachricht vorbereiten</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Schließen" data-t-aria="close">
+        <svg class="i" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+      </button>
+    </header>
+    <p class="ct-nothing" data-t="ctNothing">Es wird nichts übertragen. Die Nachricht entsteht erst in Ihrem Mailprogramm.</p>
+    <div class="ct-grid">
+      <div class="ct-fields">
+        <div class="field">
+          <label for="ct-topic" data-t="ctTopic">Thema</label>
+          <select id="ct-topic"></select>
+        </div>
+        <div class="field">
+          <label for="ct-name" data-t="ctName">Name (optional)</label>
+          <input id="ct-name" type="text" autocomplete="name" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="ct-msg" data-t="ctMsg">Nachricht</label>
+          <textarea id="ct-msg" rows="6" maxlength="1200" required aria-describedby="ct-msg-hint ct-msg-err"></textarea>
+          <p class="hint" id="ct-msg-hint"><span data-t="ctMsgHint">Mindestens 20 Zeichen, höchstens 1200.</span> <span class="ct-count" id="ct-count">0 / 1200</span></p>
+          <p class="err" id="ct-msg-err" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="ct-preview">
+        <h3 data-t="ctPreview">Vorschau</h3>
+        <output id="ct-preview" for="ct-topic ct-name ct-msg"></output>
+      </div>
+    </div>
+    <footer class="dlg-foot">
+      <a class="btn btn-primary" id="ct-send" href="mailto:info@teddschreiner.de" aria-disabled="true">
+        <svg class="i" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>
+        <span data-t="ctSend">Im Mailprogramm öffnen</span>
+      </a>
+      <button class="btn" id="ct-copy" type="button">
+        <svg class="i" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg>
+        <span data-t="ctCopy">Adresse kopieren</span>
+      </button>
+      <span class="ct-status" id="ct-status" role="status"></span>
+    </footer>
+  </form>
+</dialog>
+
+<dialog class="dlg legal-dlg" id="legal-dialog" aria-labelledby="lg-h">
+  <header class="dlg-head lg-head">
+    <h2 id="lg-h">Impressum</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Schließen" data-t-aria="close">
+      <svg class="i" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+    </button>
+  </header>
+  <div class="lg-body" id="lg-body"></div>
+</dialog>
+
+<div class="sr-only" id="live" aria-live="polite"></div>
+<noscript><p class="noscript">Leistungen, Praxisbeispiele, Werdegang und das Schnittbild werden per JavaScript aufgebaut. Kontakt: info@teddschreiner.de</p></noscript>
+
+</body>
+</html>
