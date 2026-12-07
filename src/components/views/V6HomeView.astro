@@ -2,6 +2,7 @@
 import { ATTACHMENT_ACCEPT } from '@lib/contact-attachments';
 import { withLocalePath, type Locale } from '@lib/i18n';
 import { getV6Data, projectPath } from '@lib/v6-data';
+import { iconSvg } from '@lib/v6-icons';
 import { V6_UI } from '@lib/v6-ui';
 
 interface Props {
@@ -12,31 +13,106 @@ const { locale } = Astro.props;
 const data = await getV6Data();
 const u = V6_UI[locale];
 const home = data.home[locale];
+const system = data.system[locale];
+const clusters = data.skillClusters[locale];
 const work = data.work[locale];
 const career = data.career[locale];
 const contact = data.contact[locale];
 const privacyHref = withLocalePath(locale, '/datenschutz/');
+
+const NODE_LAYOUT = [
+  { x: -0.69, y: -0.39 },
+  { x: 0.63, y: -0.45 },
+  { x: 0.78, y: 0.24 },
+  { x: 0.04, y: 0.63 },
+  { x: -0.78, y: 0.27 },
+];
+const points = NODE_LAYOUT.map((node) => [50 + node.x * 42, 50 + node.y * 42]);
+const polygon = (count: number, radius: number, rotation: number) =>
+  Array.from({ length: count }, (_, index) => {
+    const angle = rotation + (index / count) * Math.PI * 2;
+    return `${(50 + Math.cos(angle) * radius).toFixed(2)},${(50 + Math.sin(angle) * radius).toFixed(2)}`;
+  }).join(' ');
+const arcPaths: Array<{ id: string; d: string }> = [];
+for (let a = 0; a < points.length; a += 1) {
+  for (let b = a + 1; b < points.length; b += 1) {
+    const mx = (points[a][0] + points[b][0]) / 2;
+    const my = (points[a][1] + points[b][1]) / 2;
+    const length = Math.hypot(mx - 50, my - 50) || 1;
+    const cx = mx + ((mx - 50) / length) * 9;
+    const cy = my + ((my - 50) / length) * 9;
+    arcPaths.push({
+      id: `${a}-${b}`,
+      d: `M${points[a][0].toFixed(2)} ${points[a][1].toFixed(2)} Q${cx.toFixed(2)} ${cy.toFixed(2)} ${points[b][0].toFixed(2)} ${points[b][1].toFixed(2)}`,
+    });
+  }
+}
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <div class="view" data-view="home">
-  <!-- Semantic SSR content for crawlers, SEO, and No-JS browsers; hydrated into the 5-act interactive studio by v6-chrome.ts + v6-home.ts -->
-  <section class="chapter chapter-intro" id="intro" aria-labelledby="intro-title">
+  <!-- Act 01 (#intro) is rendered once in SSR and preserved across hydration (no hero DOM replacement / LCP reset) -->
+  <section class="chapter chapter-intro" id="intro" data-chapter="intro" aria-labelledby="intro-title">
     <div class="wrap">
       <div class="hero">
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-num">01</span><span>{data.site.name}</span></p>
-          <h1 class="hero-title" id="intro-title">{home.titleLines.join(' ')}</h1>
+          <h1 class="hero-title" id="intro-title" data-chapter-title tabindex="-1">
+            {home.titleLines.map((line, lineIdx) => (
+              <>
+                <span class="line">
+                  {line.split(/\s+/).map((word, wordIdx, arr) => (
+                    <>
+                      <span class="w"><span class="wi">{word}</span></span>{wordIdx < arr.length - 1 ? ' ' : ''}
+                    </>
+                  ))}
+                </span>
+                {lineIdx < home.titleLines.length - 1 ? ' ' : ''}
+              </>
+            ))}
+          </h1>
           <p class="hero-intro">{home.intro}</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#work">{home.work}</a>
-            <a class="btn" href="#contact">{home.contact}</a>
+            <a class="btn btn-primary" data-magnetic href="#work">
+              {home.work}
+              <Fragment set:html={iconSvg('arrow-right')} />
+            </a>
+            <a class="btn" data-magnetic href="#contact">{home.contact}</a>
           </div>
         </div>
         <div class="hero-visual">
+          <div class="hero-gl" data-gl-anchor="intro" aria-hidden="true"></div>
+          <div class="hero-fallback" aria-hidden="true">
+            <svg class="lattice-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+              <ellipse class="l-hair" cx="50" cy="50" rx="45" ry="15" transform="rotate(-18 50 50)" />
+              <ellipse class="l-hair" cx="50" cy="50" rx="46" ry="11" transform="rotate(34 50 50)" />
+              <ellipse class="l-hair" cx="50" cy="50" rx="43" ry="30" transform="rotate(72 50 50)" />
+              <polygon class="l-hair" points={polygon(5, 31, -Math.PI / 2)} />
+              <polygon class="l-hair" points={polygon(10, 21, 0.2)} />
+              {arcPaths.map((arc) => (
+                <path class="l-arc" data-arc={arc.id} d={arc.d} />
+              ))}
+              <polygon class="l-core" points={polygon(6, 12, Math.PI / 6)} />
+              <polygon class="l-hair" points={polygon(3, 12, Math.PI / 6)} />
+              <polygon class="l-hair" points={polygon(3, 12, Math.PI / 6 + Math.PI)} />
+              {points.map((point, index) => (
+                <rect
+                  class="l-node"
+                  data-fnode={index}
+                  x={(point[0] - 1.6).toFixed(2)}
+                  y={(point[1] - 1.6).toFixed(2)}
+                  width="3.2"
+                  height="3.2"
+                  transform={`rotate(45 ${point[0].toFixed(2)} ${point[1].toFixed(2)})`}
+                />
+              ))}
+            </svg>
+          </div>
           <figure class="hero-plate">
             <div class="plate-frame">
               <img
                 class="plate-img"
+                data-parallax
                 src={data.images.hero.src}
                 alt={home.portraitAlt}
                 width={data.images.hero.w}
@@ -45,7 +121,7 @@ const privacyHref = withLocalePath(locale, '/datenschutz/');
                 fetchpriority="high"
               />
             </div>
-            <figcaption class="plate-cap"><span>01</span><span>{u.hero.plate}</span></figcaption>
+            <figcaption class="plate-cap" data-mask-cap="hero"><span>01</span><span>{u.hero.plate}</span></figcaption>
           </figure>
         </div>
       </div>
@@ -57,120 +133,187 @@ const privacyHref = withLocalePath(locale, '/datenschutz/');
           </div>
         ))}
       </dl>
+      <a class="scroll-cue" href="#system">
+        <Fragment set:html={iconSvg('arrow-down')} />
+        {u.hero.scroll}
+      </a>
     </div>
   </section>
 
-  <section class="chapter chapter-work" id="work" aria-labelledby="work-title-ssr">
-    <div class="wrap">
-      <header class="chapter-head">
-        <p class="eyebrow"><span class="eyebrow-num">03</span><span>{u.chapters.work}</span></p>
-        <h2 class="chapter-title" id="work-title-ssr">{work.title}</h2>
-        <p class="lede">{work.lede}</p>
-      </header>
-      <ol class="leverage-list">
-        {data.projects.map((project, index) => {
-          const p = project[locale];
-          return (
+  <!-- Acts 02-05 SSR content for crawlers and No-JS browsers; upgraded in-place by v6-home.ts -->
+  <div data-home-dynamic>
+    <section class="chapter chapter-system" id="system" data-chapter="system" aria-labelledby="system-title">
+      <div class="wrap">
+        <header class="chapter-head">
+          <p class="eyebrow"><span class="eyebrow-num">02</span><span>{u.chapters.system}</span></p>
+          <h2 class="chapter-title" id="system-title" data-chapter-title tabindex="-1">{system.title}</h2>
+          <p class="lede">{system.lede}</p>
+        </header>
+        <ol class="leverage-list">
+          {clusters.map((cluster, index) => (
             <li class="leverage-card">
-              <span class="label">0{index + 1}</span>
-              <h3>{p.title}</h3>
-              <p>{p.description}</p>
-              <a class="proof-link" href={projectPath(locale, project.slug)}>{u.work.openPage}</a>
+              <span class="label" aria-hidden="true">{pad(index + 1)}</span>
+              <h3>{cluster.title}</h3>
+              <p>{cluster.note}</p>
+              <ul class="chips">
+                {cluster.items.map((item) => (
+                  <li class="chip">{item}</li>
+                ))}
+              </ul>
             </li>
-          );
-        })}
-      </ol>
-    </div>
-  </section>
-
-  <section class="chapter chapter-career" id="career" aria-labelledby="career-title-ssr">
-    <div class="wrap">
-      <header class="chapter-head">
-        <p class="eyebrow"><span class="eyebrow-num">04</span><span>{u.chapters.career}</span></p>
-        <h2 class="chapter-title" id="career-title-ssr">{career.title}</h2>
-        <p class="lede">{career.lede}</p>
-      </header>
-      <ol class="station-list">
-        {data.experience.map((station) => {
-          const s = station[locale];
-          return (
-            <li class="station" id={`station-${station.key}`}>
-              <div class="station-side">
-                <p class="station-period">{station.startDate} – {station.endDate ?? u.career.present}</p>
-              </div>
-              <div class="station-main">
-                <h3 class="station-role">{s.role}</h3>
-                <p class="station-company">{s.company} · {s.location}</p>
-                <p class="station-summary">{s.summary}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  </section>
-
-  <section class="chapter chapter-contact" id="contact" aria-labelledby="contact-title-ssr">
-    <div class="wrap">
-      <header class="chapter-head">
-        <p class="eyebrow"><span class="eyebrow-num">05</span><span>{u.chapters.contact}</span></p>
-        <h2 class="chapter-title" id="contact-title-ssr">{contact.title}</h2>
-        <p class="lede">{contact.invitation}</p>
-      </header>
-      <div class="direct">
-        <div class="direct-block">
-          <p class="label">{contact.direct}</p>
-          <div class="direct-mail">
-            <a href={`mailto:${data.site.email}`}>{data.site.email}</a>
+          ))}
+        </ol>
+        <div class="leverage">
+          <div class="leverage-head">
+            <p class="label">{system.leverageLabel}</p>
+            <h3 class="leverage-title">{system.leverageTitle}</h3>
           </div>
+          <ol class="leverage-list">
+            {data.leverage.map((entry, index) => {
+              const copy = entry[locale];
+              const project =
+                entry.proof.type === 'case' ? data.projects.find((p) => p.key === entry.proof.key) : undefined;
+              const station =
+                entry.proof.type === 'station' ? data.experience.find((s) => s.key === entry.proof.key) : undefined;
+              return (
+                <li class="leverage-card">
+                  <span class="label" aria-hidden="true">{pad(index + 1)}</span>
+                  <h4>{copy.title}</h4>
+                  <p>{copy.text}</p>
+                  {project && (
+                    <a class="proof-link" href={projectPath(locale, project.slug)}>
+                      <Fragment set:html={iconSvg('file-text')} />
+                      <span><span class="proof-kind">{u.system.proofCase}</span>{project[locale].title}</span>
+                      <Fragment set:html={iconSvg('arrow-right')} />
+                    </a>
+                  )}
+                  {station && (
+                    <a class="proof-link" href={`#station-${station.key}`}>
+                      <Fragment set:html={iconSvg('briefcase')} />
+                      <span><span class="proof-kind">{u.system.proofStation}</span>{station[locale].company}</span>
+                      <Fragment set:html={iconSvg('arrow-right')} />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
-      <form class="form" action="/api/contact" method="post" enctype="multipart/form-data" aria-labelledby="compose-title-ssr">
-        <label class="form-honeypot" aria-hidden="true">
-          Website
-          <input type="text" name="website" tabindex="-1" autocomplete="off" />
-        </label>
-        <input type="hidden" name="locale" value={locale} />
-        <h3 class="form-title" id="compose-title-ssr">{u.contact.compose}</h3>
-        <div class="form-row">
-          <div class="field">
-            <label for="ssr-name"><span>{contact.name}</span><span class="req">{u.contact.required}</span></label>
-            <input id="ssr-name" name="name" type="text" autocomplete="name" maxlength="120" required />
-          </div>
-          <div class="field">
-            <label for="ssr-email"><span>{contact.email}</span><span class="req">{u.contact.required}</span></label>
-            <input id="ssr-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="180" required />
+    </section>
+
+    <section class="chapter chapter-work" id="work" data-chapter="work" aria-labelledby="work-title-ssr">
+      <div class="wrap">
+        <header class="chapter-head">
+          <p class="eyebrow"><span class="eyebrow-num">03</span><span>{u.chapters.work}</span></p>
+          <h2 class="chapter-title" id="work-title-ssr">{work.title}</h2>
+          <p class="lede">{work.lede}</p>
+        </header>
+        <ol class="leverage-list">
+          {data.projects.map((project, index) => {
+            const p = project[locale];
+            return (
+              <li class="leverage-card">
+                <span class="label">0{index + 1}</span>
+                <h3>{p.title}</h3>
+                <p>{p.description}</p>
+                <a class="proof-link" href={projectPath(locale, project.slug)}>{u.work.openPage}</a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+
+    <section class="chapter chapter-career" id="career" data-chapter="career" aria-labelledby="career-title-ssr">
+      <div class="wrap">
+        <header class="chapter-head">
+          <p class="eyebrow"><span class="eyebrow-num">04</span><span>{u.chapters.career}</span></p>
+          <h2 class="chapter-title" id="career-title-ssr">{career.title}</h2>
+          <p class="lede">{career.lede}</p>
+        </header>
+        <ol class="station-list">
+          {data.experience.map((station) => {
+            const s = station[locale];
+            return (
+              <li class="station" id={`station-${station.key}`}>
+                <div class="station-side">
+                  <p class="station-period">{station.startDate} – {station.endDate ?? u.career.present}</p>
+                </div>
+                <div class="station-main">
+                  <h3 class="station-role">{s.role}</h3>
+                  <p class="station-company">{s.company} · {s.location}</p>
+                  <p class="station-summary">{s.summary}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+
+    <section class="chapter chapter-contact" id="contact" data-chapter="contact" aria-labelledby="contact-title-ssr">
+      <div class="wrap">
+        <header class="chapter-head">
+          <p class="eyebrow"><span class="eyebrow-num">05</span><span>{u.chapters.contact}</span></p>
+          <h2 class="chapter-title" id="contact-title-ssr">{contact.title}</h2>
+          <p class="lede">{contact.invitation}</p>
+        </header>
+        <div class="direct">
+          <div class="direct-block">
+            <p class="label">{contact.direct}</p>
+            <div class="direct-mail">
+              <a href={`mailto:${data.site.email}`}>{data.site.email}</a>
+            </div>
           </div>
         </div>
-        <div class="form-row">
-          <div class="field">
-            <label for="ssr-org"><span>{contact.organization}</span><span class="req">{u.contact.optional}</span></label>
-            <input id="ssr-org" name="organization" type="text" autocomplete="organization" maxlength="160" />
-          </div>
-          <div class="field">
-            <label for="ssr-subject"><span>{contact.subject}</span><span class="req">{u.contact.required}</span></label>
-            <input id="ssr-subject" name="subject" type="text" maxlength="180" required />
-          </div>
-        </div>
-        <div class="field">
-          <label for="ssr-message"><span>{contact.message}</span><span class="req">{u.contact.required}</span></label>
-          <textarea id="ssr-message" name="message" rows="7" maxlength="4000" required></textarea>
-        </div>
-        <div class="field field-file">
-          <label for="ssr-attachments"><span>{u.contact.files}</span><span class="req">{u.contact.optional}</span></label>
-          <input id="ssr-attachments" type="file" name="attachments" multiple accept={ATTACHMENT_ACCEPT} />
-          <p class="field-hint">{u.contact.filesHint}</p>
-        </div>
-        <div class="field field-checkbox">
-          <label class="form-checkbox" for="ssr-privacy">
-            <input id="ssr-privacy" type="checkbox" name="privacy" value="accepted" required />
-            <span>{u.contact.privacy} <a href={privacyHref}>{contact.privacyLabel}</a></span>
+        <form class="form" action="/api/contact" method="post" enctype="multipart/form-data" aria-labelledby="compose-title-ssr">
+          <label class="form-honeypot" aria-hidden="true">
+            Website
+            <input type="text" name="website" tabindex="-1" autocomplete="off" />
           </label>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">{u.contact.submit}</button>
-        </div>
-      </form>
-    </div>
-  </section>
+          <input type="hidden" name="locale" value={locale} />
+          <h3 class="form-title" id="compose-title-ssr">{u.contact.compose}</h3>
+          <div class="form-row">
+            <div class="field">
+              <label for="ssr-name"><span>{contact.name}</span><span class="req">{u.contact.required}</span></label>
+              <input id="ssr-name" name="name" type="text" autocomplete="name" maxlength="120" required />
+            </div>
+            <div class="field">
+              <label for="ssr-email"><span>{contact.email}</span><span class="req">{u.contact.required}</span></label>
+              <input id="ssr-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="180" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="ssr-org"><span>{contact.organization}</span><span class="req">{u.contact.optional}</span></label>
+              <input id="ssr-org" name="organization" type="text" autocomplete="organization" maxlength="160" />
+            </div>
+            <div class="field">
+              <label for="ssr-subject"><span>{contact.subject}</span><span class="req">{u.contact.required}</span></label>
+              <input id="ssr-subject" name="subject" type="text" maxlength="180" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ssr-message"><span>{contact.message}</span><span class="req">{u.contact.required}</span></label>
+            <textarea id="ssr-message" name="message" rows="7" maxlength="4000" required></textarea>
+          </div>
+          <div class="field field-file">
+            <label for="ssr-attachments"><span>{u.contact.files}</span><span class="req">{u.contact.optional}</span></label>
+            <input id="ssr-attachments" type="file" name="attachments" multiple accept={ATTACHMENT_ACCEPT} />
+            <p class="field-hint">{u.contact.filesHint}</p>
+          </div>
+          <div class="field field-checkbox">
+            <label class="form-checkbox" for="ssr-privacy">
+              <input id="ssr-privacy" type="checkbox" name="privacy" value="accepted" required />
+              <span>{u.contact.privacy} <a href={privacyHref}>{contact.privacyLabel}</a></span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{u.contact.submit}</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
 </div>

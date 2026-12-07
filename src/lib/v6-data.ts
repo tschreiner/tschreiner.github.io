@@ -463,7 +463,10 @@ export async function getV6Data() {
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
     })
     .map((deEntry) => {
-      const enEntry = projectEnByKey.get(deEntry.data.translationKey) ?? deEntry;
+      const enEntry = projectEnByKey.get(deEntry.data.translationKey);
+      if (!enEntry) {
+        throw new Error(`Missing English project translation for translationKey "${deEntry.data.translationKey}".`);
+      }
       const toLocale = (entry: (typeof projectsDe)[number] | (typeof projectsEn)[number]): V6ProjectLocale => ({
         title: entry.data.title,
         category: entry.data.category,
@@ -496,8 +499,15 @@ export async function getV6Data() {
   );
 
   const experience: V6Experience[] = expDe.map((deEntry) => {
-    const enEntry = expEnByKey.get(deEntry.data.translationKey) ?? deEntry;
     const key = deEntry.data.translationKey;
+    const enEntry = expEnByKey.get(key);
+    if (!enEntry) {
+      throw new Error(`Missing English experience translation for translationKey "${key}".`);
+    }
+    const logo = EXPERIENCE_LOGOS[key];
+    if (!logo) {
+      throw new Error(`Missing logo metadata in EXPERIENCE_LOGOS for station "${key}".`);
+    }
     const toLocale = (entry: typeof deEntry): V6ExperienceLocale => ({
       role: entry.data.role,
       company: entry.data.company,
@@ -511,13 +521,7 @@ export async function getV6Data() {
       startDate: deEntry.data.startDate,
       endDate: deEntry.data.endDate ?? null,
       current: deEntry.data.current,
-      logo: EXPERIENCE_LOGOS[key] ?? {
-        src: 'eos-technology-solutions.svg',
-        alt: `${deEntry.data.company} Logo`,
-        plate: 'light',
-        w: 120,
-        h: 40,
-      },
+      logo,
       de: toLocale(deEntry),
       en: toLocale(enEntry),
     };
@@ -552,6 +556,155 @@ export async function getV6Data() {
 }
 
 export type V6Dataset = Awaited<ReturnType<typeof getV6Data>>;
+
+export interface V6ChromePayload {
+  kind: 'subpage';
+  locale: Locale;
+  site: {
+    name: string;
+    domain: string;
+    email: string;
+    social: V6Dataset['site']['social'];
+  };
+  contact: {
+    copyEmail: string;
+    copied: string;
+    copyFailed: string;
+  };
+  backgroundLabel: string;
+  skillClusters: Array<{ title: string; items: readonly string[] }>;
+  projects: Array<{ key: string; slug: string; title: string; category: string; technologies: readonly string[] }>;
+  experience: Array<{ key: string; role: string; company: string; location: string; technologies: readonly string[] }>;
+}
+
+export type V6ExperienceLogo = V6Experience['logo'];
+
+export interface V6HomePayload {
+  kind: 'home';
+  locale: Locale;
+  site: {
+    name: string;
+    domain: string;
+    url: string;
+    email: string;
+    jobTitle: string;
+    social: V6Dataset['site']['social'];
+  };
+  images: V6Dataset['images'];
+  techAliases: Record<string, string>;
+  home: (typeof STATIC_COPY)['home'][Locale];
+  system: (typeof STATIC_COPY)['system'][Locale];
+  work: (typeof STATIC_COPY)['work'][Locale];
+  career: (typeof STATIC_COPY)['career'][Locale];
+  background: (typeof STATIC_COPY)['background'][Locale];
+  cv: (typeof STATIC_COPY)['cv'][Locale];
+  contact: (typeof STATIC_COPY)['contact'][Locale];
+  projectLabels: (typeof STATIC_COPY)['projectLabels'][Locale];
+  skillClusters: (typeof STATIC_COPY)['skillClusters'][Locale];
+  leverage: Array<{
+    title: string;
+    text: string;
+    proof: (typeof STATIC_COPY)['leverage'][number]['proof'];
+  }>;
+  education: (typeof STATIC_COPY)['education'][Locale];
+  languages: (typeof STATIC_COPY)['languages'][Locale];
+  projects: Array<{ key: string; slug: string } & V6ProjectLocale>;
+  experience: Array<
+    {
+      key: string;
+      startDate: string;
+      endDate: string | null;
+      current: boolean;
+      logo: V6ExperienceLogo;
+    } & V6ExperienceLocale
+  >;
+}
+
+export type V6ClientPayload = V6ChromePayload | V6HomePayload;
+
+export async function getV6ClientPayload(locale: Locale, pageKind: 'home' | 'subpage'): Promise<V6ClientPayload> {
+  const data = await getV6Data();
+  if (pageKind === 'subpage') {
+    return {
+      kind: 'subpage',
+      locale,
+      site: {
+        name: data.site.name,
+        domain: data.site.domain,
+        email: data.site.email,
+        social: data.site.social,
+      },
+      contact: {
+        copyEmail: data.contact[locale].copyEmail,
+        copied: data.contact[locale].copied,
+        copyFailed: data.contact[locale].copyFailed,
+      },
+      backgroundLabel: data.background[locale].label,
+      skillClusters: data.skillClusters[locale].map((cluster) => ({
+        title: cluster.title,
+        items: cluster.items,
+      })),
+      projects: data.projects.map((project) => ({
+        key: project.key,
+        slug: project.slug,
+        title: project[locale].title,
+        category: project[locale].category,
+        technologies: project[locale].technologies,
+      })),
+      experience: data.experience.map((station) => ({
+        key: station.key,
+        role: station[locale].role,
+        company: station[locale].company,
+        location: station[locale].location,
+        technologies: station[locale].technologies,
+      })),
+    };
+  }
+
+  return {
+    kind: 'home',
+    locale,
+    site: {
+      name: data.site.name,
+      domain: data.site.domain,
+      url: data.site.url,
+      email: data.site.email,
+      jobTitle: data.site[locale].jobTitle,
+      social: data.site.social,
+    },
+    images: data.images,
+    techAliases: { ...data.techAliases },
+    home: data.home[locale],
+    system: data.system[locale],
+    work: data.work[locale],
+    career: data.career[locale],
+    background: data.background[locale],
+    cv: data.cv[locale],
+    contact: data.contact[locale],
+    projectLabels: data.projectLabels[locale],
+    skillClusters: data.skillClusters[locale],
+    leverage: data.leverage.map((item) => ({
+      title: item[locale].title,
+      text: item[locale].text,
+      proof: item.proof,
+    })),
+    education: data.education[locale],
+    languages: data.languages[locale],
+    projects: data.projects.map((project) => ({
+      key: project.key,
+      slug: project.slug,
+      ...project[locale],
+    })),
+    experience: data.experience.map((station) => ({
+      key: station.key,
+      startDate: station.startDate,
+      endDate: station.endDate,
+      current: station.current,
+      logo: station.logo,
+      ...station[locale],
+    })),
+  };
+}
 
 export function projectPath(locale: Locale, slug: string): string {
   return locale === 'en' ? `/en/projects/${slug}/` : `/projects/${slug}/`;

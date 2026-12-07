@@ -1,27 +1,54 @@
-// @ts-nocheck
 /*
- * v6-chrome.ts — Lightweight shared chrome runtime for teddschreiner.de.
+ * v6-chrome.ts — Lightweight, strictly typed shared chrome runtime for teddschreiner.de.
  *
  * Runs on every route (home, standalone project monographs, legal pages, 404).
- * Zero dependency on GSAP, Lenis, SVG case visuals, or Three.js — those chunks
- * are dynamically loaded only on the home page via v6-home.ts and v6-webgl.ts.
+ * Hydrates SSR header & footer controls in-place (zero innerHTML replacement of header/footer),
+ * manages native <dialog> overlays, command palette, theme/cross-tab sync, locale suggestion,
+ * and dynamically imports v6-home.ts exclusively on / and /en/.
  */
+import type { Locale } from '../lib/i18n';
 import { V6_ICONS } from '../lib/v6-icons';
-import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/v6-ui';
+import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI, type V6UiCopy } from '../lib/v6-ui';
+import type {
+  V6ChapterId,
+  V6ChromeBridge,
+  V6ChromeHooks,
+  V6ClientPayload,
+  V6DomRefs,
+  V6RuntimeState,
+  V6Theme,
+} from './v6-types';
+
+type TrackingWindow = Window & {
+  trackSiteEvent?: (name: string, params?: Record<string, string | number | boolean>) => void;
+};
+
+type LegalView = 'impressum' | 'datenschutz';
+type PaletteGroup = 'nav' | 'cases' | 'domains' | 'stations' | 'actions' | 'profiles';
+
+interface PaletteItem {
+  group: PaletteGroup;
+  icon: string;
+  label: string;
+  run: () => void;
+  meta: string;
+  keywords: string;
+}
 
 (function bootV6Chrome() {
   const dataEl = document.getElementById('v6-data');
   if (!dataEl) return;
 
-  let D = null;
+  let D: V6ClientPayload;
   try {
-    D = JSON.parse(dataEl.textContent || '{}');
+    D = JSON.parse(dataEl.textContent || '{}') as V6ClientPayload;
+    if (!D || !D.site) return;
   } catch {
     return;
   }
 
   const root = document.documentElement;
-  const isHome = root.dataset.v6Page === 'home';
+  const isHome = root.dataset.v6Page === 'home' && D.kind === 'home';
   const query = new URLSearchParams(window.location.search);
 
   const UI = {
@@ -33,14 +60,15 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     en: V6_UI.en,
   };
 
-  const STORE = { theme: 'ts_v6_theme', locale: 'ts_locale', motion: 'ts_v6_motion' };
-  const LEGAL_VIEWS = ['impressum', 'datenschutz'];
-  const VIEW_ICONS = { impressum: 'scale', datenschutz: 'shield-check' };
+  const STORE = { theme: 'ts_v6_theme', locale: 'ts_locale', motion: 'ts_v6_motion' } as const;
+  const LOCALE_HINT_KEY = 'ts_locale_hint_dismissed';
+  const LEGAL_VIEWS: readonly LegalView[] = ['impressum', 'datenschutz'];
+  const VIEW_ICONS: Record<LegalView, string> = { impressum: 'scale', datenschutz: 'shield-check' };
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const wideQuery = window.matchMedia('(min-width: 980px)');
 
-  const state = {
+  const state: V6RuntimeState = {
     locale: root.lang === 'en' ? 'en' : 'de',
     theme: root.dataset.theme === 'light' ? 'light' : 'dark',
     motion: root.dataset.motion === 'eco' ? 'eco' : 'full',
@@ -65,19 +93,20 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     stats: null,
   };
 
-  const dom = {
-    header: document.querySelector('[data-header]'),
-    rail: document.querySelector('[data-chapter-rail]'),
-    footer: document.querySelector('[data-footer]'),
-    print: document.querySelector('[data-print-sheet]'),
-    progress: document.querySelector('[data-progress]'),
+  const dom: V6DomRefs = {
+    header: document.querySelector<HTMLElement>('[data-header]'),
+    rail: document.querySelector<HTMLElement>('[data-chapter-rail]'),
+    footer: document.querySelector<HTMLElement>('[data-footer]'),
+    print: document.querySelector<HTMLElement>('[data-print-sheet]'),
+    progress: document.querySelector<HTMLElement>('[data-progress]'),
     live: document.getElementById('live'),
     main: document.getElementById('main'),
-    homeView: document.querySelector('#main [data-view="home"]'),
-    canvas: document.getElementById('gl'),
-    menu: document.getElementById('menu-dialog'),
-    palette: document.getElementById('palette-dialog'),
-    caseDialog: document.getElementById('case-dialog'),
+    homeView: document.querySelector<HTMLElement>('#main [data-view="home"]'),
+    homeDynamic: document.querySelector<HTMLElement>('#main [data-home-dynamic]'),
+    canvas: document.getElementById('gl') as HTMLCanvasElement | null,
+    menu: document.getElementById('menu-dialog') as HTMLDialogElement | null,
+    palette: document.getElementById('palette-dialog') as HTMLDialogElement | null,
+    caseDialog: document.getElementById('case-dialog') as HTMLDialogElement | null,
     stage: null,
     labels: [],
     labelWidths: [],
@@ -85,7 +114,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     labelBottom: 70,
   };
 
-  const hooks = {
+  const hooks: V6ChromeHooks = {
     onThemeChange: null,
     onMotionToggle: null,
     onDialogChange: null,
@@ -98,43 +127,44 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     onPaintTelemetry: null,
   };
 
-  let paletteItems = [];
+  let paletteItems: PaletteItem[] = [];
   let copyTimer = 0;
-  let monographObserver = null;
+  let monographObserver: IntersectionObserver | null = null;
   let themeSwitchTimer = 0;
 
   // ------------------------------------------------------------------ helpers
 
-  const $ = (selector, scope) => (scope || document).querySelector(selector);
-  const $$ = (selector, scope) => Array.from((scope || document).querySelectorAll(selector));
-  const byId = (id) => document.getElementById(id);
-  const pad = (n) => String(n).padStart(2, '0');
-  const t = () => UI[state.locale];
-  const L = (entry) => entry[state.locale];
+  const $ = <T extends Element = HTMLElement>(selector: string, scope?: ParentNode | null): T | null =>
+    (scope || document).querySelector<T>(selector);
+  const $$ = <T extends Element = HTMLElement>(selector: string, scope?: ParentNode | null): T[] =>
+    Array.from((scope || document).querySelectorAll<T>(selector));
+  const byId = (id: string): HTMLElement | null => document.getElementById(id);
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  const t = (): V6UiCopy => UI[state.locale];
 
-  const track = (name, params) => {
+  const track = (name: string, params?: Record<string, string | number | boolean>) => {
     try {
-      window.trackSiteEvent?.(name, params || {});
+      (window as TrackingWindow).trackSiteEvent?.(name, params || {});
     } catch {
       // Analytics optional
     }
   };
 
-  const homeBase = (loc) => ((loc || state.locale) === 'en' ? '/en/' : '/');
-  const chapterHref = (id) => {
+  const homeBase = (loc?: Locale): string => ((loc || state.locale) === 'en' ? '/en/' : '/');
+  const chapterHref = (id: V6ChapterId): string => {
     if (isHome) return id === 'intro' ? '#intro' : '#' + id;
     return homeBase(state.locale) + (id === 'intro' ? '' : '#' + id);
   };
-  const legalHref = (kind) => homeBase(state.locale) + kind + '/';
-  const projectHref = (slug) => homeBase(state.locale) + 'projects/' + slug + '/';
+  const legalHref = (kind: LegalView): string => homeBase(state.locale) + kind + '/';
+  const projectHref = (slug: string): string => homeBase(state.locale) + 'projects/' + slug + '/';
 
-  const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ESCAPES[char]);
-  const fmt = (template, vars) =>
-    template.replace(/\{(\w+)\}/g, (match, key) => (vars && vars[key] != null ? String(vars[key]) : match));
+  const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = (value: unknown): string => String(value).replace(/[&<>"']/g, (char) => ESCAPES[char] || char);
+  const fmt = (template: string, vars?: Record<string, string | number>): string =>
+    template.replace(/\{(\w+)\}/g, (match, key: string) => (vars && vars[key] != null ? String(vars[key]) : match));
 
-  function icon(name, className) {
-    const body = V6_ICONS[name];
+  function icon(name: string, className?: string): string {
+    const body = V6_ICONS[name as keyof typeof V6_ICONS];
     if (!body) return '';
     return (
       '<svg class="icon' +
@@ -146,7 +176,15 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     );
   }
 
-  function save(key, value) {
+  function readStorage(key: string): string | null {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function save(key: string, value: string) {
     try {
       window.localStorage.setItem(key, value);
     } catch {
@@ -154,39 +192,20 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     }
   }
 
-  function announce(message) {
-    if (!dom.live) return;
-    dom.live.textContent = '';
+  function announce(message: string) {
+    const live = dom.live;
+    if (!live) return;
+    live.textContent = '';
     window.requestAnimationFrame(() => {
-      dom.live.textContent = message;
+      live.textContent = message;
     });
   }
 
-  function techKey(label) {
-    const key = String(label).trim().toLowerCase();
-    return D.techAliases[key] || key;
-  }
-
-  function monthYear(value) {
-    const parts = value.split('-');
-    return parts[1] + '.' + parts[0];
-  }
-
-  function periodOf(station) {
-    return monthYear(station.startDate) + ' – ' + (station.endDate ? monthYear(station.endDate) : t().career.present);
-  }
-
-  const monthIndex = (value) => {
-    const parts = value.split('-');
-    return Number(parts[0]) * 12 + Number(parts[1]) - 1;
-  };
-
-  function copyText(text, button) {
-    const panel = L(D.contact);
-    const label = button && button.querySelector('[data-copy-label]');
-    const original = label ? label.textContent : '';
-    const done = (ok) => {
-      const message = ok ? panel.copied : panel.copyFailed;
+  function copyText(text: string, button: HTMLElement | null) {
+    const label = button ? button.querySelector<HTMLElement>('[data-copy-label]') : null;
+    const original = label ? label.textContent || '' : '';
+    const done = (ok: boolean) => {
+      const message = ok ? D.contact.copied : D.contact.copyFailed;
       if (label) {
         label.textContent = message;
         window.clearTimeout(copyTimer);
@@ -201,7 +220,8 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       area.value = text;
       area.setAttribute('readonly', '');
       area.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
-      (button && button.closest('dialog') ? button.closest('dialog') : document.body).appendChild(area);
+      const host = (button && button.closest('dialog')) || document.body;
+      host.appendChild(area);
       area.select();
       let ok = false;
       try {
@@ -220,114 +240,9 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     }
   }
 
-  // ------------------------------------------------------------------ derived model
+  // ------------------------------------------------------------------ rendering: overlays only (SSR header/footer stay intact)
 
-  const models = {};
-
-  function model() {
-    if (models[state.locale]) return models[state.locale];
-    const locale = state.locale;
-
-    const clusters = D.skillClusters[locale].map((cluster, index) => ({
-      index,
-      id: UI.domains[index].id,
-      icon: UI.domains[index].icon,
-      short: UI.domains[index].short,
-      title: cluster.title,
-      description: cluster.description,
-      note: cluster.note,
-      items: cluster.items,
-      keys: cluster.items.map(techKey),
-    }));
-
-    const stations = D.experience.map((entry, index) => {
-      const copy = entry[locale];
-      return {
-        index,
-        key: entry.key,
-        logo: entry.logo,
-        current: entry.current,
-        startDate: entry.startDate,
-        endDate: entry.endDate,
-        role: copy.role,
-        company: copy.company,
-        location: copy.location,
-        summary: copy.summary,
-        highlights: copy.highlights,
-        technologies: copy.technologies,
-        keys: copy.technologies.map(techKey),
-      };
-    });
-
-    const projects = D.projects.map((entry, index) =>
-      Object.assign({ index, key: entry.key, slug: entry.slug, keys: entry[locale].technologies.map(techKey) }, entry[locale]),
-    );
-
-    const sharedLabels = (cluster, entry) =>
-      entry.technologies.filter((label, position) => cluster.keys.indexOf(entry.keys[position]) >= 0);
-
-    clusters.forEach((cluster) => {
-      cluster.stations = stations
-        .map((entry) => ({ entry, shared: sharedLabels(cluster, entry) }))
-        .filter((link) => link.shared.length);
-      cluster.projects = projects
-        .map((entry) => ({ entry, shared: sharedLabels(cluster, entry) }))
-        .filter((link) => link.shared.length);
-      const hit = {};
-      cluster.stations.forEach((link) => link.entry.keys.forEach((key) => (hit[key] = true)));
-      cluster.sharedItems = cluster.items.filter((item, position) => hit[cluster.keys[position]]);
-    });
-
-    const tally = (entries) => {
-      const map = new Map();
-      entries.forEach((entry) => {
-        const seen = {};
-        entry.technologies.forEach((label, position) => {
-          const key = entry.keys[position];
-          const row = map.get(key) || { key, label, count: 0 };
-          if (label.toLowerCase() === key) row.label = label;
-          if (!seen[key]) row.count += 1;
-          seen[key] = true;
-          map.set(key, row);
-        });
-      });
-      return Array.from(map.values());
-    };
-
-    const start = Math.min.apply(
-      null,
-      stations.map((entry) => monthIndex(entry.startDate)),
-    );
-    const today = new Date();
-    const end = today.getFullYear() * 12 + today.getMonth() + 1;
-    const total = Math.max(end - start, 1);
-    stations.forEach((entry) => {
-      const from = monthIndex(entry.startDate);
-      const to = entry.endDate ? monthIndex(entry.endDate) + 1 : end;
-      entry.from = ((from - start) / total) * 100;
-      entry.span = ((to - from) / total) * 100;
-    });
-    const ticks = [{ at: 0, label: String(Math.floor(start / 12)) }];
-    for (let year = Math.floor(start / 12) + 1; year * 12 < end; year += 1) {
-      const at = ((year * 12 - start) / total) * 100;
-      if ((year - Math.floor(start / 12)) % 3 === 0 && at > 9 && at < 88) ticks.push({ at, label: String(year) });
-    }
-    ticks.push({ at: 100, label: String(today.getFullYear()) });
-
-    models[locale] = {
-      clusters,
-      stations,
-      projects,
-      stationTech: tally(stations).filter((row) => row.count >= 2),
-      projectTech: tally(projects).sort((a, b) => b.count - a.count),
-      ticks,
-    };
-    return models[locale];
-  }
-
-  // ------------------------------------------------------------------ rendering: chrome
-
-  function localeSeg(scope, extra) {
+  function localeSeg(scope: string, extra?: string): string {
     const u = t();
     return `
       <div class="seg${extra || ''}" role="group" aria-label="${esc(u.controls.locale)}">
@@ -336,47 +251,20 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       </div>`;
   }
 
-  const themeButton = (scope, extra, verbose) =>
+  const themeButton = (scope: string, extra?: string, verbose?: boolean): string =>
     `<button type="button" class="tool${verbose ? '' : ' tool-icon'}${extra || ''}" data-action="theme" data-focus-key="${scope}-theme"${verbose ? ' data-verbose="true"' : ''}></button>`;
 
-  const motionButton = (scope, extra) =>
+  const motionButton = (scope: string, extra?: string): string =>
     isHome ? `<button type="button" class="tool${extra || ''}" data-action="motion" data-focus-key="${scope}-motion"></button>` : '';
 
-  function renderHeader() {
+  function profileLinks(): string {
     const u = t();
-    const nav = UI.chapters
-      .slice(1)
-      .map(
-        (id, index) =>
-          `<li><a href="${esc(chapterHref(id))}" data-chapter-link="${id}"><span class="num" aria-hidden="true">${pad(index + 2)}</span>${esc(u.chapters[id])}</a></li>`,
-      )
-      .join('');
-    return `
-      <div class="header-inner">
-        <a class="brand" href="${esc(homeBase(state.locale))}" data-brand-link>
-          <span class="brand-mark" aria-hidden="true">TS</span>
-          <span class="brand-text"><span class="brand-name">${esc(D.site.name)}</span><span class="brand-role">DevOps Engineer</span></span>
-        </a>
-        <nav class="chapter-nav" aria-label="${esc(u.nav.main)}"><ul>${nav}</ul></nav>
-        <div class="header-tools">
-          <button type="button" class="tool tool-palette" data-action="palette" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="${esc(u.controls.palette)}">
-            ${icon('search')}<span class="tool-label">${esc(u.controls.paletteShort)}</span><kbd class="kbd" aria-hidden="true">${IS_MAC ? '⌘ K' : 'Ctrl K'}</kbd>
-          </button>
-          ${localeSeg('hdr', ' only-wide')}
-          ${themeButton('hdr', ' only-wide', false)}
-          ${motionButton('hdr', ' only-wide')}
-          <button type="button" class="tool tool-icon menu-btn" data-action="menu" aria-haspopup="dialog" aria-label="${esc(u.nav.menu)}">${icon('menu')}</button>
-        </div>
-      </div>`;
-  }
-
-  function profileLinks() {
-    const u = t();
-    return [
+    const links: Array<[string, string]> = [
       ['GitHub', D.site.social.github],
       ['LinkedIn', D.site.social.linkedin],
       ['Xing', D.site.social.xing],
-    ]
+    ];
+    return links
       .map(
         ([label, href]) =>
           `<li><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}${icon('arrow-up-right')}<span class="sr-only">(${esc(u.palette.external)})</span></a></li>`,
@@ -384,39 +272,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       .join('');
   }
 
-  function renderFooter() {
-    const u = t();
-    const pages = LEGAL_VIEWS.map(
-      (name) => `<li><a href="${esc(legalHref(name))}">${icon(VIEW_ICONS[name])}${esc(u.views[name])}</a></li>`,
-    ).join('');
-    return `
-      <div class="wrap">
-        <div class="footer-grid">
-          <div class="footer-brand">
-            <p class="footer-name">${esc(D.site.name)}</p>
-            <p>${esc(L(D.site).jobTitle)}</p>
-            <p><a href="mailto:${esc(D.site.email)}">${esc(D.site.email)}</a></p>
-          </div>
-          <nav class="footer-nav" aria-label="${esc(u.nav.footer)}">
-            <p class="label">${esc(u.nav.footer)}</p>
-            <ul>
-              ${pages}
-              <li><button type="button" data-action="cookies">${icon('lock')}${esc(u.footer.cookies)}</button></li>
-            </ul>
-          </nav>
-          <div class="footer-nav">
-            <p class="label">${esc(L(D.contact).profiles)}</p>
-            <ul>${profileLinks()}</ul>
-            <button type="button" data-action="top">${icon('arrow-down', 'flip')}${esc(u.footer.top)}</button>
-          </div>
-        </div>
-        <div class="footer-note">
-          <p>${esc(u.footer.note)}</p>
-        </div>
-      </div>`;
-  }
-
-  function renderMenu() {
+  function renderMenu(): string {
     const u = t();
     const chapters = UI.chapters
       .map(
@@ -446,22 +302,24 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
 
   // ------------------------------------------------------------------ dialogs (native closedby="any" + fallback)
 
-  const dialogs = [dom.menu, dom.palette, dom.caseDialog].filter(Boolean);
-  const anyDialogOpen = () => dialogs.some((dialog) => dialog.open);
+  const dialogs: HTMLDialogElement[] = [dom.menu, dom.palette, dom.caseDialog].filter(
+    (el): el is HTMLDialogElement => Boolean(el),
+  );
+  const anyDialogOpen = (): boolean => dialogs.some((dialog) => dialog.open);
   const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
 
   function notifyDialogState() {
-    hooks.onDialogChange?.(anyDialogOpen(), !!(dom.caseDialog && dom.caseDialog.open));
+    hooks.onDialogChange?.(anyDialogOpen(), Boolean(dom.caseDialog && dom.caseDialog.open));
   }
 
-  function openDialog(dialog) {
+  function openDialog(dialog: HTMLDialogElement | null) {
     if (!dialog || dialog.open) return;
     dialog.returnValue = '';
     dialog.showModal();
     notifyDialogState();
   }
 
-  function closeDialog(dialog) {
+  function closeDialog(dialog: HTMLDialogElement | null) {
     if (!dialog || !dialog.open) return;
     dialog.close();
     notifyDialogState();
@@ -472,7 +330,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       dialog.returnValue = '';
       notifyDialogState();
       if (dialog === dom.caseDialog && document.activeElement === document.body) {
-        const trigger = $('[data-open-case]');
+        const trigger = $<HTMLElement>('[data-open-case]');
         if (trigger) trigger.focus({ preventScroll: true });
       }
     });
@@ -504,12 +362,13 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
 
   // ------------------------------------------------------------------ command palette
 
-  function buildPaletteItems() {
+  function buildPaletteItems(): PaletteItem[] {
     const u = t();
-    const m = model();
-    const items = [];
-    const add = (group, iconName, label, run, meta, keywords) =>
-      items.push({ group, icon: iconName, label, run, meta: meta || '', keywords: keywords || '' });
+    const items: PaletteItem[] = [];
+    const add = (group: PaletteGroup, iconName: string, label: string, run: () => void, meta = '', keywords = '') =>
+      items.push({ group, icon: iconName, label, run, meta, keywords });
+
+    const bgLabel = D.kind === 'home' ? D.background.label : D.backgroundLabel;
 
     UI.chapters.forEach((id, index) =>
       add('nav', 'arrow-right', pad(index + 1) + ' · ' + u.chapters[id], () => {
@@ -520,7 +379,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     add(
       'nav',
       'heart-handshake',
-      L(D.background).label,
+      bgLabel,
       () => {
         if (isHome && hooks.onGotoBackground) hooks.onGotoBackground();
         else window.location.assign(homeBase(state.locale) + '#background');
@@ -530,24 +389,24 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     );
     LEGAL_VIEWS.forEach((name) => add('nav', VIEW_ICONS[name], u.views[name], () => window.location.assign(legalHref(name))));
 
-    m.projects.forEach((project) =>
+    D.projects.forEach((project, index) =>
       add(
         'cases',
         'file-text',
         project.title,
-        () => (isHome && hooks.onOpenCase ? hooks.onOpenCase(project.index) : window.location.assign(projectHref(project.slug))),
+        () => (isHome && hooks.onOpenCase ? hooks.onOpenCase(index) : window.location.assign(projectHref(project.slug))),
         u.palette.openCase,
         project.technologies.join(' ') + ' ' + project.category,
       ),
     );
-    m.clusters.forEach((cluster) =>
+    D.skillClusters.forEach((cluster, index) =>
       add(
         'domains',
-        cluster.icon,
+        UI.domains[index]?.icon || 'layers',
         cluster.title,
         () => {
           if (isHome && hooks.onSelectDomain && hooks.onNavigateChapter) {
-            hooks.onSelectDomain(cluster.index);
+            hooks.onSelectDomain(index);
             hooks.onNavigateChapter('system');
           } else {
             window.location.assign(homeBase(state.locale) + '#system');
@@ -557,7 +416,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
         cluster.items.join(' '),
       ),
     );
-    m.stations.forEach((station) =>
+    D.experience.forEach((station) =>
       add(
         'stations',
         'briefcase',
@@ -574,8 +433,15 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     add('actions', state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? u.palette.toLight : u.palette.toDark, () =>
       setTheme(state.theme === 'dark' ? 'light' : 'dark'),
     );
-    add('actions', 'languages', state.locale === 'de' ? u.palette.toEn : u.palette.toDe, () => setLocale(state.locale === 'de' ? 'en' : 'de'), '', 'deutsch english sprache language');
-    if (isHome) {
+    add(
+      'actions',
+      'languages',
+      state.locale === 'de' ? u.palette.toEn : u.palette.toDe,
+      () => setLocale(state.locale === 'de' ? 'en' : 'de'),
+      '',
+      'deutsch english sprache language',
+    );
+    if (isHome && D.kind === 'home') {
       add(
         'actions',
         state.motion === 'full' ? 'leaf' : 'orbit',
@@ -587,7 +453,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       add(
         'actions',
         'printer',
-        L(D.cv).print,
+        D.cv.print,
         () => {
           track('view_cv', { link_text: 'print_cv' });
           window.print();
@@ -597,11 +463,13 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       );
     }
     add('actions', 'lock', u.palette.cookies, () => window.dispatchEvent(new CustomEvent('v6:open-cookies')), '', 'cookie consent analytics datenschutz privacy');
-    add('actions', 'mail', u.palette.mail, () => (window.location.href = 'mailto:' + D.site.email), '', D.site.email);
+    add('actions', 'mail', u.palette.mail, () => {
+      window.location.href = 'mailto:' + D.site.email;
+    }, '', D.site.email);
     add(
       'actions',
       'copy',
-      L(D.contact).copyEmail,
+      D.contact.copyEmail,
       () => {
         track('contact_email_click', { link_text: 'copy_email' });
         copyText(D.site.email, null);
@@ -610,27 +478,28 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       D.site.email,
     );
 
-    [
+    const profiles: Array<[string, string]> = [
       ['GitHub', D.site.social.github],
       ['LinkedIn', D.site.social.linkedin],
       ['Xing', D.site.social.xing],
-    ].forEach(([label, href]) => add('profiles', 'arrow-up-right', label, () => window.open(href, '_blank', 'noopener'), u.palette.external));
+    ];
+    profiles.forEach(([label, href]) => add('profiles', 'arrow-up-right', label, () => window.open(href, '_blank', 'noopener'), u.palette.external));
     return items;
   }
 
-  function filterPalette() {
+  function filterPalette(): Array<{ item: PaletteItem; order: number; score: number }> {
     const u = t();
     const tokens = state.paletteQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const full = tokens.join(' ');
-    return buildPaletteItems()
-      .map((item, order) => {
-        const label = item.label.toLowerCase();
-        const hay = label + ' ' + item.meta.toLowerCase() + ' ' + item.keywords.toLowerCase() + ' ' + u.palette.groups[item.group].toLowerCase();
-        if (!tokens.every((token) => hay.indexOf(token) >= 0)) return null;
-        const score = !full ? 0 : label.indexOf(full) === 0 ? 0 : label.indexOf(full) > 0 ? 1 : 2;
-        return { item, order, score };
-      })
-      .filter(Boolean);
+    const results: Array<{ item: PaletteItem; order: number; score: number }> = [];
+    buildPaletteItems().forEach((item, order) => {
+      const label = item.label.toLowerCase();
+      const hay = label + ' ' + item.meta.toLowerCase() + ' ' + item.keywords.toLowerCase() + ' ' + u.palette.groups[item.group].toLowerCase();
+      if (!tokens.every((token) => hay.indexOf(token) >= 0)) return;
+      const score = !full ? 0 : label.indexOf(full) === 0 ? 0 : label.indexOf(full) > 0 ? 1 : 2;
+      results.push({ item, order, score });
+    });
+    return results;
   }
 
   function paintPalette() {
@@ -638,7 +507,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     const list = byId('palette-list');
     const input = byId('palette-input');
     if (!list || !input) return;
-    const groups = ['nav', 'cases', 'domains', 'stations', 'actions', 'profiles'];
+    const groups: PaletteGroup[] = ['nav', 'cases', 'domains', 'stations', 'actions', 'profiles'];
     const rows = filterPalette();
     paletteItems = [];
     let html = '';
@@ -658,16 +527,17 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     list.scrollTop = 0;
     state.paletteActive = 0;
     paintPaletteActive(false);
-    const status = $('[data-palette-status]');
-    if (status)
+    const status = $<HTMLElement>('[data-palette-status]');
+    if (status) {
       status.textContent = paletteItems.length
         ? fmt(u.palette.results, { count: paletteItems.length })
         : fmt(u.palette.empty, { q: state.paletteQuery.trim() });
+    }
   }
 
-  function paintPaletteActive(scroll) {
+  function paintPaletteActive(scroll: boolean) {
     const input = byId('palette-input');
-    $$('.palette-option', dom.palette).forEach((option) => {
+    $$<HTMLElement>('.palette-option', dom.palette).forEach((option) => {
       const on = Number(option.dataset.po) === state.paletteActive;
       option.classList.toggle('is-active', on);
       option.setAttribute('aria-selected', String(on));
@@ -678,7 +548,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     else input.removeAttribute('aria-activedescendant');
   }
 
-  function renderPalette() {
+  function renderPalette(): string {
     const u = t();
     return `
       <div class="palette-inner">
@@ -697,23 +567,24 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     if (!dom.palette || dom.palette.open) return;
     closeDialog(dom.menu);
     state.paletteQuery = '';
-    const input = byId('palette-input');
+    const input = byId('palette-input') as HTMLInputElement | null;
     if (input) input.value = '';
     paintPalette();
     openDialog(dom.palette);
     if (input) input.focus();
   }
 
-  function runPaletteItem(index) {
+  function runPaletteItem(index: number) {
     const item = paletteItems[index];
     if (!item) return;
     closeDialog(dom.palette);
     window.setTimeout(item.run, 0);
   }
 
-  function paletteKey(event) {
+  function paletteKey(event: KeyboardEvent) {
     const count = paletteItems.length;
-    const move = (next) => {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    const move = (next: number) => {
       event.preventDefault();
       if (!count) return;
       state.paletteActive = (next + count) % count;
@@ -721,24 +592,26 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     };
     if (event.key === 'ArrowDown') move(state.paletteActive + 1);
     else if (event.key === 'ArrowUp') move(state.paletteActive - 1);
-    else if (event.key === 'Home' && event.target.id !== 'palette-input') move(0);
-    else if (event.key === 'End' && event.target.id !== 'palette-input') move(count - 1);
+    else if (event.key === 'Home' && target?.id !== 'palette-input') move(0);
+    else if (event.key === 'End' && target?.id !== 'palette-input') move(count - 1);
     else if (event.key === 'PageDown') move(Math.min(state.paletteActive + 6, count - 1));
     else if (event.key === 'PageUp') move(Math.max(state.paletteActive - 6, 0));
-    else if (event.key === 'Enter' && event.target.id === 'palette-input') {
+    else if (event.key === 'Enter' && target?.id === 'palette-input') {
       event.preventDefault();
       runPaletteItem(state.paletteActive);
     }
   }
 
-  // ------------------------------------------------------------------ theme, locale, controls
+  // ------------------------------------------------------------------ theme, locale, non-intrusive locale hint
 
   function syncControls() {
     const u = t();
     const dark = state.theme === 'dark';
     const live = state.motion === 'full';
-    $$('[data-locale]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.locale === state.locale)));
-    $$('[data-action="theme"]').forEach((button) => {
+    $$<HTMLElement>('button[data-locale]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.locale === state.locale)),
+    );
+    $$<HTMLElement>('[data-action="theme"]').forEach((button) => {
       const action = dark ? u.controls.toLight : u.controls.toDark;
       if (button.dataset.verbose) {
         button.innerHTML = icon(dark ? 'sun' : 'moon') + '<span>' + esc(action) + '</span>';
@@ -749,7 +622,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
         button.title = action;
       }
     });
-    $$('[data-action="motion"]').forEach((button) => {
+    $$<HTMLElement>('[data-action="motion"]').forEach((button) => {
       button.setAttribute('aria-pressed', String(live));
       button.title = live ? u.controls.motionHelpOn : u.controls.motionHelpEco;
       button.innerHTML =
@@ -767,7 +640,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     if (isHome) hooks.onPaintTelemetry?.();
   }
 
-  function setTheme(theme, options) {
+  function setTheme(theme: V6Theme, options?: { fromStorage?: boolean; silent?: boolean }) {
     const opts = options || {};
     if (theme === state.theme) return;
     state.theme = theme;
@@ -785,18 +658,35 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     }
   }
 
-  function setLocale(nextLocale) {
-    if (nextLocale === state.locale) return;
+  function setLocale(nextLocale: Locale) {
     save(STORE.locale, nextLocale);
+    if (nextLocale === state.locale) return;
     const altUrl = root.dataset.altUrl || homeBase(nextLocale);
     const hash = isHome && state.chapter !== 'intro' ? '#' + state.chapter : window.location.hash;
     window.location.assign(altUrl + (hash && !altUrl.includes('#') ? hash : ''));
   }
 
-  function setProgress(progress) {
+  function initLocaleHint() {
+    const hint = $<HTMLElement>('[data-locale-hint]');
+    if (!hint) return;
+    if (readStorage(STORE.locale)) return;
+    try {
+      if (window.sessionStorage.getItem(LOCALE_HINT_KEY) === '1') return;
+    } catch {
+      // ignore storage errors
+    }
+    const browserLanguage = (window.navigator.languages?.[0] || window.navigator.language || '').toLowerCase();
+    if (!browserLanguage) return;
+    const preferred: Locale = browserLanguage.startsWith('de') ? 'de' : 'en';
+    if (preferred !== state.locale) {
+      hint.hidden = false;
+    }
+  }
+
+  function setProgress(progress: number) {
     const value = Math.max(0, Math.min(1, progress || 0));
     if (dom.progress) dom.progress.style.setProperty('--p', value.toFixed(4));
-    const rail = $('[data-rail-progress]');
+    const rail = $<HTMLElement>('[data-rail-progress]');
     if (rail) rail.textContent = pad(Math.round(value * 100)) + ' %';
     if (dom.header) dom.header.classList.toggle('is-scrolled', window.scrollY > 12);
   }
@@ -809,10 +699,10 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
   }
 
   function initMonographSpy() {
-    const tocLinks = $$('[data-monograph-toc]');
-    const sections = $$('[data-monograph-section]');
+    const tocLinks = $$<HTMLElement>('[data-monograph-toc]');
+    const sections = $$<HTMLElement>('[data-monograph-section]');
     if (!tocLinks.length || !sections.length || !('IntersectionObserver' in window)) return;
-    const setActive = (id) => {
+    const setActive = (id: string) => {
       tocLinks.forEach((link) => {
         if (link.dataset.monographToc === id) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
@@ -825,18 +715,20 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       },
       { rootMargin: '-20% 0px -60% 0px', threshold: [0.1, 0.4] },
     );
-    sections.forEach((sec) => monographObserver.observe(sec));
+    sections.forEach((sec) => monographObserver?.observe(sec));
     setActive(sections[0].id);
   }
 
-  // ------------------------------------------------------------------ chrome render
+  // ------------------------------------------------------------------ chrome hydrate (in-place, no header/footer innerHTML)
 
-  function renderChrome() {
+  function hydrateChrome() {
     const u = t();
-    const skip = $('[data-skip]');
-    if (skip) skip.textContent = u.skip;
-    if (dom.header) dom.header.innerHTML = renderHeader();
-    if (dom.footer) dom.footer.innerHTML = renderFooter();
+    $$<HTMLElement>('[data-js-only]').forEach((el) => {
+      el.hidden = false;
+    });
+    const kbd = $<HTMLElement>('[data-palette-kbd]');
+    if (kbd) kbd.textContent = IS_MAC ? '⌘ K' : 'Ctrl K';
+
     if (dom.menu) {
       dom.menu.setAttribute('aria-labelledby', 'menu-title');
       dom.menu.innerHTML = renderMenu();
@@ -846,6 +738,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       dom.palette.innerHTML = renderPalette();
     }
     syncControls();
+    initLocaleHint();
   }
 
   // ------------------------------------------------------------------ shared events
@@ -860,7 +753,30 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       return;
     }
 
-    const option = target.closest('[data-po]');
+    const dismissHint = target.closest('[data-dismiss-locale-hint]');
+    if (dismissHint) {
+      const hint = $<HTMLElement>('[data-locale-hint]');
+      if (hint) hint.hidden = true;
+      try {
+        window.sessionStorage.setItem(LOCALE_HINT_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
+      return;
+    }
+
+    const localeLink = target.closest<HTMLAnchorElement>('a[data-locale]');
+    if (localeLink) {
+      const next = localeLink.dataset.locale === 'en' ? 'en' : 'de';
+      save(STORE.locale, next);
+      if (isHome && next !== state.locale && state.chapter !== 'intro') {
+        event.preventDefault();
+        setLocale(next);
+      }
+      return;
+    }
+
+    const option = target.closest<HTMLElement>('[data-po]');
     if (option) {
       runPaletteItem(Number(option.dataset.po));
       return;
@@ -872,10 +788,10 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       return;
     }
 
-    const control = target.closest('button');
+    const control = target.closest<HTMLButtonElement>('button');
     if (!control) return;
     const data = control.dataset;
-    if (data.locale) setLocale(data.locale);
+    if (data.locale === 'de' || data.locale === 'en') setLocale(data.locale);
     else if (data.action === 'theme') setTheme(state.theme === 'dark' ? 'light' : 'dark');
     else if (data.action === 'motion') hooks.onMotionToggle?.(state.motion === 'full' ? 'eco' : 'full');
     else if (data.action === 'palette') openPalette();
@@ -889,7 +805,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
 
   document.addEventListener('input', (event) => {
     const target = event.target;
-    if (target && target.id === 'palette-input') {
+    if (target instanceof HTMLInputElement && target.id === 'palette-input') {
       state.paletteQuery = target.value;
       paintPalette();
     }
@@ -907,7 +823,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     }
   });
 
-  // Cross-tab theme & motion sync (modern-web-guidance: dark-mode-toggle)
+  // Cross-tab theme & motion sync
   window.addEventListener('storage', (event) => {
     if (event.key === STORE.theme && (event.newValue === 'light' || event.newValue === 'dark')) {
       setTheme(event.newValue, { fromStorage: true, silent: true });
@@ -929,10 +845,10 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
 
   // ------------------------------------------------------------------ boot
 
-  renderChrome();
+  hydrateChrome();
 
-  if (isHome) {
-    const chrome = {
+  if (isHome && D.kind === 'home') {
+    const chrome: V6ChromeBridge = {
       D,
       root,
       isHome,
@@ -949,7 +865,6 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       byId,
       pad,
       t,
-      L,
       track,
       homeBase,
       chapterHref,
@@ -960,9 +875,6 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       icon,
       save,
       announce,
-      techKey,
-      periodOf,
-      model,
       profileLinks,
       motionButton,
       copyText,
@@ -972,7 +884,11 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       syncControls,
       setProgress,
     };
-    import('./v6-home').then(({ mountV6Home }) => mountV6Home(chrome));
+    import('./v6-home')
+      .then(({ mountV6Home }) => mountV6Home(chrome))
+      .catch((err) => {
+        console.error('Failed to mount V6 home runtime; keeping SSR fallback.', err);
+      });
   } else {
     initMonographSpy();
     let monographLitPart = '';
@@ -981,13 +897,17 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
       const target = event.target instanceof Element ? event.target : null;
       const article = target && target.closest('[data-monograph-article]');
       const hit = article ? target.closest('[data-part], [data-part-ref]') : null;
-      const next = hit ? hit.getAttribute('data-part') || hit.getAttribute('data-part-ref') : '';
+      const next = hit ? hit.getAttribute('data-part') || hit.getAttribute('data-part-ref') || '' : '';
       if (next === monographLitPart) return;
       monographLitPart = next;
       const scope = article || $('[data-monograph-article]');
       if (!scope) return;
       $$('.is-lit', scope).forEach((node) => node.classList.remove('is-lit'));
-      if (next) $$('[data-part="' + next + '"], [data-part-ref="' + next + '"]', scope).forEach((node) => node.classList.add('is-lit'));
+      if (next) {
+        $$('[data-part="' + next + '"], [data-part-ref="' + next + '"]', scope).forEach((node) =>
+          node.classList.add('is-lit'),
+        );
+      }
     });
     window.addEventListener('scroll', subpageScrollState, { passive: true });
     subpageScrollState();

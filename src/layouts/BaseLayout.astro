@@ -2,10 +2,10 @@
 import AnalyticsConsent from '@components/AnalyticsConsent.astro';
 import SEOHead from '@components/SEOHead.astro';
 import { googleAnalyticsId } from '@lib/analytics';
-import { alternateLocale, getLocaleFromPath, localeMeta, localeStorageKey, switchLocalePath, withLocalePath, type Locale } from '@lib/i18n';
+import { alternateLocale, getLocaleFromPath, localeMeta, switchLocalePath, withLocalePath, type Locale } from '@lib/i18n';
 import { defaultSeoImage, imageUrl } from '@lib/seo';
 import { getSite } from '@lib/site';
-import { getV6Data } from '@lib/v6-data';
+import { getV6ClientPayload } from '@lib/v6-data';
 import { iconSvg } from '@lib/v6-icons';
 import { V6_CHAPTERS, V6_UI } from '@lib/v6-ui';
 import '../styles/global.css';
@@ -32,8 +32,8 @@ const isHome = pageKind === 'home';
 
 const site = getSite(locale);
 const u = V6_UI[locale];
-const v6Data = await getV6Data();
-const safeV6Json = JSON.stringify(v6Data).replace(/</g, '\\u003c');
+const clientPayload = await getV6ClientPayload(locale, pageKind);
+const safeV6Json = JSON.stringify(clientPayload).replace(/</g, '\\u003c');
 
 const currentPath = Astro.url.pathname;
 const dePath = switchLocalePath(currentPath, 'de');
@@ -77,6 +77,21 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
   label: u.chapters[id],
   href: isHome ? `#${id}` : `${homeHref}#${id}`,
 }));
+
+const localeHintCopy =
+  locale === 'de'
+    ? {
+        label: 'Sprachhinweis',
+        text: 'English version available.',
+        action: 'Switch to English',
+        dismiss: 'Hinweis schließen',
+      }
+    : {
+        label: 'Language notice',
+        text: 'Deutsche Version verfügbar.',
+        action: 'Auf Deutsch wechseln',
+        dismiss: 'Dismiss notice',
+      };
 ---
 
 <!doctype html>
@@ -123,25 +138,6 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
         if (motion === 'full') d.dataset.motionOverride = 'full';
         d.classList.add('js');
       })();
-    </script>
-
-    <script is:inline define:vars={{ locale, alternatePath, localeStorageKey }}>
-      try {
-        const storedLocale = window.localStorage.getItem(localeStorageKey);
-        const browserLanguage = (window.navigator.languages?.[0] || window.navigator.language || '').toLowerCase();
-        const preferredLocale =
-          storedLocale === 'de' || storedLocale === 'en'
-            ? storedLocale
-            : browserLanguage.startsWith('de')
-              ? 'de'
-              : 'en';
-
-        if (!storedLocale && preferredLocale !== locale && alternatePath) {
-          window.location.replace(`${alternatePath}${window.location.search}${window.location.hash}`);
-        }
-      } catch {
-        // Storage unavailable
-      }
     </script>
 
     <script is:inline define:vars={{ googleAnalyticsId }}>
@@ -203,13 +199,87 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
           </ul>
         </nav>
         <div class="header-tools">
+          <button
+            type="button"
+            class="tool tool-palette"
+            data-action="palette"
+            data-js-only
+            hidden
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+            aria-label={u.controls.palette}
+          >
+            <Fragment set:html={iconSvg('search')} />
+            <span class="tool-label">{u.controls.paletteShort}</span>
+            <kbd class="kbd" data-palette-kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
           <div class="seg only-wide" role="group" aria-label={u.controls.locale}>
-            <a href={dePath} lang="de" aria-current={locale === 'de' ? 'page' : undefined}>DE</a>
-            <a href={enPath} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+            <a href={dePath} data-locale="de" lang="de" aria-current={locale === 'de' ? 'page' : undefined}>
+              <span aria-hidden="true">DE</span>
+              <span class="sr-only">{u.controls.localeDe}</span>
+            </a>
+            <a href={enPath} data-locale="en" lang="en" aria-current={locale === 'en' ? 'page' : undefined}>
+              <span aria-hidden="true">EN</span>
+              <span class="sr-only">{u.controls.localeEn}</span>
+            </a>
           </div>
+          <button
+            type="button"
+            class="tool tool-icon only-wide"
+            data-action="theme"
+            data-js-only
+            hidden
+            aria-label={u.controls.toLight}
+          >
+            <Fragment set:html={iconSvg('sun')} />
+          </button>
+          {isHome && (
+            <button
+              type="button"
+              class="tool only-wide"
+              data-action="motion"
+              data-js-only
+              hidden
+              aria-pressed="true"
+            >
+              <Fragment set:html={iconSvg('orbit')} />
+              <span class="tool-label">{u.controls.motion}</span>
+              <span class="tool-state">{u.controls.motionOn}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            class="tool tool-icon menu-btn"
+            data-action="menu"
+            data-js-only
+            hidden
+            aria-haspopup="dialog"
+            aria-label={u.nav.menu}
+          >
+            <Fragment set:html={iconSvg('menu')} />
+          </button>
         </div>
       </div>
     </header>
+
+    {!props.noindex && (
+      <aside class="locale-hint" data-locale-hint aria-label={localeHintCopy.label} hidden>
+        <div class="locale-hint-inner">
+          <p>{localeHintCopy.text}</p>
+          <a class="locale-hint-link" href={alternatePath} data-locale={otherLocale} lang={otherLocale}>
+            {localeHintCopy.action}
+          </a>
+          <button
+            type="button"
+            class="tool tool-icon locale-hint-close"
+            data-dismiss-locale-hint
+            aria-label={localeHintCopy.dismiss}
+          >
+            <Fragment set:html={iconSvg('x')} />
+          </button>
+        </div>
+      </aside>
+    )}
 
     {isHome && <nav class="chapter-rail" data-chapter-rail aria-hidden="true"></nav>}
 
@@ -234,12 +304,31 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
             </ul>
           </nav>
           <div class="footer-nav">
-            <p class="label">{v6Data.contact[locale].profiles}</p>
+            <p class="label">{locale === 'en' ? 'Profiles' : 'Profile'}</p>
             <ul>
-              <li><a href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub<Fragment set:html={iconSvg('arrow-up-right')} /></a></li>
-              <li><a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<Fragment set:html={iconSvg('arrow-up-right')} /></a></li>
-              <li><a href={site.social.xing} target="_blank" rel="noopener noreferrer">Xing<Fragment set:html={iconSvg('arrow-up-right')} /></a></li>
+              <li>
+                <a href={site.social.github} target="_blank" rel="noopener noreferrer">
+                  GitHub<Fragment set:html={iconSvg('arrow-up-right')} />
+                  <span class="sr-only">({u.palette.external})</span>
+                </a>
+              </li>
+              <li>
+                <a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn<Fragment set:html={iconSvg('arrow-up-right')} />
+                  <span class="sr-only">({u.palette.external})</span>
+                </a>
+              </li>
+              <li>
+                <a href={site.social.xing} target="_blank" rel="noopener noreferrer">
+                  Xing<Fragment set:html={iconSvg('arrow-up-right')} />
+                  <span class="sr-only">({u.palette.external})</span>
+                </a>
+              </li>
             </ul>
+            <button type="button" data-action="top" data-js-only hidden>
+              <Fragment set:html={iconSvg('arrow-down', 'flip')} />
+              {u.footer.top}
+            </button>
           </div>
         </div>
         <div class="footer-note">

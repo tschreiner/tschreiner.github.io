@@ -9,57 +9,37 @@ const seoSchema = z
   })
   .optional();
 
-const blog = defineCollection({
-  loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-  schema: z.object({
-    locale: z.enum(['de', 'en']),
-    translationKey: z.string(),
-    slug: z.string(),
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.coerce.date(),
-    updatedDate: z.coerce.date().optional(),
-    category: z.enum(['Tech', 'DevOps', 'Automation', 'AI Tools', 'Webprojekte', 'Personal Notes']),
-    tags: z.array(z.string()),
-    draft: z.boolean().default(false),
-    featured: z.boolean().default(false),
-    seo: seoSchema,
-    ogImage: z.string().optional(),
-    readingTime: z.string(),
-  }),
-});
-
 const projectSchema = z.object({
-    locale: z.enum(['de', 'en']),
-    translationKey: z.string(),
-    title: z.string(),
-    slug: z.string(),
-    description: z.string(),
-    problem: z.string(),
-    context: z.string().optional(),
-    role: z.string().optional(),
-    constraints: z.array(z.string()).default([]),
-    approach: z.array(z.string()).default([]),
-    solution: z.string(),
-    technologies: z.array(z.string()),
-    result: z.string(),
-    impact: z.string().optional(),
-    featured: z.boolean().default(false),
-    category: z.string(),
-    status: z.string(),
-    confidentialNote: z.string().optional(),
-    links: z
-      .array(
-        z.object({
-          label: z.string(),
-          href: z.string(),
-        }),
-      )
-      .default([]),
-    cover: z.string().optional(),
-    lessons: z.array(z.string()).default([]),
-    seo: seoSchema,
-  });
+  locale: z.enum(['de', 'en']),
+  translationKey: z.string(),
+  title: z.string(),
+  slug: z.string(),
+  description: z.string(),
+  problem: z.string(),
+  context: z.string().optional(),
+  role: z.string().optional(),
+  constraints: z.array(z.string()).default([]),
+  approach: z.array(z.string()).default([]),
+  solution: z.string(),
+  technologies: z.array(z.string()),
+  result: z.string(),
+  impact: z.string().optional(),
+  featured: z.boolean().default(false),
+  category: z.string(),
+  status: z.string(),
+  confidentialNote: z.string().optional(),
+  links: z
+    .array(
+      z.object({
+        label: z.string(),
+        href: z.string(),
+      }),
+    )
+    .default([]),
+  cover: z.string().optional(),
+  lessons: z.array(z.string()).default([]),
+  seo: seoSchema,
+});
 
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects/de', pattern: '**/*.{md,mdx}' }),
@@ -88,41 +68,8 @@ const experience = defineCollection({
   }),
 });
 
-const siteData = defineCollection({
-  loader: glob({ base: './src/content/site', pattern: '**/*.json' }),
-  schema: z.object({
-    name: z.string(),
-    domain: z.string(),
-    email: z.string().regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
-    hero: z.object({
-      title: z.string(),
-      headline: z.string(),
-      subheadline: z.string(),
-    }),
-    socialPreview: z
-      .object({
-        claim: z.array(z.string()).min(1),
-        headline: z.string().optional(),
-      })
-      .optional(),
-    navigation: z.array(
-      z.object({
-        label: z.string(),
-        href: z.string(),
-      }),
-    ),
-    social: z.object({
-      github: z.string().regex(/^https:\/\/.+/),
-      linkedin: z.string().regex(/^https:\/\/.+/),
-      xing: z.string().regex(/^https:\/\/.+/).optional(),
-    }),
-  }),
-});
-
 export const collections = {
-  blog,
   projects,
   projectsEn,
   experience,
-  siteData,
 };

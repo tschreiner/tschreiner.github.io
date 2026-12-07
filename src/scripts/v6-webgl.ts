@@ -444,7 +444,7 @@ import gsap from 'gsap';
         canvas: canvas,
         antialias: true,
         alpha: false,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
         stencil: false,
       });
     } catch (error) {
