@@ -346,10 +346,15 @@ export function mountV6Home(chrome: V6ChromeBridge) {
   // ------------------------------------------------------------------ rendering: acts 02–05 (act 01 stays SSR)
 
   function renderRail(): string {
+    const u = t();
     return (
       UI.chapters
-        .map((id, index) => `<div class="rail-item" data-rail="${esc(id)}"><span>${pad(index + 1)}</span><span class="rail-tick"></span></div>`)
-        .join('') + '<div class="rail-progress" data-rail-progress>00 %</div>'
+        .map((id, index) => {
+          const num = pad(index + 1);
+          const label = u.chapters[id];
+          return `<a class="rail-item" href="#${esc(id)}" data-rail="${esc(id)}" aria-label="${esc(`${num} ${label}`)}" title="${esc(label)}"><span>${num}</span><span class="rail-tick" aria-hidden="true"></span></a>`;
+        })
+        .join('') + '<div class="rail-progress" data-rail-progress aria-hidden="true">00 %</div>'
     );
   }
 
@@ -702,7 +707,7 @@ export function mountV6Home(chrome: V6ChromeBridge) {
           <li class="station${station.current ? ' is-current' : ''}" id="station-${safeKey}" data-station="${safeKey}" tabindex="-1">
             <div class="station-side">
               <p class="station-period">${icon('calendar')}<span>${esc(periodOf(station))}</span>${station.current ? `<span class="now">${esc(u.career.current)}</span>` : ''}</p>
-              <div class="station-logo${station.logo.plate === 'dark' ? ' plate-dark' : ''}"><img src="${esc(D.images.logos + station.logo.src)}" alt="${esc(station.logo.alt)}" width="${station.logo.w}" height="${station.logo.h}" loading="lazy" decoding="async" /></div>
+              <div class="station-logo tone-${esc(station.logo.tone)}"><img src="${esc(D.images.logos + station.logo.src)}" alt="${esc(station.logo.alt)}" width="${station.logo.w}" height="${station.logo.h}" loading="lazy" decoding="async" /></div>
             </div>
             <div class="station-main">
               <div>
@@ -998,7 +1003,12 @@ export function mountV6Home(chrome: V6ChromeBridge) {
       if (link.dataset.chapterLink === state.chapter) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     });
-    $$<HTMLElement>('[data-rail]').forEach((item) => item.classList.toggle('is-active', item.dataset.rail === state.chapter));
+    $$<HTMLElement>('[data-rail]').forEach((item) => {
+      const active = item.dataset.rail === state.chapter;
+      item.classList.toggle('is-active', active);
+      if (active) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    });
     if (dom.stage) dom.stage.classList.toggle('is-live', state.chapter === 'system' && state.webgl);
   }
 

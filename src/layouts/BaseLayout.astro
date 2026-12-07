@@ -281,7 +281,7 @@ const localeHintCopy =
       </aside>
     )}
 
-    {isHome && <nav class="chapter-rail" data-chapter-rail aria-hidden="true"></nav>}
+    {isHome && <nav class="chapter-rail" data-chapter-rail aria-label={locale === 'en' ? 'Chapter navigation' : 'Kapitel-Navigation'}></nav>}
 
     <main id="main" tabindex="-1">
       <slot />
@@ -326,7 +326,7 @@ const localeHintCopy =
               </li>
             </ul>
             <button type="button" data-action="top" data-js-only hidden>
-              <Fragment set:html={iconSvg('arrow-down', 'flip')} />
+              <Fragment set:html={iconSvg('arrow-up')} />
               {u.footer.top}
             </button>
           </div>

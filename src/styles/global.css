@@ -70,7 +70,6 @@
   --blue-wash: rgba(108, 160, 255, 0.12);
   --danger: #ff9480;
   --ok: #7fd1a6;
-  --plate: #ffffff;
   --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
@@ -95,7 +94,6 @@
   --blue-wash: rgba(30, 79, 163, 0.08);
   --danger: #a8301c;
   --ok: #1d6b45;
-  --plate: #ffffff;
   --shadow: 0 30px 80px rgba(12, 15, 21, 0.16);
   color-scheme: light;
 }
@@ -875,13 +873,12 @@ button.chip[aria-pressed='true'] {
     top: 50%;
     z-index: 40;
     display: grid;
-    gap: 10px;
+    gap: 6px;
     transform: translateY(-50%);
     font-family: var(--font-mono);
     font-size: 0.64rem;
     letter-spacing: 0.1em;
     color: var(--ink-3);
-    pointer-events: none;
   }
 
   html[data-view]:not([data-view='home']) .chapter-rail {
@@ -892,6 +889,22 @@ button.chip[aria-pressed='true'] {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding: 4px 2px;
+    border-radius: 2px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .rail-item:hover,
+  .rail-item:focus-visible {
+    color: var(--ink);
+  }
+
+  .rail-item:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 4px;
   }
 
   .rail-tick {
@@ -899,8 +912,14 @@ button.chip[aria-pressed='true'] {
     height: 1px;
     background: var(--line-strong);
     transition:
-      width 0.4s var(--ease-out),
-      background-color 0.3s;
+      width 0.35s var(--ease-out),
+      background-color 0.25s;
+  }
+
+  .rail-item:hover .rail-tick,
+  .rail-item:focus-visible .rail-tick {
+    width: 18px;
+    background: var(--ink-2);
   }
 
   .rail-item.is-active {
@@ -913,11 +932,12 @@ button.chip[aria-pressed='true'] {
   }
 
   .rail-progress {
-    margin-top: 10px;
+    margin-top: 8px;
     padding-top: 10px;
     border-top: 1px solid var(--line);
     color: var(--ink-2);
     font-variant-numeric: tabular-nums;
+    pointer-events: none;
   }
 }
 
@@ -2755,24 +2775,32 @@ html.no-webgl .stage-fallback {
   display: grid;
   place-items: center;
   width: 132px;
-  height: 60px;
+  height: 54px;
   padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: 2px;
-  background: var(--plate);
-}
-
-.station-logo.plate-dark {
-  background: #050505;
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 
 /* Fixed pixel limits: a percentage max-height does not resolve inside the auto-sized grid row. */
 .station-logo img {
   max-width: 102px;
-  max-height: 42px;
+  max-height: 38px;
   width: auto;
   height: auto;
   object-fit: contain;
+}
+
+:root:not([data-theme='light']) .station-logo.tone-invert-dark img {
+  filter: invert(0.92);
+}
+
+:root:not([data-theme='light']) .station-logo.tone-bright-dark img {
+  filter: brightness(1.45) contrast(1.06);
+}
+
+:root[data-theme='light'] .station-logo.tone-invert-light img {
+  filter: invert(1);
 }
 
 .station-period {
@@ -3943,20 +3971,10 @@ html.no-webgl .stage-fallback {
 }
 
 @media (min-width: 860px) {
-  /* A rail with one marker per station; the current station carries the accent. */
+  /* A rail connecting station markers cleanly from first to last without overhang. */
   .station-list {
     position: relative;
-    padding-left: 30px;
-  }
-
-  .station-list::before {
-    content: '';
-    position: absolute;
-    top: 8px;
-    bottom: 8px;
-    left: 5px;
-    width: 1px;
-    background: var(--line-strong);
+    padding-left: 28px;
   }
 
   .station {
@@ -3968,13 +3986,29 @@ html.no-webgl .stage-fallback {
   .station::before {
     content: '';
     position: absolute;
-    top: 30px;
-    left: -30px;
+    top: 28px;
+    left: -25px;
+    z-index: 2;
     width: 9px;
     height: 9px;
     border: 1px solid var(--line-strong);
     background: var(--bg);
     transform: rotate(45deg);
+    transition:
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+
+  .station:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 33px;
+    left: -21px;
+    z-index: 1;
+    width: 1px;
+    height: calc(100% + 12px);
+    background: var(--line-strong);
+    pointer-events: none;
   }
 
   .station.is-current::before,

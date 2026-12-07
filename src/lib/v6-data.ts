@@ -6,7 +6,7 @@ import { getSite } from './site';
 export interface V6Logo {
   src: string;
   alt: string;
-  plate: 'light' | 'dark';
+  tone: 'auto' | 'invert-dark' | 'invert-light' | 'bright-dark';
   w: number;
   h: number;
 }
@@ -63,11 +63,11 @@ const PROJECT_ORDER = [
 ];
 
 const EXPERIENCE_LOGOS: Record<string, V6Logo> = {
-  'eos-devops': { src: 'eos-technology-solutions.svg', alt: 'EOS Logo', plate: 'light', w: 120, h: 48 },
-  'wunschgutschein-it': { src: 'wunschgutschein.png', alt: 'Wunschgutschein Logo', plate: 'light', w: 48, h: 48 },
-  'hammelsprung-automation': { src: 'hammelsprung.png', alt: 'HAMMELSPRUNG Logo', plate: 'dark', w: 120, h: 12 },
-  'maxconvert-founder': { src: 'maxconvert.svg', alt: 'maxconvert Logo', plate: 'light', w: 132, h: 40 },
-  'myboom-developer': { src: 'myboom.png', alt: 'MYBOOM Logo', plate: 'light', w: 120, h: 20 },
+  'eos-devops': { src: 'eos-technology-solutions.svg', alt: 'EOS Logo', tone: 'auto', w: 120, h: 48 },
+  'wunschgutschein-it': { src: 'wunschgutschein.png', alt: 'Wunschgutschein Logo', tone: 'auto', w: 48, h: 48 },
+  'hammelsprung-automation': { src: 'hammelsprung.png', alt: 'HAMMELSPRUNG Logo', tone: 'invert-light', w: 120, h: 12 },
+  'maxconvert-founder': { src: 'maxconvert.svg', alt: 'maxconvert Logo', tone: 'invert-dark', w: 132, h: 40 },
+  'myboom-developer': { src: 'myboom.png', alt: 'MYBOOM Logo', tone: 'bright-dark', w: 120, h: 20 },
 };
 
 const STATIC_COPY = {
