@@ -454,8 +454,8 @@ export async function getV6Data() {
   ]);
 
   const projectEnByKey = new Map(projectsEn.map((entry) => [entry.data.translationKey, entry]));
-  const projects: V6Project[] = [...projectsDe]
-    .sort((a, b) => {
+  const projects: V6Project[] = projectsDe
+    .toSorted((a, b) => {
       const ia = PROJECT_ORDER.indexOf(a.data.translationKey);
       const ib = PROJECT_ORDER.indexOf(b.data.translationKey);
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);

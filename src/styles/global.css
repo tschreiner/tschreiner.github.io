@@ -133,8 +133,14 @@ html.lenis body {
   overflow: clip;
 }
 
-html.dialog-open {
+/* Pure-CSS modal scroll containment without removing the root scrollbar (prevents CLS) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 body {
@@ -227,6 +233,12 @@ button {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/* WCAG 2.4.11 Focus Not Obscured: keep focused controls clear of fixed header & bottom cookie toggle */
+:focus {
+  scroll-margin-top: calc(var(--header-h) + 20px);
+  scroll-margin-bottom: 64px;
 }
 
 :focus-visible {
@@ -446,6 +458,9 @@ html.no-webgl .gl-canvas {
     border-color 0.25s,
     background-color 0.25s,
     color 0.25s;
+}
+
+.btn[data-magnetic]:hover {
   will-change: transform;
 }
 
@@ -1021,7 +1036,6 @@ main:focus {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  will-change: transform;
 }
 
 .plate-cap {
@@ -3279,6 +3293,8 @@ html.no-webgl .stage-fallback {
   z-index: 1;
   border-top: 1px solid var(--line);
   background: var(--surface-1);
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 320px;
 }
 
 .footer-grid {
@@ -4204,6 +4220,18 @@ html[data-motion='eco'] *::after {
   scroll-behavior: auto !important;
 }
 
+/* Also honor OS prefers-reduced-motion when JS is disabled or before explicit motion opt-in */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion-override='full']) *,
+  html:not([data-motion-override='full']) *::before,
+  html:not([data-motion-override='full']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ------------------------------------------------------------------ print: publication-grade CV */
 
 .print-sheet {
@@ -4608,6 +4636,14 @@ html[data-motion='eco'] *::after {
 
 .page-monograph .reader-toc a[aria-current='true'] .toc-num {
   color: var(--brass-text);
+}
+
+/* Defer layout/paint of offscreen sections on standalone monograph pages (no ScrollTrigger dependency) */
+@media screen {
+  .page-monograph .case-section:nth-of-type(n + 3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 360px;
+  }
 }
 
 /* Standalone Legal & 404 pages */

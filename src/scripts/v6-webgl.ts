@@ -1,6 +1,34 @@
 // @ts-nocheck
-import * as THREE from "three";
-import gsap from "gsap";
+import {
+  AddEquation,
+  BufferAttribute,
+  BufferGeometry,
+  CustomBlending,
+  DodecahedronGeometry,
+  EdgesGeometry,
+  Float32BufferAttribute,
+  Group,
+  IcosahedronGeometry,
+  LineLoop,
+  LineSegments,
+  Mesh,
+  MeshBasicMaterial,
+  OctahedronGeometry,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Points,
+  QuadraticBezierCurve3,
+  Raycaster,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import gsap from 'gsap';
 
 /*
  * webgl-scene.js — the architecture sculpture of Prototype 6.
@@ -95,7 +123,6 @@ import gsap from "gsap";
   };
 
   function supported() {
-    if (!THREE) return false;
     try {
       var probe = document.createElement('canvas');
       var gl = probe.getContext('webgl2') || probe.getContext('webgl') || probe.getContext('experimental-webgl');
@@ -110,7 +137,7 @@ import gsap from "gsap";
 
   function vec(hex) {
     var n = parseInt(hex.slice(1), 16);
-    return new THREE.Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+    return new Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
   }
 
   // ------------------------------------------------------------------ GLSL
@@ -413,7 +440,7 @@ import gsap from "gsap";
     if (!supported()) return null;
     var renderer;
     try {
-      renderer = new THREE.WebGLRenderer({
+      renderer = new WebGLRenderer({
         canvas: canvas,
         antialias: true,
         alpha: false,
@@ -427,6 +454,8 @@ import gsap from "gsap";
     var disposed = false;
     var running = false;
     var contextLost = false;
+    var paused = false;
+    var inViewport = true;
     var motion = options.motion !== false;
     var rafId = 0;
     var pendingFrame = 0;
@@ -457,7 +486,7 @@ import gsap from "gsap";
       uTheme: { value: options.theme === 'light' ? 1 : 0 },
       uDim: { value: 1 },
       uReveal: { value: 0 },
-      uRange: { value: new THREE.Vector2(4, 16) },
+      uRange: { value: new Vector2(4, 16) },
       uPx: { value: 1 },
       uInkD: { value: vec(PALETTE.inkD) },
       uInkL: { value: vec(PALETTE.inkL) },
@@ -470,7 +499,7 @@ import gsap from "gsap";
     };
 
     function shader(vertex, fragment, own, overlay) {
-      var material = new THREE.ShaderMaterial({
+      var material = new ShaderMaterial({
         uniforms: Object.assign({}, uniforms, own || {}),
         vertexShader: vertex,
         fragmentShader: fragment,
@@ -479,56 +508,57 @@ import gsap from "gsap";
       if (overlay) {
         material.transparent = true;
         material.depthWrite = false;
-        material.blending = THREE.CustomBlending;
-        material.blendEquation = THREE.AddEquation;
-        material.blendSrc = THREE.OneFactor;
-        material.blendDst = THREE.OneMinusSrcAlphaFactor;
+        material.blending = CustomBlending;
+        material.blendEquation = AddEquation;
+        material.blendSrc = OneFactor;
+        material.blendDst = OneMinusSrcAlphaFactor;
       }
       return material;
     }
 
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
-    var raycaster = new THREE.Raycaster();
-    var ndc = new THREE.Vector2();
+    var scene = new Scene();
+    var camera = new PerspectiveCamera(FOV, 1, 0.1, 200);
+    var raycaster = new Raycaster();
+    var ndc = new Vector2();
 
     // --- backdrop
     var backdropMaterial = shader(SHADERS.backdropV, SHADERS.backdropF, {
-      uCenter: { value: new THREE.Vector2(0.5, 0.5) },
+      uCenter: { value: new Vector2(0.5, 0.5) },
       uAspect: { value: 1 },
       uGlow: { value: 1 },
     });
     backdropMaterial.depthTest = false;
     backdropMaterial.depthWrite = false;
-    var backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), backdropMaterial);
+    var backdrop = new Mesh(new PlaneGeometry(2, 2), backdropMaterial);
     backdrop.frustumCulled = false;
     backdrop.renderOrder = -10;
     scene.add(backdrop);
 
     // --- rig: everything that belongs to the sculpture
-    var rig = new THREE.Group();
+    var rig = new Group();
     scene.add(rig);
 
-    var coreGroup = new THREE.Group();
+    var coreGroup = new Group();
     rig.add(coreGroup);
     var coreMaterial = shader(SHADERS.coreV, SHADERS.coreF, { uMorph: { value: 1 } });
-    var core = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 4), coreMaterial);
+    var core = new Mesh(new IcosahedronGeometry(1, 4), coreMaterial);
     coreGroup.add(core);
 
     function lineMaterial(alpha, accent) {
       return shader(SHADERS.lineV, SHADERS.lineF, { uAlpha: { value: alpha }, uAccent: { value: accent } }, true);
     }
 
-    var latticeSource = new THREE.IcosahedronGeometry(1.56, 1);
-    var lattice = new THREE.LineSegments(new THREE.EdgesGeometry(latticeSource), lineMaterial(0.5, 0));
+    var latticeSource = new IcosahedronGeometry(1.56, 1);
+    var lattice = new LineSegments(new EdgesGeometry(latticeSource), lineMaterial(0.5, 0));
     coreGroup.add(lattice);
 
-    var frameSource = new THREE.DodecahedronGeometry(2.2, 0);
-    var frame = new THREE.LineSegments(new THREE.EdgesGeometry(frameSource), lineMaterial(0.3, 1));
+    var frameSource = new DodecahedronGeometry(2.2, 0);
+    var frame = new LineSegments(new EdgesGeometry(frameSource), lineMaterial(0.3, 1));
+    frameSource.dispose();
     rig.add(frame);
 
     // --- orbits: three hairline circles
-    var orbitGroup = new THREE.Group();
+    var orbitGroup = new Group();
     rig.add(orbitGroup);
     var orbitSpecs = [
       { r: 2.98, rx: 1.2, rz: 0.28 },
@@ -540,32 +570,32 @@ import gsap from "gsap";
       var points = [];
       for (var i = 0; i < 160; i += 1) {
         var a = (i / 160) * Math.PI * 2;
-        points.push(new THREE.Vector3(Math.cos(a) * spec.r, 0, Math.sin(a) * spec.r));
+        points.push(new Vector3(Math.cos(a) * spec.r, 0, Math.sin(a) * spec.r));
       }
-      var loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), orbitMaterial);
+      var loop = new LineLoop(new BufferGeometry().setFromPoints(points), orbitMaterial);
       loop.rotation.set(spec.rx, 0, spec.rz);
       orbitGroup.add(loop);
     });
 
     // --- domain nodes, stems, hit targets
     var nodeVectors = NODE_POSITIONS.map(function (p) {
-      return new THREE.Vector3(p[0], p[1], p[2]);
+      return new Vector3(p[0], p[1], p[2]);
     });
-    var nodeGeometry = new THREE.OctahedronGeometry(0.095, 0);
-    var hitGeometry = new THREE.SphereGeometry(0.46, 12, 10);
-    var hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    var nodeGeometry = new OctahedronGeometry(0.095, 0);
+    var hitGeometry = new SphereGeometry(0.46, 12, 10);
+    var hitMaterial = new MeshBasicMaterial({ visible: false });
     var nodes = [];
     var hits = [];
     var stemPoints = [];
     nodeVectors.forEach(function (position, index) {
       var material = shader(SHADERS.nodeV, SHADERS.nodeF, { uState: { value: 0 } });
-      var mesh = new THREE.Mesh(nodeGeometry, material);
+      var mesh = new Mesh(nodeGeometry, material);
       mesh.position.copy(position);
       mesh.userData.scale = 1;
       rig.add(mesh);
       nodes.push(mesh);
 
-      var hit = new THREE.Mesh(hitGeometry, hitMaterial);
+      var hit = new Mesh(hitGeometry, hitMaterial);
       hit.position.copy(position);
       hit.userData.index = index;
       rig.add(hit);
@@ -573,13 +603,13 @@ import gsap from "gsap";
 
       stemPoints.push(position.clone().multiplyScalar(0.6), position.clone().multiplyScalar(0.95));
     });
-    var stems = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(stemPoints), lineMaterial(0.42, 0));
+    var stems = new LineSegments(new BufferGeometry().setFromPoints(stemPoints), lineMaterial(0.42, 0));
     rig.add(stems);
 
-    var haloGeometry = new THREE.BufferGeometry().setFromPoints(nodeVectors);
+    var haloGeometry = new BufferGeometry().setFromPoints(nodeVectors);
     var haloState = new Float32Array(nodeVectors.length);
-    haloGeometry.setAttribute('aState', new THREE.BufferAttribute(haloState, 1));
-    var halos = new THREE.Points(haloGeometry, shader(SHADERS.haloV, SHADERS.haloF, null, true));
+    haloGeometry.setAttribute('aState', new BufferAttribute(haloState, 1));
+    var halos = new Points(haloGeometry, shader(SHADERS.haloV, SHADERS.haloF, null, true));
     halos.frustumCulled = false;
     rig.add(halos);
 
@@ -587,13 +617,13 @@ import gsap from "gsap";
     var ringPoints = [];
     for (var ri = 0; ri < 64; ri += 1) {
       var ra = (ri / 64) * Math.PI * 2;
-      ringPoints.push(new THREE.Vector3(Math.cos(ra), Math.sin(ra), 0));
+      ringPoints.push(new Vector3(Math.cos(ra), Math.sin(ra), 0));
     }
-    var ringGeometry = new THREE.BufferGeometry().setFromPoints(ringPoints);
+    var ringGeometry = new BufferGeometry().setFromPoints(ringPoints);
     var ringMaterial = lineMaterial(0.95, 0);
-    var ring = new THREE.Group();
-    var ringInner = new THREE.LineLoop(ringGeometry, ringMaterial);
-    var ringOuter = new THREE.LineLoop(ringGeometry, ringMaterial);
+    var ring = new Group();
+    var ringInner = new LineLoop(ringGeometry, ringMaterial);
+    var ringOuter = new LineLoop(ringGeometry, ringMaterial);
     ring.add(ringInner, ringOuter);
     ring.visible = false;
     scene.add(ring);
@@ -610,10 +640,10 @@ import gsap from "gsap";
         var from = nodeVectors[a];
         var to = nodeVectors[b];
         var mid = from.clone().add(to).multiplyScalar(0.5);
-        var lift = mid.length() < 0.6 ? new THREE.Vector3(0, 0, 1) : mid.clone().normalize();
+        var lift = mid.length() < 0.6 ? new Vector3(0, 0, 1) : mid.clone().normalize();
         // Lift the control point so the arc clears the core instead of cutting through it.
         var control = lift.multiplyScalar(Math.max(mid.length(), 1.2) + from.distanceTo(to) * 0.34);
-        var curve = new THREE.QuadraticBezierCurve3(from, control, to);
+        var curve = new QuadraticBezierCurve3(from, control, to);
         var samples = curve.getPoints(ARC_SEGMENTS);
         var phase = (pairIndex * 0.37) % 1;
         for (var s = 0; s < ARC_SEGMENTS; s += 1) {
@@ -625,13 +655,13 @@ import gsap from "gsap";
         pairIndex += 1;
       }
     }
-    var arcGeometry = new THREE.BufferGeometry();
-    arcGeometry.setAttribute('position', new THREE.Float32BufferAttribute(arcPositions, 3));
-    arcGeometry.setAttribute('aT', new THREE.Float32BufferAttribute(arcT, 1));
-    arcGeometry.setAttribute('aPair', new THREE.Float32BufferAttribute(arcPair, 2));
-    arcGeometry.setAttribute('aPhase', new THREE.Float32BufferAttribute(arcPhase, 1));
+    var arcGeometry = new BufferGeometry();
+    arcGeometry.setAttribute('position', new Float32BufferAttribute(arcPositions, 3));
+    arcGeometry.setAttribute('aT', new Float32BufferAttribute(arcT, 1));
+    arcGeometry.setAttribute('aPair', new Float32BufferAttribute(arcPair, 2));
+    arcGeometry.setAttribute('aPhase', new Float32BufferAttribute(arcPhase, 1));
     var arcMaterial = shader(SHADERS.arcV, SHADERS.arcF, { uSel: { value: -1 }, uHover: { value: -1 } }, true);
-    var arcs = new THREE.LineSegments(arcGeometry, arcMaterial);
+    var arcs = new LineSegments(arcGeometry, arcMaterial);
     arcs.frustumCulled = false;
     rig.add(arcs);
 
@@ -659,11 +689,11 @@ import gsap from "gsap";
       dustSeeds[d * 3 + 2] = random();
       dustSizes[d] = 0.014 + Math.pow(random(), 3) * 0.05;
     }
-    var dustGeometry = new THREE.BufferGeometry();
-    dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    dustGeometry.setAttribute('aSeed', new THREE.BufferAttribute(dustSeeds, 3));
-    dustGeometry.setAttribute('aSize', new THREE.BufferAttribute(dustSizes, 1));
-    var dust = new THREE.Points(
+    var dustGeometry = new BufferGeometry();
+    dustGeometry.setAttribute('position', new BufferAttribute(dustPositions, 3));
+    dustGeometry.setAttribute('aSeed', new BufferAttribute(dustSeeds, 3));
+    dustGeometry.setAttribute('aSize', new BufferAttribute(dustSizes, 1));
+    var dust = new Points(
       dustGeometry,
       shader(SHADERS.dustV, SHADERS.dustF, { uOpacity: { value: 0.6 }, uDrift: { value: 1 } }, true),
     );
@@ -684,6 +714,7 @@ import gsap from "gsap";
         jointList.push(jx, jy, jz);
       }
     }
+    latticeSource.dispose();
     var jointCount = jointList.length / 3;
     var jointSeeds = new Float32Array(jointCount * 3);
     var jointSizes = new Float32Array(jointCount);
@@ -691,11 +722,11 @@ import gsap from "gsap";
       jointSeeds[jc * 3 + 2] = jc % 6 === 0 ? 0.7 : 0.1; // every sixth joint is brass, the rest ink
       jointSizes[jc] = 0.05;
     }
-    var jointGeometry = new THREE.BufferGeometry();
-    jointGeometry.setAttribute('position', new THREE.Float32BufferAttribute(jointList, 3));
-    jointGeometry.setAttribute('aSeed', new THREE.BufferAttribute(jointSeeds, 3));
-    jointGeometry.setAttribute('aSize', new THREE.BufferAttribute(jointSizes, 1));
-    var joints = new THREE.Points(
+    var jointGeometry = new BufferGeometry();
+    jointGeometry.setAttribute('position', new Float32BufferAttribute(jointList, 3));
+    jointGeometry.setAttribute('aSeed', new BufferAttribute(jointSeeds, 3));
+    jointGeometry.setAttribute('aSize', new BufferAttribute(jointSizes, 1));
+    var joints = new Points(
       jointGeometry,
       shader(SHADERS.dustV, SHADERS.dustF, { uOpacity: { value: 0.95 }, uDrift: { value: 0 } }, true),
     );
@@ -703,12 +734,12 @@ import gsap from "gsap";
 
     // ------------------------------------------------------------------ helpers
 
-    var tmpA = new THREE.Vector3();
-    var tmpB = new THREE.Vector3();
-    var tmpC = new THREE.Vector3();
-    var target = new THREE.Vector3();
+    var tmpA = new Vector3();
+    var tmpB = new Vector3();
+    var tmpC = new Vector3();
+    var target = new Vector3();
     var nodeWorld = nodeVectors.map(function () {
-      return new THREE.Vector3();
+      return new Vector3();
     });
     var labels = nodeVectors.map(function () {
       return { x: 0, y: 0, visible: false, back: false };
@@ -914,7 +945,7 @@ import gsap from "gsap";
     }
 
     function shouldRun() {
-      return motion && !disposed && !contextLost && !document.hidden;
+      return motion && !paused && inViewport && !disposed && !contextLost && !document.hidden;
     }
 
     function start() {
@@ -934,10 +965,10 @@ import gsap from "gsap";
 
     // Eco mode renders on demand: one frame whenever something actually changed.
     function invalidate() {
-      if (running || disposed || contextLost || pendingFrame) return;
+      if (running || paused || !inViewport || disposed || contextLost || document.hidden || pendingFrame) return;
       pendingFrame = window.requestAnimationFrame(function () {
         pendingFrame = 0;
-        if (running) return;
+        if (running || paused || !inViewport || disposed || contextLost || document.hidden) return;
         pointer.x = pointer.tx = 0;
         pointer.y = pointer.ty = 0;
         render(0);
@@ -961,21 +992,27 @@ import gsap from "gsap";
       if (w === width && h === height) return;
       width = w;
       height = h;
-      var cap = Math.min(w, h) < 720 ? 1.75 : 2;
+      var cap = coarse || Math.min(w, h) < 720 ? 1.5 : 2;
       pixelRatio = Math.min(window.devicePixelRatio || 1, cap, pixelRatio > 1 || slowFrames === 0 ? cap : 1);
       applySize();
     }
 
     // ------------------------------------------------------------------ events
 
+    function syncRunning() {
+      if (shouldRun()) start();
+      else {
+        stop();
+        if (!motion && !paused && inViewport && !disposed && !contextLost && !document.hidden) invalidate();
+      }
+    }
+
     function onVisibility() {
-      if (document.hidden) stop();
-      else if (motion) start();
-      else invalidate();
+      syncRunning();
     }
 
     function onPointerMove(event) {
-      if (!motion || event.pointerType === 'touch') return;
+      if (!motion || paused || !inViewport || event.pointerType === 'touch') return;
       pointer.tx = (event.clientX / width) * 2 - 1;
       pointer.ty = (event.clientY / height) * 2 - 1;
     }
@@ -983,13 +1020,19 @@ import gsap from "gsap";
     function onContextLost(event) {
       event.preventDefault();
       contextLost = true;
+      if (pendingFrame) {
+        window.cancelAnimationFrame(pendingFrame);
+        pendingFrame = 0;
+      }
       stop();
+      if (options.onContextLost) options.onContextLost();
     }
 
     function onContextRestored() {
       contextLost = false;
-      if (motion) start();
-      else invalidate();
+      applySize();
+      syncRunning();
+      if (options.onContextRestored) options.onContextRestored();
     }
 
     function onPageHide(event) {
@@ -998,11 +1041,24 @@ import gsap from "gsap";
     }
 
     function onPageShow(event) {
-      if (event.persisted && motion) start();
+      if (event.persisted) syncRunning();
     }
 
     var resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(resize) : null;
     if (resizeObserver) resizeObserver.observe(canvas);
+    var intersectionObserver =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            function (entries) {
+              var entry = entries[entries.length - 1];
+              if (!entry) return;
+              inViewport = entry.isIntersecting;
+              syncRunning();
+            },
+            { rootMargin: '120px' },
+          )
+        : null;
+    if (intersectionObserver) intersectionObserver.observe(canvas);
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
@@ -1022,11 +1078,16 @@ import gsap from "gsap";
       if (disposed) return;
       disposed = true;
       stop();
-      if (pendingFrame) window.cancelAnimationFrame(pendingFrame);
+      if (pendingFrame) {
+        window.cancelAnimationFrame(pendingFrame);
+        pendingFrame = 0;
+      }
       tweens.forEach(function (item) {
         item.kill();
       });
+      tweens = [];
       if (resizeObserver) resizeObserver.disconnect();
+      if (intersectionObserver) intersectionObserver.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -1034,14 +1095,30 @@ import gsap from "gsap";
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('pageshow', onPageShow);
+      var geometries = new Set();
+      var materials = new Set();
       scene.traverse(function (object) {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) object.material.dispose();
+        if (object.geometry) geometries.add(object.geometry);
+        if (object.material) {
+          if (Array.isArray(object.material)) {
+            object.material.forEach(function (mat) {
+              if (mat) materials.add(mat);
+            });
+          } else {
+            materials.add(object.material);
+          }
+        }
       });
-      [latticeSource, frameSource, hitGeometry, nodeGeometry].forEach(function (geometry) {
+      geometries.forEach(function (geometry) {
         geometry.dispose();
       });
+      materials.forEach(function (material) {
+        material.dispose();
+      });
       renderer.dispose();
+      if (!contextLost && typeof renderer.forceContextLoss === 'function') {
+        renderer.forceContextLoss();
+      }
     }
 
     // ------------------------------------------------------------------ public API
@@ -1131,6 +1208,12 @@ import gsap from "gsap";
       setHighlight: function (indices) {
         for (var i = 0; i < highlight.length; i += 1) highlight[i] = indices && indices.indexOf(i) >= 0 ? 1 : 0;
         invalidate();
+      },
+      setPaused: function (nextPaused) {
+        var flag = !!nextPaused;
+        if (flag === paused) return;
+        paused = flag;
+        syncRunning();
       },
       pick: pick,
       invalidate: invalidate,

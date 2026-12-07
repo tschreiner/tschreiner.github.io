@@ -92,9 +92,15 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="alternate" hreflang="de" href={deUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={deUrl} />
+    <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {!props.noindex && (
+      <>
+        <link rel="alternate" hreflang="de" href={deUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={deUrl} />
+      </>
+    )}
 
     <!-- Pre-paint theme & motion boot: prevents flash on load -->
     <script is:inline>
@@ -114,6 +120,7 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
         var isLight = theme === 'light';
         d.dataset.theme = isLight ? 'light' : 'dark';
         d.dataset.motion = motion === 'eco' || (motion !== 'full' && reduced) ? 'eco' : 'full';
+        if (motion === 'full') d.dataset.motionOverride = 'full';
         d.classList.add('js');
       })();
     </script>
@@ -243,9 +250,9 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
 
     {isHome && <section class="print-sheet" data-print-sheet aria-hidden="true"></section>}
 
-    <dialog class="dialog dialog-menu" id="menu-dialog" data-lenis-prevent></dialog>
-    <dialog class="dialog dialog-palette" id="palette-dialog" data-lenis-prevent></dialog>
-    {isHome && <dialog class="dialog dialog-case" id="case-dialog" data-lenis-prevent></dialog>}
+    <dialog class="dialog dialog-menu" id="menu-dialog" closedby="any" data-lenis-prevent></dialog>
+    <dialog class="dialog dialog-palette" id="palette-dialog" closedby="any" data-lenis-prevent></dialog>
+    {isHome && <dialog class="dialog dialog-case" id="case-dialog" closedby="any" data-lenis-prevent></dialog>}
 
     <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
@@ -253,7 +260,7 @@ const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
 
     <script is:inline id="v6-data" type="application/json" set:html={safeV6Json} />
     <script>
-      import '../scripts/v6-studio';
+      import '../scripts/v6-chrome';
     </script>
   </body>
 </html>

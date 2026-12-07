@@ -1,5 +1,5 @@
 ---
-import { getLocaleFromPath, localeMeta, type Locale } from '@lib/i18n';
+import { alternateLocale, getLocaleFromPath, localeMeta, type Locale } from '@lib/i18n';
 import { getSite } from '@lib/site';
 import {
   canonicalUrl as toCanonicalUrl,
@@ -82,7 +82,12 @@ const metaTitle = trimToValue(props.title) ?? site.title;
 const metaDescription = trimToValue(props.description) ?? site.description;
 const canonicalUrl = toCanonicalUrl(trimToValue(props.canonical) ?? Astro.url.pathname);
 const imageUrl = toImageUrl(trimToValue(props.image) ?? defaultSeoImage);
-const safeImageAlt = trimToValue(props.imageAlt) ?? defaultSeoImageAlt;
+const fallbackImageAlt =
+  locale === 'en'
+    ? 'Social preview for Tedd Schreiner, DevOps Engineer for AWS Cloud, Automation and AI-assisted Software Engineering.'
+    : defaultSeoImageAlt;
+const safeImageAlt = trimToValue(props.imageAlt) ?? fallbackImageAlt;
+const alternateOgLocale = localeMeta[alternateLocale(locale)].ogLocale;
 const publishedTime = trimToValue(props.publishedTime);
 const modifiedTime = trimToValue(props.modifiedTime);
 const structuredData = (Array.isArray(props.jsonLd) ? props.jsonLd : props.jsonLd ? [props.jsonLd] : [])
@@ -105,6 +110,7 @@ const structuredDataJson = structuredData.map(serializeJsonLd);
 <link rel="canonical" href={canonicalUrl} />
 {props.noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta property="og:locale" content={localeMeta[locale].ogLocale} />
+{!props.noindex && <meta property="og:locale:alternate" content={alternateOgLocale} />}
 <meta property="og:type" content={props.type ?? 'website'} />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={metaTitle} />

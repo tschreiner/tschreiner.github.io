@@ -167,9 +167,9 @@ const articleJsonLd = {
           {order.map((key, index) => {
             const inlineFig = inlineFigures[key];
             return (
-              <section class="case-section" id={`rd-${key}`} data-monograph-section tabindex="-1">
+              <section class="case-section" id={`rd-${key}`} data-monograph-section tabindex="-1" aria-labelledby={`rd-${key}-title`}>
                 <p class="label">{pad(index + 1)}</p>
-                <h2>{labels.sections[key].title}</h2>
+                <h2 id={`rd-${key}-title`}>{labels.sections[key].title}</h2>
 
                 {key === 'constraints' ? (
                   <ul class="check-list">

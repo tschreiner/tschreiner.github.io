@@ -84,6 +84,7 @@ const copy =
 
   const trackingWindow = window;
   let analyticsLoaded = false;
+  let lastTrigger = null;
 
   const readConsent = () => {
     try {
@@ -168,17 +169,38 @@ const copy =
     if (statisticsCheckbox) statisticsCheckbox.checked = analytics;
   };
 
+  const restoreConsentFocus = () => {
+    const target =
+      lastTrigger instanceof HTMLElement && lastTrigger.isConnected && !lastTrigger.hidden
+        ? lastTrigger
+        : settingsButton && !settingsButton.hidden
+          ? settingsButton
+          : null;
+    lastTrigger = null;
+    target?.focus?.({ preventScroll: true });
+  };
+
   const saveConsent = (analytics) => {
     const state = writeConsent(analytics);
     applyConsent(state);
+    restoreConsentFocus();
   };
 
   const openCookieSettings = () => {
+    lastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const state = readConsent();
     if (statisticsCheckbox) statisticsCheckbox.checked = Boolean(state?.analytics);
     if (consentBanner) consentBanner.hidden = false;
     if (settingsButton) settingsButton.hidden = true;
     acceptButton?.focus?.();
+  };
+
+  const dismissCookieSettings = () => {
+    const state = readConsent();
+    if (state === null || !consentBanner || consentBanner.hidden) return;
+    consentBanner.hidden = true;
+    if (settingsButton) settingsButton.hidden = false;
+    restoreConsentFocus();
   };
 
   trackingWindow['trackSiteEvent'] = (name, params = {}) => {
@@ -237,6 +259,12 @@ const copy =
   saveButton?.addEventListener('click', () => saveConsent(Boolean(statisticsCheckbox?.checked)));
   settingsButton?.addEventListener('click', openCookieSettings);
   window.addEventListener('v6:open-cookies', openCookieSettings);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && consentBanner && !consentBanner.hidden && readConsent() !== null) {
+      event.preventDefault();
+      dismissCookieSettings();
+    }
+  });
 
   applyConsent(readConsent());
 </script>
