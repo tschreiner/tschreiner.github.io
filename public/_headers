@@ -22,3 +22,4 @@ https://:version.:project.pages.dev/*
 
 /preview-7x9k2m/*
   X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: public, max-age=0, must-revalidate

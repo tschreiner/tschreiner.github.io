@@ -379,14 +379,14 @@
           P.zone(1, 24, 34, c.parts[0]);
           P.zone(2, 258, 34, c.parts[1]);
           P.zone(3, 530, 34, c.parts[2]);
-          [[24, 62], [64, 136], [24, 210], [64, 284]].forEach((at, index) => {
+          [[24, 62], [24, 136], [24, 210], [24, 284]].forEach((at, index) => {
             const mid = at[1] + 23;
-            P.edge([[at[0] + 148, mid], [244, mid]], { dashed: true, end: 'dot', part: 1 });
-            P.node('src' + (index + 1), at[0], at[1], 148, 46, { label: c.src[index], part: 1 });
+            P.edge([[at[0] + 168, mid], [244, mid]], { dashed: true, end: 'dot', part: 1 });
+            P.node('src' + (index + 1), at[0], at[1], 168, 46, { label: c.src[index], part: 1 });
           });
           [122, 196, 270].forEach((y) => {
-            P.edge([[118, y - 14], [118, y + 14]], { tone: 'danger', dashed: true });
-            P.badge('neq', 118, y, 'danger');
+            P.edge([[108, y - 14], [108, y + 14]], { tone: 'danger', dashed: true });
+            P.badge('neq', 108, y, 'danger');
           });
           P.note(24, 356, c.drift, { tone: 'danger', glyph: 'neq' });
           P.frame(258, 62, 216, 268, { dashed: true, part: 2 });
@@ -402,29 +402,30 @@
           P.dim(24, 696, 402, c.dim, { tone: 'danger' });
           return;
         }
-        P.zone(1, 12, 24, c.parts[0]);
-        [[12, 44], [182, 58], [12, 118], [182, 132]].forEach((at, index) => {
-          P.node('src' + (index + 1), at[0], at[1], 146, 44, { label: index === 3 ? c.src4b : c.src[index], part: 1 });
+        P.zone(1, 12, 22, c.parts[0]);
+        [[12, 40], [182, 40], [12, 110], [182, 110]].forEach((at, index) => {
+          P.node('src' + (index + 1), at[0], at[1], 146, 42, { label: index === 3 ? c.src4b : c.src[index], part: 1 });
         });
-        P.edge([[158, 74], [182, 74]], { tone: 'danger', dashed: true });
-        P.badge('neq', 170, 74, 'danger');
-        P.edge([[85, 88], [85, 118]], { tone: 'danger', dashed: true });
-        P.badge('neq', 85, 103, 'danger');
-        P.edge([[255, 102], [255, 132]], { tone: 'danger', dashed: true });
-        P.badge('neq', 255, 117, 'danger');
-        P.note(170, 200, c.drift, { tone: 'danger', anchor: 'm', glyph: 'neq' });
-        P.edge([[170, 210], [170, 238]], { dashed: true, end: 'dot' });
-        P.zone(2, 12, 262, c.parts[1]);
-        P.frame(12, 278, 316, 104, { dashed: true, part: 2 });
-        P.node('', 24, 290, 118, 34, { label: c.fields[0], dashed: true, align: 'l', glyph: 'q', part: 2 });
-        P.node('', 150, 290, 166, 34, { label: c.fields[1], dashed: true, align: 'l', glyph: 'q', part: 2 });
-        P.node('', 24, 334, 176, 34, { label: c.fields[2], dashed: true, align: 'l', glyph: 'q', part: 2 });
-        P.node('', 208, 334, 108, 34, { label: c.fields[3], dashed: true, align: 'l', glyph: 'q', part: 2 });
-        P.note(170, 404, c.noview, { tone: 'danger', anchor: 'm' });
-        P.edge([[280, 382], [280, 468]], { tone: 'danger', dashed: true, end: 'a', part: 3 });
-        P.badge('x', 280, 426, 'danger');
-        P.zone(3, 12, 450, c.parts[2]);
-        c.use.forEach((label, index) => P.node('use' + (index + 1), 12, 468 + index * 36, 316, 30, { label, align: 'l', part: 3 }));
+        P.edge([[158, 61], [182, 61]], { tone: 'danger', dashed: true });
+        P.badge('neq', 170, 61, 'danger');
+        P.edge([[158, 131], [182, 131]], { tone: 'danger', dashed: true });
+        P.badge('neq', 170, 131, 'danger');
+        P.edge([[85, 82], [85, 110]], { tone: 'danger', dashed: true });
+        P.badge('neq', 85, 96, 'danger');
+        P.edge([[255, 82], [255, 110]], { tone: 'danger', dashed: true });
+        P.badge('neq', 255, 96, 'danger');
+        P.note(170, 172, c.drift, { tone: 'danger', anchor: 'm', glyph: 'neq' });
+        P.edge([[170, 181], [170, 206]], { dashed: true, end: 'dot' });
+        P.zone(2, 12, 228, c.parts[1]);
+        P.frame(12, 242, 316, 134, { dashed: true, part: 2 });
+        c.fields.forEach((label, index) => {
+          P.node('', 24, 250 + index * 31, 292, 26, { label, dashed: true, align: 'l', glyph: 'q', part: 2 });
+        });
+        P.note(170, 394, c.noview, { tone: 'danger', anchor: 'm' });
+        P.edge([[170, 403], [170, 442]], { tone: 'danger', dashed: true, end: 'a', part: 3 });
+        P.badge('x', 170, 420, 'danger');
+        P.zone(3, 12, 460, c.parts[2]);
+        c.use.forEach((label, index) => P.node('use' + (index + 1), 12, 474 + index * 34, 316, 28, { label, align: 'l', part: 3 }));
         P.note(170, 586, c.nobase, { tone: 'danger', anchor: 'm' });
       },
     },
