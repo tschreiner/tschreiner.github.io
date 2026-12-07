@@ -54,29 +54,19 @@ const copy =
     </label>
 
     <div class="cookie-actions">
-      <button class="btn btn-primary" type="button" data-cookie-accept>{copy.accept}</button>
-      <button class="btn" type="button" data-cookie-save>{copy.save}</button>
-      <button class="btn btn-quiet" type="button" data-cookie-reject>{copy.reject}</button>
+      <button class="btn" type="button" data-cookie-accept>{copy.accept}</button>
+      <button class="btn" type="button" data-cookie-reject>{copy.reject}</button>
+      <button class="btn btn-quiet" type="button" data-cookie-save>{copy.save}</button>
       <a class="cookie-privacy-link" href={privacyHref}>{copy.privacy}</a>
     </div>
   </div>
 </div>
-
-<button class="cookie-settings-button" type="button" data-cookie-settings hidden aria-label={copy.settings}>
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M5 8h14M5 16h14M9 5v6M15 13v6" />
-    <circle cx="9" cy="8" r="2" />
-    <circle cx="15" cy="16" r="2" />
-  </svg>
-  <span>{copy.settings}</span>
-</button>
 
 <script is:inline define:vars={{ googleAnalyticsId }}>
   const consentKey = 'ts_cookie_consent_v1';
   const gaCookieNames = ['_ga', `_ga_${googleAnalyticsId.replace('G-', '')}`];
 
   const consentBanner = document.querySelector('[data-cookie-consent]');
-  const settingsButton = document.querySelector('[data-cookie-settings]');
   const statisticsCheckbox = document.querySelector('[data-cookie-statistics]');
   const acceptButton = document.querySelector('[data-cookie-accept]');
   const rejectButton = document.querySelector('[data-cookie-reject]');
@@ -164,7 +154,6 @@ const copy =
       clearAnalyticsCookies();
     }
 
-    if (settingsButton) settingsButton.hidden = state === null;
     if (consentBanner) consentBanner.hidden = state !== null;
     if (statisticsCheckbox) statisticsCheckbox.checked = analytics;
   };
@@ -173,9 +162,7 @@ const copy =
     const target =
       lastTrigger instanceof HTMLElement && lastTrigger.isConnected && !lastTrigger.hidden
         ? lastTrigger
-        : settingsButton && !settingsButton.hidden
-          ? settingsButton
-          : null;
+        : null;
     lastTrigger = null;
     target?.focus?.({ preventScroll: true });
   };
@@ -191,7 +178,6 @@ const copy =
     const state = readConsent();
     if (statisticsCheckbox) statisticsCheckbox.checked = Boolean(state?.analytics);
     if (consentBanner) consentBanner.hidden = false;
-    if (settingsButton) settingsButton.hidden = true;
     acceptButton?.focus?.();
   };
 
@@ -199,7 +185,6 @@ const copy =
     const state = readConsent();
     if (state === null || !consentBanner || consentBanner.hidden) return;
     consentBanner.hidden = true;
-    if (settingsButton) settingsButton.hidden = false;
     restoreConsentFocus();
   };
 
@@ -257,7 +242,6 @@ const copy =
   acceptButton?.addEventListener('click', () => saveConsent(true));
   rejectButton?.addEventListener('click', () => saveConsent(false));
   saveButton?.addEventListener('click', () => saveConsent(Boolean(statisticsCheckbox?.checked)));
-  settingsButton?.addEventListener('click', openCookieSettings);
   window.addEventListener('v6:open-cookies', openCookieSettings);
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && consentBanner && !consentBanner.hidden && readConsent() !== null) {

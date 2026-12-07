@@ -74,26 +74,26 @@ import gsap from 'gsap';
   var CAMERA_STOPS = {
     intro: {
       wide: { anchor: { dom: 'intro', pad: 1.02 }, az: -0.3, pol: 0.16, zoom: 1, dim: 1, glow: 1, osc: 1 },
-      narrow: { anchor: { fx: 0.86, fy: 0.17, fs: 0.98 }, az: -0.3, pol: 0.2, zoom: 1, dim: 0.42, glow: 0.7, osc: 1 },
+      narrow: { anchor: { fx: 0.86, fy: 0.17, fs: 0.98 }, az: -0.3, pol: 0.2, zoom: 1, dim: 0.24, glow: 0.55, osc: 1 },
     },
     system: {
       wide: { anchor: { dom: 'system', pad: 0.98 }, az: 0.12, pol: 0.12, zoom: 1, dim: 1, glow: 1, osc: 0.7 },
     },
     work: {
-      wide: { anchor: { fx: 0.93, fy: 0.3, fs: 0.95 }, az: 0.95, pol: 0.32, zoom: 1, dim: 0.34, glow: 0.5, osc: 1 },
-      narrow: { dim: 0.16 },
-    },
-    career: {
-      wide: { anchor: { fx: 0.03, fy: 0.6, fs: 1.15 }, az: 1.9, pol: -0.1, zoom: 1, dim: 0.3, glow: 0.45, osc: 1 },
+      wide: { anchor: { fx: 0.93, fy: 0.3, fs: 0.95 }, az: 0.95, pol: 0.32, zoom: 1, dim: 0.22, glow: 0.42, osc: 1 },
       narrow: { dim: 0.14 },
     },
+    career: {
+      wide: { anchor: { fx: 0.03, fy: 0.6, fs: 1.15 }, az: 1.9, pol: -0.1, zoom: 1, dim: 0.22, glow: 0.4, osc: 1 },
+      narrow: { dim: 0.12 },
+    },
     contact: {
-      wide: { anchor: { fx: 0.5, fy: 0.42, fs: 1.3 }, az: 2.95, pol: 0.34, zoom: 1, dim: 0.3, glow: 0.7, osc: 1 },
-      narrow: { dim: 0.16 },
+      wide: { anchor: { fx: 0.5, fy: 0.42, fs: 1.3 }, az: 2.95, pol: 0.34, zoom: 1, dim: 0.18, glow: 0.48, osc: 1 },
+      narrow: { dim: 0.11 },
     },
     page: {
-      wide: { anchor: { fx: 0.92, fy: 0.26, fs: 0.92 }, az: 0.6, pol: 0.26, zoom: 1, dim: 0.3, glow: 0.5, osc: 1 },
-      narrow: { dim: 0.15 },
+      wide: { anchor: { fx: 0.92, fy: 0.26, fs: 0.92 }, az: 0.6, pol: 0.26, zoom: 1, dim: 0.22, glow: 0.42, osc: 1 },
+      narrow: { dim: 0.12 },
     },
   };
 

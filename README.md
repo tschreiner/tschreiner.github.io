@@ -43,8 +43,7 @@ npm run preview
   - `RESEND_API_KEY` (erforderlich)
   - `CONTACT_FROM_EMAIL` (erforderlich, z. B. `Website Kontakt <kontakt@teddschreiner.de>`)
   - `CONTACT_TO_EMAIL` (optional, Standard `info@teddschreiner.de`)
-  - `TURNSTILE_SECRET_KEY` (optional, aktiviert serverseitige Cloudflare-Turnstile-Prüfung)
-- Empfehlung für Cloudflare-Zonenebene: zusätzlich eine Rate-Limit-Regel für `POST /api/contact` aktivieren (ergänzend zu Origin-Prüfung, Honeypot, In-Memory-Rate-Limit und Magic-Byte-Anhangprüfung).
+- Empfehlung für Cloudflare-Zonenebene: zusätzlich eine WAF-Rate-Limit-Regel für `POST /api/contact` aktivieren (ergänzend zu Origin-Prüfung, Honeypot, In-Memory-Rate-Limit und Magic-Byte-Anhangprüfung).
 
 `public/CNAME` enthält die Custom Domain. `public/_headers` setzt Security-Header (HSTS, CSP, `X-Frame-Options: DENY`), langes Caching für `/_astro/*` und `/fonts/*` und hält `*.pages.dev`-Preview-URLs per `X-Robots-Tag` auf `noindex`.
 
@@ -57,4 +56,4 @@ npm run preview
 
 ## Analytics & Datenschutz
 
-Google Analytics 4 (`G-W6T1TJ8W7N`) ist per Opt-in über `src/components/AnalyticsConsent.astro` eingebunden. Ohne aktive Einwilligung bleibt `analytics_storage` auf `denied`, das Google-Skript wird nicht geladen und es werden keine Analytics-Cookies gesetzt. Die Auswahl lässt sich jederzeit über die Schaltfläche „Cookie-Einstellungen“ am unteren linken Seitenrand, im Footer oder über die Befehlspalette (`Ctrl+K`) ändern oder widerrufen.
+Google Analytics 4 (`G-W6T1TJ8W7N`) ist per Opt-in über `src/components/AnalyticsConsent.astro` eingebunden. Ohne aktive Einwilligung bleibt `analytics_storage` auf `denied`, das Google-Skript wird nicht geladen und es werden keine Analytics-Cookies gesetzt. Die Auswahl lässt sich jederzeit über die Schaltfläche „Cookie-Einstellungen“ im Footer oder über die Befehlspalette (`Ctrl+K`) ändern oder widerrufen.

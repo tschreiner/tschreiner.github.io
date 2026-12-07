@@ -5,7 +5,6 @@ export interface ContactEnv {
   CONTACT_FROM_EMAIL?: string;
   CONTACT_TO_EMAIL?: string;
   RESEND_API_KEY?: string;
-  TURNSTILE_SECRET_KEY?: string;
 }
 
 const defaultRecipient = 'info@teddschreiner.de';
@@ -23,7 +22,6 @@ function getContactCopy(locale: Locale) {
         privacy: 'Bitte bestätigen Sie die Datenschutzhinweise.',
         forbiddenOrigin: 'Anfragen von dieser Herkunft sind nicht erlaubt.',
         rateLimited: 'Zu viele Anfragen in kurzer Zeit. Bitte warten Sie einige Minuten oder schreiben Sie direkt per E-Mail.',
-        turnstileFailed: 'Die Sicherheitsprüfung ist fehlgeschlagen. Bitte versuchen Sie es erneut.',
         method: 'Method not allowed.',
         subjectPrefix: 'Kontaktformular',
         attachmentLabel: 'Anhänge',
@@ -41,7 +39,6 @@ function getContactCopy(locale: Locale) {
         privacy: 'Please confirm the privacy notice.',
         forbiddenOrigin: 'Requests from this origin are not allowed.',
         rateLimited: 'Too many requests in a short period. Please wait a few minutes or write directly by email.',
-        turnstileFailed: 'Security verification failed. Please try again.',
         method: 'Method not allowed.',
         subjectPrefix: 'Contact form',
         attachmentLabel: 'Attachments',
@@ -98,20 +95,6 @@ function isRateLimited(request: Request) {
     }
   }
   return false;
-}
-
-async function verifyTurnstile(secretKey: string, token: string, request: Request) {
-  if (!token) return false;
-  const body = new URLSearchParams({ secret: secretKey, response: token });
-  const ip = request.headers.get('cf-connecting-ip');
-  if (ip) body.set('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body,
-  });
-  if (!res.ok) return false;
-  const data = (await res.json().catch(() => null)) as { success?: boolean } | null;
-  return Boolean(data?.success);
 }
 
 function jsonResponse(body: Record<string, unknown>, status = 200, extraHeaders?: Record<string, string>) {
@@ -215,14 +198,6 @@ export async function handleContactPost(request: Request, env: ContactEnv) {
 
     if (normalize(formData.get('website'), 120)) {
       return respond(request, { ok: true, message: copy.successMessage }, 200, locale);
-    }
-
-    if (env.TURNSTILE_SECRET_KEY) {
-      const token = normalize(formData.get('cf-turnstile-response'), 2048);
-      const ok = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, request);
-      if (!ok) {
-        return respond(request, { ok: false, message: copy.turnstileFailed }, 400, locale);
-      }
     }
 
     const name = normalize(formData.get('name'), 120);

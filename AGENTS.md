@@ -13,7 +13,7 @@ Dieses Repository enthält die Personal-Brand-Website `teddschreiner.de`. Die Se
   - `src/scripts/v6-home.ts`: dynamisch nur auf `/` und `/en/` geladen (GSAP `matchMedia()`, ScrollTrigger, Lenis, Akte 02–05, Resend-Kontaktformular; Akt 01 `#intro` bleibt unangetastet im SSR-DOM).
   - `src/scripts/v6-webgl.ts`: Three.js mit benannten ES-Imports + Custom GLSL, ausschließlich auf `/` und `/en/` und nur bei aktivem Motion-Modus (`motion === 'full'`) ohne Save-Data geladen.
   - `src/scripts/v6-types.ts`: typisierter Vertrag zwischen Chrome-, Home- und WebGL-Schicht.
-- Kontakt-Backend: `functions/api/contact.ts` + `src/lib/contact-handler.ts` + `src/lib/contact-attachments.ts` (Origin-Check, Honeypot, Best-Effort-Rate-Limit, optionale Turnstile-Prüfung, Magic-Byte- & 10-MB-Anhangprüfung, No-JS-Statusseiten).
+- Kontakt-Backend: `functions/api/contact.ts` + `src/lib/contact-handler.ts` + `src/lib/contact-attachments.ts` (Origin-Check, Honeypot, Best-Effort-Rate-Limit, Magic-Byte- & 10-MB-Anhangprüfung, No-JS-Statusseiten).
 - Styling: Zentrale Design-Tokens und Komponenten-Styles in `src/styles/global.css` (reines CSS ohne Tailwind).
 - Build-Ziel: statischer Astro-Build nach `dist`.
 

@@ -557,12 +557,16 @@ export function mountV6Home(chrome: V6ChromeBridge) {
             <h2 class="chapter-title" id="work-title" data-chapter-title tabindex="-1">${esc(work.title)}</h2>
             <p class="lede">${esc(work.lede)}</p>
           </header>
-          <div class="filter" role="group" aria-labelledby="work-filter-label" data-reveal>
-            <span class="label filter-label" id="work-filter-label">${icon('filter')}${esc(u.work.filter)}</span>
-            <button type="button" class="pill" data-case-tech="">${esc(u.work.all)}</button>
-            ${pills}
-          </div>
-          <p class="filter-status" role="status" data-work-status></p>
+          <details class="filter-disclosure" data-work-filter-disclosure>
+            <summary class="filter-summary">
+              <span class="filter-summary-main">${icon('filter')}<span>${esc(u.work.filter)}</span></span>
+              <span class="filter-summary-meta" role="status" data-work-status></span>
+            </summary>
+            <div class="filter" role="group" aria-label="${esc(u.work.filter)}">
+              <button type="button" class="pill" data-case-tech="">${esc(u.work.all)}</button>
+              ${pills}
+            </div>
+          </details>
           <div class="cinema">
             <div class="case-tabs" role="tablist" aria-label="${esc(u.work.choose)}">${tabs}</div>
             <div class="case-stage" id="case-stage" role="tabpanel" data-case-stage>
@@ -727,21 +731,26 @@ export function mountV6Home(chrome: V6ChromeBridge) {
             <h2 class="chapter-title" id="career-title" data-chapter-title tabindex="-1">${esc(career.title)}</h2>
             <p class="lede">${esc(career.lede)}</p>
           </header>
-          <div class="career-tools" data-reveal>
-            <div class="filter" role="group" aria-labelledby="career-domain-label">
-              <span class="label filter-label" id="career-domain-label">${icon('filter')}${esc(u.career.domainFilter)}</span>
-              <button type="button" class="pill" data-career-domain="-1">${esc(u.career.all)}</button>
-              ${domainPills}
+          <details class="filter-disclosure career-filter-disclosure" data-career-filter-disclosure>
+            <summary class="filter-summary">
+              <span class="filter-summary-main">${icon('filter')}<span>${esc(u.career.domainFilter)}</span></span>
+              <span class="filter-summary-meta" role="status" data-career-status></span>
+            </summary>
+            <div class="career-tools">
+              <div class="filter" role="group" aria-labelledby="career-domain-label">
+                <span class="label filter-label" id="career-domain-label">${icon('filter')}${esc(u.career.domainFilter)}</span>
+                <button type="button" class="pill" data-career-domain="-1">${esc(u.career.all)}</button>
+                ${domainPills}
+              </div>
+              <div class="filter" role="group" aria-labelledby="career-tech-label">
+                <span class="label filter-label" id="career-tech-label">${icon('waypoints')}${esc(cv.filterLabel)}</span>
+                ${techPills}
+              </div>
+              <div class="tools-foot">
+                <button type="button" class="tool" data-career-clear hidden>${icon('rotate-ccw')}${esc(u.career.clear)}</button>
+              </div>
             </div>
-            <div class="filter" role="group" aria-labelledby="career-tech-label">
-              <span class="label filter-label" id="career-tech-label">${icon('waypoints')}${esc(cv.filterLabel)}</span>
-              ${techPills}
-            </div>
-            <div class="tools-foot">
-              <p class="filter-status" role="status" data-career-status></p>
-              <button type="button" class="tool" data-career-clear hidden>${icon('rotate-ccw')}${esc(u.career.clear)}</button>
-            </div>
-          </div>
+          </details>
           <div class="chart" role="group" aria-labelledby="chart-label" data-reveal>
             <p class="label" id="chart-label">${esc(cv.chartLabel)}</p>
             <div class="chart-rows">${rows}</div>
@@ -1082,8 +1091,8 @@ export function mountV6Home(chrome: V6ChromeBridge) {
         <div><h4 class="label">${esc(u.work.technologies)}</h4><ul class="chips">${chips}</ul></div>
         <div><h4 class="label">${esc(u.work.confidential)}</h4><p class="case-conf">${icon('lock')}<span>${esc(project.confidentialNote)}</span></p></div>
         <div class="case-foot-actions">
-          <button type="button" class="btn btn-primary" data-open-case="${project.index}">${icon('maximize-2')}${esc(u.work.deepRead)}</button>
-          <a class="btn" href="${esc(projectHref(project.slug))}">${icon('arrow-up-right')}${esc(u.work.openPage)}</a>
+          <a class="btn btn-primary" href="${esc(projectHref(project.slug))}">${icon('arrow-up-right')}${esc(u.work.openPage)}</a>
+          <button type="button" class="btn" data-open-case="${project.index}">${icon('maximize-2')}${esc(u.work.deepRead)}</button>
         </div>`;
     }
   }
@@ -2249,6 +2258,8 @@ export function mountV6Home(chrome: V6ChromeBridge) {
       else if (data.traceDomain != null) {
         state.careerDomain = -1;
         setCareerDomain(Number(data.traceDomain));
+        const careerDisclosure = $<HTMLDetailsElement>('[data-career-filter-disclosure]');
+        if (careerDisclosure) careerDisclosure.open = true;
         navigateToChapter('career', { focus: true });
       } else if (data.careerDomain != null) {
         const index = Number(data.careerDomain);
@@ -2358,6 +2369,16 @@ export function mountV6Home(chrome: V6ChromeBridge) {
         target.type !== 'checkbox'
       ) {
         onFormBlur(target);
+      }
+    },
+    true,
+  );
+
+  document.addEventListener(
+    'toggle',
+    (event) => {
+      if (event.target instanceof HTMLDetailsElement && event.target.classList.contains('filter-disclosure')) {
+        ScrollTrigger.refresh();
       }
     },
     true,

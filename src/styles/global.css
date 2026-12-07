@@ -235,10 +235,10 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* WCAG 2.4.11 Focus Not Obscured: keep focused controls clear of fixed header & bottom cookie toggle */
+/* WCAG 2.4.11 Focus Not Obscured: keep focused controls clear of fixed header */
 :focus {
   scroll-margin-top: calc(var(--header-h) + 20px);
-  scroll-margin-bottom: 64px;
+  scroll-margin-bottom: 24px;
 }
 
 :focus-visible {
@@ -868,7 +868,7 @@ button.chip[aria-pressed='true'] {
   display: none;
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1520px) {
   .chapter-rail {
     position: fixed;
     left: 22px;
@@ -935,14 +935,14 @@ main:focus {
 
 .chapter {
   position: relative;
-  padding-block: clamp(72px, 13vh, 160px);
+  padding-block: clamp(48px, 8vh, 124px);
 }
 
 .chapter-head {
   display: grid;
-  gap: 20px;
+  gap: 18px;
   max-width: 900px;
-  margin-bottom: clamp(36px, 6vh, 72px);
+  margin-bottom: clamp(24px, 4.5vh, 48px);
 }
 
 .chapter-title {
@@ -4543,22 +4543,21 @@ html[data-motion='eco'] *::after {
   pointer-events: none;
 }
 
-.cookie-consent[hidden],
-.cookie-settings-button[hidden] {
+.cookie-consent[hidden] {
   display: none !important;
 }
 
 .cookie-consent-panel {
   pointer-events: auto;
-  width: min(100%, 460px);
-  padding: 20px 22px;
+  width: min(100%, 420px);
+  padding: 16px 18px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--surface-1);
   color: var(--ink);
   box-shadow: var(--shadow);
   display: grid;
-  gap: 14px;
+  gap: 12px;
 }
 
 .cookie-consent-eyebrow {
@@ -4646,51 +4645,6 @@ html[data-motion='eco'] *::after {
 
 .cookie-actions .cookie-privacy-link:hover {
   color: var(--brass-text);
-}
-
-.cookie-settings-button {
-  position: fixed;
-  left: clamp(10px, 1.5vw, 18px);
-  bottom: clamp(10px, 1.5vw, 18px);
-  z-index: 65;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
-  backdrop-filter: blur(10px);
-  color: var(--ink-2);
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-}
-
-@media (max-width: 640px) {
-  .cookie-settings-button {
-    padding: 0 9px;
-    min-height: 30px;
-    font-size: 0.62rem;
-  }
-}
-
-.cookie-settings-button:hover {
-  border-color: var(--brass);
-  color: var(--ink);
-}
-
-.cookie-settings-button svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Case foot actions (Monograph modal + dedicated page link) */
@@ -4893,6 +4847,90 @@ html[data-motion='eco'] *::after {
 .locale-hint-close {
   width: 32px;
   min-height: 32px;
+}
+
+/* Collapsible filter disclosures in Act 03 (Work) and Act 04 (Career) so content stays visible above the fold */
+.filter-disclosure {
+  margin-bottom: clamp(18px, 3vh, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+
+.filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 46px;
+  padding: 10px 16px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.filter-summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-summary:hover {
+  color: var(--ink);
+}
+
+.filter-summary-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--ink);
+}
+
+.filter-summary-main::after {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  color: var(--brass-text);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.filter-disclosure[open] .filter-summary-main::after {
+  content: '−';
+}
+
+.filter-summary-meta {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ink-3);
+}
+
+.filter-disclosure > .filter {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.filter-disclosure > .career-tools {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.filter-disclosure .pill,
+.filter-disclosure .filter-label {
+  text-shadow: none;
 }
 
 @media print {
