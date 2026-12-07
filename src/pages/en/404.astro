@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { iconSvg } from '@lib/v6-icons';
+import { V6_UI } from '@lib/v6-ui';
+
+const locale = 'en' as const;
+const u = V6_UI[locale].notFound;
+---
+
+<BaseLayout title="Page not found" description={u.body} noindex={true} locale={locale} pageKind="subpage">
+  <div class="page-legal-main">
+    <div class="legal-wrap">
+      <div class="notfound-card">
+        <p class="notfound-code">HTTP {u.code}</p>
+        <h1 class="notfound-title">{u.title}</h1>
+        <p class="notfound-body">{u.body}</p>
+        <a class="btn btn-primary" href="/en/">
+          <Fragment set:html={iconSvg('arrow-left')} />
+          <span>{u.back}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

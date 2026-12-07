@@ -5,26 +5,26 @@ title: "Netzwerkautomatisierung mit Ansible"
 slug: "network-automation-ansible"
 description: "Wiederholbare Netzwerkänderungen und Abfragen mit Ansible, REST-Schnittstellen und strukturierten Inventardaten."
 problem: "Manuelle Netzwerkänderungen und wiederkehrende Abfragen sind fehleranfällig, schwer vergleichbar und oft nur begrenzt nachvollziehbar. Gleichzeitig verhalten sich Netzwerkgeräte anders als Server und benötigen vorsichtigere Guardrails."
-context: "Das Projekt lag im operativen Netzwerkbetrieb: wiederkehrende Tätigkeiten sollten reproduzierbarer werden, ohne produktive Änderungen unnötig zu beschleunigen oder Risiken zu verschleiern. Entscheidend war die Verbindung aus Inventardaten, Tooling, Herstellerbesonderheiten und einem realistischen Blick auf Change-Abläufe."
-role: "Tedds Beitrag lag in der Strukturierung der Automatisierungslogik: Aufgaben in kleine, prüfbare Schritte zerlegen, Inventardaten als Eingabe nutzbar machen, REST- und Ansible-Abläufe lesbar halten, Guardrails definieren und die Ergebnisse so dokumentieren, dass sie im Betrieb nachvollziehbar bleiben."
+context: "Ich habe im operativen Netzwerkbetrieb gearbeitet: Wiederkehrende Tätigkeiten sollten reproduzierbarer werden, ohne produktive Änderungen unnötig zu beschleunigen oder Risiken zu verschleiern. Entscheidend war für mich die Verbindung aus Inventardaten, Tooling, Herstellerbesonderheiten und einem realistischen Blick auf Change-Abläufe."
+role: "Ich habe die Automatisierungslogik strukturiert: Aufgaben in kleine, prüfbare Schritte zerlegt, Inventardaten als Eingabe nutzbar gemacht, REST- und Ansible-Abläufe lesbar gehalten, Guardrails definiert und die Ergebnisse so dokumentiert, dass sie im Betrieb nachvollziehbar bleiben."
 constraints:
   - "Produktive Netzwerkänderungen erfordern vorsichtige Ausführung, klare Eingaben und eine nachvollziehbare Trennung von Abfrage, Prüfung und Änderung."
-  - "Hersteller- und Plattformunterschiede mussten im Design berücksichtigt werden, ohne die Abläufe unnötig zu verkomplizieren."
+  - "Hersteller- und Plattformunterschiede musste ich im Design berücksichtigen, ohne die Abläufe unnötig zu verkomplizieren."
   - "Inventardaten mussten vor der Nutzung plausibel sein; fehlerhafte Eingaben sollten nicht stillschweigend in Änderungen münden."
   - "Die Automatisierung sollte inkrementell wachsen und keine Big-Bang-Umstellung bestehender Betriebsabläufe erzwingen."
 approach:
-  - "Wiederkehrende Aufgaben wurden nach Risiko und Wiederholbarkeit sortiert, damit zuerst geeignete Abläufe automatisiert werden."
-  - "Playbooks und Schnittstellenaufrufe wurden bewusst klein gehalten, damit Eingaben, erwartete Zustände und Ergebnisse prüfbar bleiben."
-  - "Validierung und Lesbarkeit wurden als Teil der Umsetzung behandelt, nicht als nachträgliche Dokumentation."
-  - "Die Automatisierung wurde mit vorhandener Betriebsrealität abgeglichen: Was lässt sich sicher standardisieren, was braucht weiterhin bewusste Prüfung?"
-solution: "Automatisierungsabläufe wurden mit Ansible, REST-Schnittstellen und validierten Inventardaten aufgebaut. Fokus: kleine Schritte, Lesbarkeit, Vorabprüfung, nachvollziehbare Changes und klare Grenzen zwischen Informationserhebung und Änderung."
+  - "Ich habe wiederkehrende Aufgaben nach Risiko und Wiederholbarkeit sortiert, damit zuerst die geeigneten Abläufe automatisiert werden."
+  - "Playbooks und Schnittstellenaufrufe habe ich bewusst klein gehalten, damit Eingaben, erwartete Zustände und Ergebnisse prüfbar bleiben."
+  - "Validierung und Lesbarkeit habe ich als Teil der Umsetzung behandelt, nicht als nachträgliche Dokumentation."
+  - "Ich habe die Automatisierung mit der Betriebsrealität abgeglichen: Was lässt sich sicher standardisieren, was braucht weiterhin bewusste Prüfung?"
+solution: "Ich habe die Automatisierungsabläufe mit Ansible, REST-Schnittstellen und validierten Inventardaten aufgebaut. Mein Fokus: kleine Schritte, Lesbarkeit, Vorabprüfung, nachvollziehbare Changes und klare Grenzen zwischen Informationserhebung und Änderung."
 technologies: ["Ansible", "REST", "YAML", "Git", "Aruba", "HPE/H3C"]
-result: "Die Abläufe wurden stärker standardisiert und manuelle Wiederholung reduziert. Gleichzeitig entstand eine bessere Grundlage für dokumentierte, prüfbare Netzwerkänderungen, ohne produktive Details oder konkrete Konfigurationen öffentlich zu machen."
-impact: "Wiederkehrende Netzwerkabfragen und Änderungen wurden in kleinere, prüfbare Automatisierungsschritte überführt."
+result: "Die Abläufe sind stärker standardisiert, manuelle Wiederholung ist reduziert. Gleichzeitig ist eine bessere Grundlage für dokumentierte, prüfbare Netzwerkänderungen entstanden, ohne produktive Details oder konkrete Konfigurationen öffentlich zu machen."
+impact: "Ich habe wiederkehrende Netzwerkabfragen und Änderungen in kleinere, prüfbare Automatisierungsschritte überführt."
 featured: true
 category: "Automation"
 status: "Case Study"
-confidentialNote: "Konkrete Gerätedetails, nicht öffentliche Abläufe und produktive Änderungsinhalte sind abstrahiert."
+confidentialNote: "Konkrete Gerätedetails, nicht öffentliche Abläufe und produktive Änderungsinhalte habe ich abstrahiert."
 links: []
 lessons:
   - "Netzwerkautomation braucht Validierung an den Eingaben und an den erwarteten Zuständen, nicht nur ein ausführbares Playbook."
@@ -35,6 +35,6 @@ seo:
   description: "Case Study zu Netzwerkautomatisierung mit Ansible, REST und validierten Inventardaten."
 ---
 
-Netzwerkautomatisierung ist besonders dann hilfreich, wenn sie nicht versucht, alles auf einmal zu lösen. Gute Abläufe machen wiederkehrende Aufgaben reproduzierbar und geben dem Betrieb mehr Sicherheit.
+Netzwerkautomatisierung hilft aus meiner Sicht besonders dann, wenn sie nicht versucht, alles auf einmal zu lösen. Gute Abläufe machen wiederkehrende Aufgaben reproduzierbar und geben dem Betrieb mehr Sicherheit.
 
-Der Unterschied zur Serverautomatisierung liegt weniger im Werkzeug als im Risiko: Eine Änderung kann viele abhängige Systeme treffen. Deshalb waren Guardrails, transparente Ausführung und prüfbare Eingaben zentrale Designkriterien.
+Der Unterschied zur Serverautomatisierung liegt weniger im Werkzeug als im Risiko: Eine Änderung kann viele abhängige Systeme treffen. Deshalb waren Guardrails, transparente Ausführung und prüfbare Eingaben meine zentralen Designkriterien.

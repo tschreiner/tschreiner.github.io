@@ -1,0 +1,128 @@
+---
+import type { Locale } from '@lib/i18n';
+import { getV6Data, projectPath } from '@lib/v6-data';
+import { V6_UI } from '@lib/v6-ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const data = await getV6Data();
+const u = V6_UI[locale];
+const home = data.home[locale];
+const work = data.work[locale];
+const career = data.career[locale];
+const contact = data.contact[locale];
+---
+
+<div class="view" data-view="home">
+  <!-- Semantic SSR content for crawlers, SEO, and No-JS browsers; hydrated into the 5-act interactive studio by v6-studio.ts -->
+  <section class="chapter chapter-intro" id="intro" aria-labelledby="intro-title">
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-num">01</span><span>{data.site.name}</span></p>
+          <h1 class="hero-title" id="intro-title">{home.titleLines.join(' ')}</h1>
+          <p class="hero-intro">{home.intro}</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#work">{home.work}</a>
+            <a class="btn" href="#contact">{home.contact}</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <figure class="hero-plate">
+            <div class="plate-frame">
+              <img
+                class="plate-img"
+                src={data.images.hero.src}
+                alt={home.portraitAlt}
+                width={data.images.hero.w}
+                height={data.images.hero.h}
+                decoding="async"
+                fetchpriority="high"
+              />
+            </div>
+            <figcaption class="plate-cap"><span>01</span><span>{u.hero.plate}</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <dl class="hero-facts">
+        {home.facts.map((fact) => (
+          <div class="fact">
+            <dt class="label">{fact.label}</dt>
+            <dd>{fact.values.join(' · ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="chapter chapter-work" id="work" aria-labelledby="work-title-ssr">
+    <div class="wrap">
+      <header class="chapter-head">
+        <p class="eyebrow"><span class="eyebrow-num">03</span><span>{u.chapters.work}</span></p>
+        <h2 class="chapter-title" id="work-title-ssr">{work.title}</h2>
+        <p class="lede">{work.lede}</p>
+      </header>
+      <ol class="leverage-list">
+        {data.projects.map((project, index) => {
+          const p = project[locale];
+          return (
+            <li class="leverage-card">
+              <span class="label">0{index + 1}</span>
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+              <a class="proof-link" href={projectPath(locale, project.slug)}>{u.work.openPage}</a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter chapter-career" id="career" aria-labelledby="career-title-ssr">
+    <div class="wrap">
+      <header class="chapter-head">
+        <p class="eyebrow"><span class="eyebrow-num">04</span><span>{u.chapters.career}</span></p>
+        <h2 class="chapter-title" id="career-title-ssr">{career.title}</h2>
+        <p class="lede">{career.lede}</p>
+      </header>
+      <ol class="station-list">
+        {data.experience.map((station) => {
+          const s = station[locale];
+          return (
+            <li class="station" id={`station-${station.key}`}>
+              <div class="station-side">
+                <p class="station-period">{station.startDate} – {station.endDate ?? u.career.present}</p>
+              </div>
+              <div class="station-main">
+                <h3 class="station-role">{s.role}</h3>
+                <p class="station-company">{s.company} · {s.location}</p>
+                <p class="station-summary">{s.summary}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <section class="chapter chapter-contact" id="contact" aria-labelledby="contact-title-ssr">
+    <div class="wrap">
+      <header class="chapter-head">
+        <p class="eyebrow"><span class="eyebrow-num">05</span><span>{u.chapters.contact}</span></p>
+        <h2 class="chapter-title" id="contact-title-ssr">{contact.title}</h2>
+        <p class="lede">{contact.invitation}</p>
+      </header>
+      <div class="direct">
+        <div class="direct-block">
+          <p class="label">{contact.direct}</p>
+          <div class="direct-mail">
+            <a href={`mailto:${data.site.email}`}>{data.site.email}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

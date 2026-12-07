@@ -1,12 +1,13 @@
 ---
 import AnalyticsConsent from '@components/AnalyticsConsent.astro';
-import Footer from '@components/Footer.astro';
-import Header from '@components/Header.astro';
 import SEOHead from '@components/SEOHead.astro';
 import { googleAnalyticsId } from '@lib/analytics';
-import { alternateLocale, getLocaleFromPath, localeMeta, localeStorageKey, switchLocalePath, type Locale } from '@lib/i18n';
+import { alternateLocale, getLocaleFromPath, localeMeta, localeStorageKey, switchLocalePath, withLocalePath, type Locale } from '@lib/i18n';
 import { defaultSeoImage, imageUrl } from '@lib/seo';
 import { getSite } from '@lib/site';
+import { getV6Data } from '@lib/v6-data';
+import { iconSvg } from '@lib/v6-icons';
+import { V6_CHAPTERS, V6_UI } from '@lib/v6-ui';
 import '../styles/global.css';
 
 interface Props {
@@ -21,11 +22,19 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   locale?: Locale;
+  pageKind?: 'home' | 'subpage';
 }
 
 const props = Astro.props as Props;
-const locale = props.locale ?? getLocaleFromPath(Astro.url.pathname);
+const locale: Locale = props.locale ?? getLocaleFromPath(Astro.url.pathname);
+const pageKind = props.pageKind ?? 'subpage';
+const isHome = pageKind === 'home';
+
 const site = getSite(locale);
+const u = V6_UI[locale];
+const v6Data = await getV6Data();
+const safeV6Json = JSON.stringify(v6Data).replace(/</g, '\\u003c');
+
 const currentPath = Astro.url.pathname;
 const dePath = switchLocalePath(currentPath, 'de');
 const enPath = switchLocalePath(currentPath, 'en');
@@ -34,12 +43,16 @@ const enUrl = new URL(enPath, site.url).toString();
 const otherLocale = alternateLocale(locale);
 const alternatePath = switchLocalePath(currentPath, otherLocale);
 
+const homeHref = withLocalePath(locale, '/');
+const impressumHref = withLocalePath(locale, '/impressum/');
+const datenschutzHref = withLocalePath(locale, '/datenschutz/');
+
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.name,
   url: site.url,
-  jobTitle: 'DevOps Engineer für Cloud Automation und AI-assisted Software Engineering',
+  jobTitle: site.jobTitle,
   image: imageUrl(defaultSeoImage),
   sameAs: [site.social.github, site.social.linkedin, site.social.xing].filter(Boolean),
 };
@@ -57,32 +70,73 @@ const propsJsonLd = props.jsonLd
     ? props.jsonLd
     : [props.jsonLd]
   : [];
+
+const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
+  id,
+  num: String(index + 2).padStart(2, '0'),
+  label: u.chapters[id],
+  href: isHome ? `#${id}` : `${homeHref}#${id}`,
+}));
 ---
 
 <!doctype html>
-<html lang={localeMeta[locale].lang}>
+<html
+  lang={localeMeta[locale].lang}
+  data-theme="dark"
+  data-motion="full"
+  data-v6-page={pageKind}
+  data-view={isHome ? 'home' : 'page'}
+  data-locale={locale}
+  data-alt-url={alternatePath}
+>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="alternate" hreflang="de" href={deUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="x-default" href={deUrl} />
+
+    <!-- Pre-paint theme & motion boot: prevents flash on load -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var q = new URLSearchParams(window.location.search);
+        var read = function (key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        };
+        var theme = q.get('theme') || read('ts_v6_theme');
+        var motion = q.get('motion') || read('ts_v6_motion');
+        var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        var isLight = theme === 'light';
+        d.dataset.theme = isLight ? 'light' : 'dark';
+        d.dataset.motion = motion === 'eco' || (motion !== 'full' && reduced) ? 'eco' : 'full';
+        d.classList.add('js');
+      })();
+    </script>
+
     <script is:inline define:vars={{ locale, alternatePath, localeStorageKey }}>
       try {
         const storedLocale = window.localStorage.getItem(localeStorageKey);
         const browserLanguage = (window.navigator.languages?.[0] || window.navigator.language || '').toLowerCase();
-        const preferredLocale = storedLocale === 'de' || storedLocale === 'en'
-          ? storedLocale
-          : browserLanguage.startsWith('de')
-            ? 'de'
-            : 'en';
+        const preferredLocale =
+          storedLocale === 'de' || storedLocale === 'en'
+            ? storedLocale
+            : browserLanguage.startsWith('de')
+              ? 'de'
+              : 'en';
 
         if (!storedLocale && preferredLocale !== locale && alternatePath) {
           window.location.replace(`${alternatePath}${window.location.search}${window.location.hash}`);
         }
       } catch {
+        // Storage unavailable
       }
     </script>
+
     <script is:inline define:vars={{ googleAnalyticsId }}>
       window.dataLayer = window.dataLayer || [];
       window.gtag = function gtag() {
@@ -98,6 +152,7 @@ const propsJsonLd = props.jsonLd
       });
       window.googleAnalyticsId = googleAnalyticsId;
     </script>
+
     <SEOHead
       title={props.title}
       description={props.description}
@@ -113,194 +168,92 @@ const propsJsonLd = props.jsonLd
     />
   </head>
   <body>
-    <Header />
-    <main id="content">
+    <a class="skip-link" href="#main" data-skip>{u.skip}</a>
+
+    {isHome && <canvas class="gl-canvas" id="gl" aria-hidden="true"></canvas>}
+
+    <div class="progress" aria-hidden="true"><span class="progress-bar" data-progress></span></div>
+
+    <header class="site-header" data-header>
+      <div class="header-inner">
+        <a class="brand" href={homeHref} data-brand-link>
+          <span class="brand-mark" aria-hidden="true">TS</span>
+          <span class="brand-text">
+            <span class="brand-name">{site.name}</span>
+            <span class="brand-role">DevOps Engineer</span>
+          </span>
+        </a>
+        <nav class="chapter-nav" aria-label={u.nav.main}>
+          <ul>
+            {navChapters.map((ch) => (
+              <li>
+                <a href={ch.href} data-chapter-link={ch.id}>
+                  <span class="num" aria-hidden="true">{ch.num}</span>
+                  {ch.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="header-tools">
+          <div class="seg only-wide" role="group" aria-label={u.controls.locale}>
+            <a href={dePath} lang="de" aria-current={locale === 'de' ? 'page' : undefined}>DE</a>
+            <a href={enPath} lang="en" aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {isHome && <nav class="chapter-rail" data-chapter-rail aria-hidden="true"></nav>}
+
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
-    <AnalyticsConsent />
+
+    <footer class="site-footer" data-footer>
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <p class="footer-name">{site.name}</p>
+            <p>{site.jobTitle}</p>
+            <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          </div>
+          <nav class="footer-nav" aria-label={u.nav.footer}>
+            <p class="label">{u.nav.footer}</p>
+            <ul>
+              <li><a href={impressumHref}><Fragment set:html={iconSvg('scale')} />{u.views.impressum}</a></li>
+              <li><a href={datenschutzHref}><Fragment set:html={iconSvg('shield-check')} />{u.views.datenschutz}</a></li>
+              <li><button type="button" data-action="cookies"><Fragment set:html={iconSvg('lock')} />{u.footer.cookies}</button></li>
+            </ul>
+          </nav>
+          <div class="footer-nav">
+            <p class="label">{v6Data.contact[locale].profiles}</p>
+            <ul>
+              <li><a href={site.social.github} target="_blank" rel="noopener noreferrer">GitHub<Fragment set:html={iconSvg('arrow-up-right')} /></a></li>
+              <li><a href={site.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<Fragment set:html={iconSvg('arrow-up-right')} /></a></li>
+              <li><a href={site.social.xing} target="_blank" rel="noopener noreferrer">Xing<Fragment set:html={iconSvg('arrow-up-right')} /></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-note">
+          <p>{u.footer.note}</p>
+        </div>
+      </div>
+    </footer>
+
+    {isHome && <section class="print-sheet" data-print-sheet aria-hidden="true"></section>}
+
+    <dialog class="dialog dialog-menu" id="menu-dialog" data-lenis-prevent></dialog>
+    <dialog class="dialog dialog-palette" id="palette-dialog" data-lenis-prevent></dialog>
+    {isHome && <dialog class="dialog dialog-case" id="case-dialog" data-lenis-prevent></dialog>}
+
+    <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+    <AnalyticsConsent locale={locale} />
+
+    <script is:inline id="v6-data" type="application/json" set:html={safeV6Json} />
     <script>
-      const localeSwitchLinks = document.querySelectorAll<HTMLAnchorElement>('[data-locale-switch]');
-
-      localeSwitchLinks.forEach((link) => {
-        link.addEventListener('click', (event) => {
-          const targetLocale = link.dataset.localeTarget;
-          const storageKey = link.dataset.localeStorageKey;
-          const thumbX = link.dataset.localeThumbX;
-          const switcher = link.closest<HTMLElement>('[data-locale-switcher]');
-          const thumb = switcher?.querySelector<HTMLElement>('[data-locale-thumb]');
-
-          if (!storageKey || (targetLocale !== 'de' && targetLocale !== 'en')) {
-            return;
-          }
-
-          try {
-            window.localStorage.setItem(storageKey, targetLocale);
-          } catch {
-          }
-
-          if (
-            event.defaultPrevented ||
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
-
-          if (!thumbX || !thumb || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            return;
-          }
-
-          event.preventDefault();
-          thumb.style.transform = thumbX;
-          switcher?.setAttribute('data-switching', targetLocale);
-
-          window.setTimeout(() => {
-            window.location.assign(link.href);
-          }, 180);
-        });
-      });
-
-      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const compactViewportQuery = window.matchMedia('(max-width: 639px)');
-
-      if (!motionQuery.matches && !compactViewportQuery.matches && 'IntersectionObserver' in window) {
-        const revealItems = document.querySelectorAll<HTMLElement>(
-          '.section .surface-card, .section .project-card, .section .blog-card, .section .feature-card, .section .timeline-list > li',
-        );
-
-        revealItems.forEach((item) => {
-          item.dataset.reveal = '';
-        });
-
-        document.documentElement.classList.add('reveal-ready');
-
-        const isInInitialViewport = (item: HTMLElement) => {
-          const rect = item.getBoundingClientRect();
-          return rect.top < window.innerHeight && rect.bottom > 0;
-        };
-
-        revealItems.forEach((item) => {
-          if (isInInitialViewport(item)) {
-            item.classList.add('is-visible');
-          }
-        });
-
-        const revealObserver = new IntersectionObserver(
-          (entries, observer) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-
-              entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
-            });
-          },
-          { rootMargin: '0px 0px -12% 0px', threshold: 0.12 },
-        );
-
-        revealItems.forEach((item) => {
-          if (!item.classList.contains('is-visible')) {
-            revealObserver.observe(item);
-          }
-        });
-      }
-
-      const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
-      const projectSections = Array.from(document.querySelectorAll<HTMLElement>('[data-project-section]'));
-
-      if (sectionLinks.length > 0 && projectSections.length > 0 && 'IntersectionObserver' in window) {
-        const setActiveSection = (id: string) => {
-          sectionLinks.forEach((link) => {
-            link.dataset.active = link.dataset.sectionLink === id ? 'true' : 'false';
-          });
-        };
-
-        const sectionObserver = new IntersectionObserver(
-          (entries) => {
-            const visibleEntry = entries
-              .filter((entry) => entry.isIntersecting)
-              .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-            if (visibleEntry?.target.id) {
-              setActiveSection(visibleEntry.target.id);
-            }
-          },
-          { rootMargin: '-22% 0px -58% 0px', threshold: [0.1, 0.35, 0.6] },
-        );
-
-        projectSections.forEach((section) => sectionObserver.observe(section));
-        setActiveSection(projectSections[0]?.id ?? '');
-      }
-
-      // #region agent log
-      const debugLog = (hypothesisId: string, message: string, data: Record<string, unknown>) => {
-        fetch('http://127.0.0.1:7623/ingest/42df5a12-ee00-4d8d-97c5-80519697793d', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Debug-Session-Id': '9b70ac' },
-          body: JSON.stringify({
-            sessionId: '9b70ac',
-            location: 'BaseLayout.astro:card-hover-debug',
-            message,
-            data,
-            timestamp: Date.now(),
-            hypothesisId,
-            runId: 'post-fix-verify',
-          }),
-        }).catch(() => {});
-      };
-
-      const measureProjectCards = (hoveredCard: HTMLElement, event: 'enter' | 'leave') => {
-        const grid = hoveredCard.closest('.grid');
-        if (!grid) return;
-
-        const cards = Array.from(grid.querySelectorAll<HTMLElement>('.interactive-card.project-card'));
-        const hoveredIndex = cards.indexOf(hoveredCard);
-        const cardMetrics = cards.map((card, index) => {
-          const style = getComputedStyle(card);
-          return {
-            index,
-            offsetHeight: card.offsetHeight,
-            clientHeight: card.clientHeight,
-            transform: style.transform,
-            boxShadow: style.boxShadow,
-            isHovered: index === hoveredIndex,
-          };
-        });
-
-        debugLog('H1', 'card layout metrics on hover', {
-          event,
-          hoveredIndex,
-          gridOffsetHeight: grid.getBoundingClientRect().height,
-          cardMetrics,
-        });
-
-        const tags = Array.from(hoveredCard.querySelectorAll<HTMLElement>('.project-card-tags > *'));
-        debugLog('H3', 'tag transforms on hovered card', {
-          event,
-          tagMetrics: tags.map((tag, index) => ({
-            index,
-            transform: getComputedStyle(tag).transform,
-            offsetHeight: tag.offsetHeight,
-          })),
-        });
-
-        debugLog('H2', 'hovered card motion styles', {
-          event,
-          transform: getComputedStyle(hoveredCard).transform,
-          transition: getComputedStyle(hoveredCard).transition,
-          hasReveal: hoveredCard.hasAttribute('data-reveal'),
-          isVisible: hoveredCard.classList.contains('is-visible'),
-        });
-      };
-
-      document.querySelectorAll<HTMLElement>('.interactive-card.project-card').forEach((card) => {
-        card.addEventListener('mouseenter', () => measureProjectCards(card, 'enter'));
-        card.addEventListener('mouseleave', () => measureProjectCards(card, 'leave'));
-      });
-      // #endregion
+      import '../scripts/v6-studio';
     </script>
   </body>
 </html>

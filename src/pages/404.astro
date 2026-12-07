@@ -1,44 +1,24 @@
 ---
-import Container from '@components/Container.astro';
-import PageLayout from '@layouts/PageLayout.astro';
-import { getLocaleFromPath, withLocalePath } from '@lib/i18n';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { iconSvg } from '@lib/v6-icons';
+import { V6_UI } from '@lib/v6-ui';
 
-const locale = getLocaleFromPath(Astro.url.pathname);
-const copy = locale === 'de'
-  ? {
-      eyebrow: '404',
-      title: 'Seite nicht gefunden',
-      description:
-        'Die angefragte Seite existiert nicht oder wurde verschoben. Von hier geht es zur Startseite, zu den Projekten oder direkt zum Kontakt.',
-      home: 'Zur Startseite',
-      projects: 'Projekte ansehen',
-      contact: 'Kontakt aufnehmen',
-    }
-  : {
-      eyebrow: '404',
-      title: 'Page not found',
-      description:
-        'The requested page does not exist or has been moved. From here you can jump back to the homepage, the projects or directly to contact.',
-      home: 'Back to homepage',
-      projects: 'View projects',
-      contact: 'Get in touch',
-    };
+const locale = 'de' as const;
+const u = V6_UI[locale].notFound;
 ---
 
-<PageLayout
-  eyebrow={copy.eyebrow}
-  title={copy.title}
-  description={copy.description}
-  noindex={true}
-  locale={locale}
->
-  <section class="section section-after-header">
-    <Container>
-      <div class="flex flex-wrap gap-3">
-        <a class="button-primary" href={withLocalePath(locale, '/')}>{copy.home}</a>
-        <a class="button-secondary" href={withLocalePath(locale, '/projects/')}>{copy.projects}</a>
-        <a class="button-secondary" href={withLocalePath(locale, '/contact/')}>{copy.contact}</a>
+<BaseLayout title="Seite nicht gefunden" description={u.body} noindex={true} locale={locale} pageKind="subpage">
+  <div class="page-legal-main">
+    <div class="legal-wrap">
+      <div class="notfound-card">
+        <p class="notfound-code">HTTP {u.code}</p>
+        <h1 class="notfound-title">{u.title}</h1>
+        <p class="notfound-body">{u.body}</p>
+        <a class="btn btn-primary" href="/">
+          <Fragment set:html={iconSvg('arrow-left')} />
+          <span>{u.back}</span>
+        </a>
       </div>
-    </Container>
-  </section>
-</PageLayout>
+    </div>
+  </div>
+</BaseLayout>

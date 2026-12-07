@@ -1,0 +1,256 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { withLocalePath, type Locale } from '@lib/i18n';
+import { TSCaseVisuals } from '@lib/v6-case-visuals';
+import { getV6Data, projectPath } from '@lib/v6-data';
+import { iconSvg } from '@lib/v6-icons';
+import { V6_STEP_ICONS, V6_UI } from '@lib/v6-ui';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const data = await getV6Data();
+const u = V6_UI[locale];
+const labels = data.projectLabels[locale];
+
+const currentIndex = Math.max(
+  0,
+  data.projects.findIndex((item) => item.slug === slug),
+);
+const projectEntry = data.projects[currentIndex];
+const project = projectEntry[locale];
+const total = data.projects.length;
+const prevEntry = data.projects[(currentIndex - 1 + total) % total];
+const nextEntry = data.projects[(currentIndex + 1) % total];
+
+const homeWorkHref = `${withLocalePath(locale, '/')}#work`;
+const homeContactHref = `${withLocalePath(locale, '/')}#contact`;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const order = ['problem', 'context', 'role', 'constraints', 'approach', 'solution', 'result', 'lessons'] as const;
+
+const figProblem = TSCaseVisuals.figure(projectEntry.key, 'problem', locale);
+const figSolution = TSCaseVisuals.figure(projectEntry.key, 'solution', locale);
+const figApproach = TSCaseVisuals.figure(projectEntry.key, 'approach', locale);
+const figResult = TSCaseVisuals.figure(projectEntry.key, 'result', locale);
+const inlineFigures: Partial<Record<(typeof order)[number], typeof figApproach>> = {
+  approach: figApproach,
+  result: figResult,
+};
+
+const canonicalUrl = new URL(projectPath(locale, projectEntry.slug), data.site.url).toString();
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: project.title,
+  description: project.description,
+  url: canonicalUrl,
+  author: {
+    '@type': 'Person',
+    name: data.site.name,
+    url: data.site.url,
+  },
+  keywords: project.technologies.join(', '),
+};
+---
+
+<BaseLayout
+  title={project.title}
+  description={project.description}
+  canonical={canonicalUrl}
+  type="article"
+  jsonLd={articleJsonLd}
+  locale={locale}
+  pageKind="subpage"
+>
+  <div class="page-monograph">
+    <div class="page-monograph-wrap">
+      <a class="page-monograph-back" href={homeWorkHref}>
+        <Fragment set:html={iconSvg('arrow-left')} />
+        <span>{u.nav.back}</span>
+      </a>
+
+      <div class="reader-grid">
+        <aside class="reader-aside">
+          <nav aria-label={u.work.contents}>
+            <p class="label">{u.work.contents}</p>
+            <ol class="reader-toc">
+              {figProblem && figSolution && (
+                <li>
+                  <a href="#rd-compare" data-monograph-toc="rd-compare">
+                    <span class="toc-num" aria-hidden="true"><Fragment set:html={iconSvg('scale')} /></span>
+                    <span>{u.work.compareNav}</span>
+                  </a>
+                </li>
+              )}
+              {order.map((key, index) => (
+                <li>
+                  <a href={`#rd-${key}`} data-monograph-toc={`rd-${key}`}>
+                    <span class="toc-num" aria-hidden="true">{pad(index + 1)}</span>
+                    <span>{labels.sections[key].nav}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div class="reader-meta">
+            <p class="label">{u.work.technologies}</p>
+            <ul class="chips">
+              {project.technologies.map((tech) => (
+                <li class="chip">{tech}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="reader-meta">
+            <p class="label">{u.work.confidential}</p>
+            <p class="case-conf">
+              <Fragment set:html={iconSvg('lock')} />
+              <span>{project.confidentialNote}</span>
+            </p>
+          </div>
+        </aside>
+
+        <article class="reader-article" data-monograph-article>
+          <header class="case-head">
+            <p class="case-meta">
+              <span class="label">
+                <span class="eyebrow-num">{pad(currentIndex + 1)}</span>
+                {pad(total)} · {labels.parent} / {project.category}
+              </span>
+              <span class="label">{labels.status}: {project.status}</span>
+            </p>
+            <h1 class="case-dialog-title">{project.title}</h1>
+            <p class="lede">{project.description}</p>
+          </header>
+
+          {figProblem && figSolution && (
+            <section class="case-section reader-compare" id="rd-compare" data-monograph-section tabindex="-1" aria-labelledby="rd-compare-title">
+              <p class="label"><Fragment set:html={iconSvg('scale')} /><span>{u.work.figure}</span></p>
+              <h2 id="rd-compare-title">{u.work.compare}</h2>
+              <div class="compare-grid">
+                <figure class="plan reader-plan">
+                  <div class="plan-head">
+                    <p class="label plan-sheet">
+                      <Fragment set:html={iconSvg(V6_STEP_ICONS.problem)} />
+                      <span>{labels.sections.problem.title}</span>
+                    </p>
+                  </div>
+                  <div class="plan-canvas" set:html={figProblem.svg} />
+                  <figcaption class="plan-foot">
+                    <p class="plan-title">{figProblem.title}</p>
+                  </figcaption>
+                </figure>
+
+                <span class="compare-arrow" aria-hidden="true"><Fragment set:html={iconSvg('arrow-right')} /></span>
+
+                <figure class="plan reader-plan">
+                  <div class="plan-head">
+                    <p class="label plan-sheet">
+                      <Fragment set:html={iconSvg(V6_STEP_ICONS.solution)} />
+                      <span>{labels.sections.solution.title}</span>
+                    </p>
+                  </div>
+                  <div class="plan-canvas" set:html={figSolution.svg} />
+                  <figcaption class="plan-foot">
+                    <p class="plan-title">{figSolution.title}</p>
+                  </figcaption>
+                </figure>
+              </div>
+            </section>
+          )}
+
+          {order.map((key, index) => {
+            const inlineFig = inlineFigures[key];
+            return (
+              <section class="case-section" id={`rd-${key}`} data-monograph-section tabindex="-1">
+                <p class="label">{pad(index + 1)}</p>
+                <h2>{labels.sections[key].title}</h2>
+
+                {key === 'constraints' ? (
+                  <ul class="check-list">
+                    {project.constraints.map((item) => (
+                      <li><Fragment set:html={iconSvg('check')} /><span>{item}</span></li>
+                    ))}
+                  </ul>
+                ) : key === 'approach' ? (
+                  <ol class="num-list">
+                    {project.approach.map((item) => (
+                      <li><span>{item}</span></li>
+                    ))}
+                  </ol>
+                ) : key === 'lessons' ? (
+                  <ul class="check-list">
+                    {project.lessons.map((item) => (
+                      <li><Fragment set:html={iconSvg('check')} /><span>{item}</span></li>
+                    ))}
+                  </ul>
+                ) : key === 'result' ? (
+                  <>
+                    <p>{project.result}</p>
+                    <p class="impact"><strong>{labels.impact}</strong> {project.impact}</p>
+                  </>
+                ) : (
+                  <p>{project[key]}</p>
+                )}
+
+                {inlineFig && (
+                  <figure class="plan reader-plan">
+                    <div class="plan-head">
+                      <p class="label plan-sheet">
+                        <Fragment set:html={iconSvg(V6_STEP_ICONS[key as 'approach' | 'result'])} />
+                        <span>{labels.sections[key].title}</span>
+                      </p>
+                    </div>
+                    <div class="plan-canvas" set:html={inlineFig.svg} />
+                    <figcaption class="plan-foot">
+                      <p class="plan-title">{inlineFig.title}</p>
+                    </figcaption>
+                  </figure>
+                )}
+              </section>
+            );
+          })}
+
+          {project.body.length > 0 && (
+            <section class="case-section">
+              <p class="label">{u.work.note}</p>
+              {project.body.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </section>
+          )}
+
+          <footer class="reader-foot">
+            <a class="btn btn-primary" href={homeContactHref}>
+              {labels.cta}
+              <Fragment set:html={iconSvg('arrow-right')} />
+            </a>
+            <div class="reader-nav">
+              <a
+                class="btn btn-quiet"
+                href={projectPath(locale, prevEntry.slug)}
+                aria-label={`${u.work.readerPrev}: ${prevEntry[locale].title}`}
+              >
+                <Fragment set:html={iconSvg('arrow-left')} />
+                <span>{prevEntry[locale].title}</span>
+              </a>
+              <a
+                class="btn btn-quiet"
+                href={projectPath(locale, nextEntry.slug)}
+                aria-label={`${u.work.readerNext}: ${nextEntry[locale].title}`}
+              >
+                <span>{nextEntry[locale].title}</span>
+                <Fragment set:html={iconSvg('arrow-right')} />
+              </a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,44 +1,74 @@
 ---
 import { googleAnalyticsId } from '@lib/analytics';
+import { getLocaleFromPath, withLocalePath, type Locale } from '@lib/i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale: Locale = Astro.props.locale ?? getLocaleFromPath(Astro.url.pathname);
+const privacyHref = withLocalePath(locale, '/datenschutz/');
+
+const copy =
+  locale === 'en'
+    ? {
+        eyebrow: 'Privacy',
+        title: 'Allow analytics cookies?',
+        body: 'I only use Google Analytics with your consent to understand which content is helpful. Without your consent, no analytics cookies are set and no analytics data is sent to Google.',
+        optionTitle: 'Statistics',
+        optionDesc: 'Enable Google Analytics for page views and interactions.',
+        accept: 'Accept all',
+        save: 'Save selection',
+        reject: 'Reject',
+        privacy: 'Privacy policy',
+        settings: 'Cookie settings',
+      }
+    : {
+        eyebrow: 'Datenschutz',
+        title: 'Statistik-Cookies erlauben?',
+        body: 'Ich nutze Google Analytics nur mit Ihrer Zustimmung, um zu verstehen, welche Inhalte hilfreich sind. Ohne Zustimmung werden keine Analytics-Cookies gesetzt und keine Analytics-Daten an Google gesendet.',
+        optionTitle: 'Statistik',
+        optionDesc: 'Google Analytics für Seitenaufrufe und Interaktionen aktivieren.',
+        accept: 'Alle akzeptieren',
+        save: 'Auswahl speichern',
+        reject: 'Ablehnen',
+        privacy: 'Datenschutz',
+        settings: 'Cookie-Einstellungen',
+      };
 ---
 
 <div class="cookie-consent" data-cookie-consent hidden>
   <div class="cookie-consent-panel" role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title">
     <div>
-      <p class="eyebrow">Datenschutz</p>
-      <h2 id="cookie-consent-title" class="mt-2 text-xl font-semibold text-[color:var(--ink)]">
-        Statistik-Cookies erlauben?
-      </h2>
-      <p class="mt-3 text-sm leading-6 text-[color:var(--muted-strong)]">
-        Ich nutze Google Analytics nur mit deiner Zustimmung, um zu verstehen, welche Inhalte hilfreich sind.
-        Ohne Zustimmung werden keine Analytics-Cookies gesetzt und keine Analytics-Daten an Google gesendet.
-      </p>
+      <p class="cookie-consent-eyebrow">{copy.eyebrow}</p>
+      <h2 id="cookie-consent-title" class="cookie-consent-title">{copy.title}</h2>
+      <p class="cookie-consent-copy">{copy.body}</p>
     </div>
 
     <label class="cookie-option">
       <input type="checkbox" data-cookie-statistics />
       <span>
-        <strong>Statistik</strong>
-        <small>Google Analytics für Seitenaufrufe und Interaktionen aktivieren.</small>
+        <strong>{copy.optionTitle}</strong>
+        <small>{copy.optionDesc}</small>
       </span>
     </label>
 
     <div class="cookie-actions">
-      <button class="button-primary" type="button" data-cookie-accept>Alle akzeptieren</button>
-      <button class="button-secondary" type="button" data-cookie-save>Auswahl speichern</button>
-      <button class="button-ghost" type="button" data-cookie-reject>Ablehnen</button>
-      <a class="text-link" href="/datenschutz/">Datenschutz</a>
+      <button class="btn btn-primary" type="button" data-cookie-accept>{copy.accept}</button>
+      <button class="btn" type="button" data-cookie-save>{copy.save}</button>
+      <button class="btn btn-quiet" type="button" data-cookie-reject>{copy.reject}</button>
+      <a class="cookie-privacy-link" href={privacyHref}>{copy.privacy}</a>
     </div>
   </div>
 </div>
 
-<button class="cookie-settings-button" type="button" data-cookie-settings hidden aria-label="Cookie-Einstellungen">
+<button class="cookie-settings-button" type="button" data-cookie-settings hidden aria-label={copy.settings}>
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <path d="M5 8h14M5 16h14M9 5v6M15 13v6" />
     <circle cx="9" cy="8" r="2" />
     <circle cx="15" cy="16" r="2" />
   </svg>
-  <span>Cookie-Einstellungen</span>
+  <span>{copy.settings}</span>
 </button>
 
 <script is:inline define:vars={{ googleAnalyticsId }}>
@@ -71,7 +101,11 @@ import { googleAnalyticsId } from '@lib/analytics';
       updatedAt: new Date().toISOString(),
     };
 
-    window.localStorage.setItem(consentKey, JSON.stringify(state));
+    try {
+      window.localStorage.setItem(consentKey, JSON.stringify(state));
+    } catch {
+      // Private mode or blocked storage
+    }
     return state;
   };
 
@@ -129,7 +163,7 @@ import { googleAnalyticsId } from '@lib/analytics';
       clearAnalyticsCookies();
     }
 
-    if (settingsButton) settingsButton.hidden = false;
+    if (settingsButton) settingsButton.hidden = state === null;
     if (consentBanner) consentBanner.hidden = state !== null;
     if (statisticsCheckbox) statisticsCheckbox.checked = analytics;
   };
@@ -137,6 +171,14 @@ import { googleAnalyticsId } from '@lib/analytics';
   const saveConsent = (analytics) => {
     const state = writeConsent(analytics);
     applyConsent(state);
+  };
+
+  const openCookieSettings = () => {
+    const state = readConsent();
+    if (statisticsCheckbox) statisticsCheckbox.checked = Boolean(state?.analytics);
+    if (consentBanner) consentBanner.hidden = false;
+    if (settingsButton) settingsButton.hidden = true;
+    acceptButton?.focus?.();
   };
 
   trackingWindow['trackSiteEvent'] = (name, params = {}) => {
@@ -158,19 +200,15 @@ import { googleAnalyticsId } from '@lib/analytics';
       return { eventName: 'social_click', params: { link_url: href, link_text: label } };
     }
 
-    if (href.startsWith('/projects/')) {
+    if (href.startsWith('/projects/') || href.startsWith('/en/projects/')) {
       return { eventName: 'select_content', params: { content_type: 'project_case_study', item_id: href } };
     }
 
-    if (href.startsWith('/blog/')) {
-      return { eventName: 'select_content', params: { content_type: 'blog_article', item_id: href } };
-    }
-
-    if (href.startsWith('/cv/')) {
+    if (href === '#career' || href.endsWith('/#career')) {
       return { eventName: 'view_cv', params: { link_text: label } };
     }
 
-    if (href.startsWith('/contact/')) {
+    if (href === '#contact' || href.endsWith('/#contact')) {
       return { eventName: 'contact_cta_click', params: { link_text: label } };
     }
 
@@ -197,13 +235,8 @@ import { googleAnalyticsId } from '@lib/analytics';
   acceptButton?.addEventListener('click', () => saveConsent(true));
   rejectButton?.addEventListener('click', () => saveConsent(false));
   saveButton?.addEventListener('click', () => saveConsent(Boolean(statisticsCheckbox?.checked)));
-  settingsButton?.addEventListener('click', () => {
-    const state = readConsent();
-
-    if (statisticsCheckbox) statisticsCheckbox.checked = Boolean(state?.analytics);
-    if (consentBanner) consentBanner.hidden = false;
-    settingsButton.hidden = true;
-  });
+  settingsButton?.addEventListener('click', openCookieSettings);
+  window.addEventListener('v6:open-cookies', openCookieSettings);
 
   applyConsent(readConsent());
 </script>

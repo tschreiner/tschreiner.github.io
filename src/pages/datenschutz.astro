@@ -1,135 +1,129 @@
 ---
-import Container from '@components/Container.astro';
-import PageLayout from '@layouts/PageLayout.astro';
+import V6LegalView from '@components/views/V6LegalView.astro';
 import { site } from '@lib/site';
 ---
 
-<PageLayout
+<V6LegalView
+  locale="de"
   eyebrow="Legal"
   title="Datenschutzerklärung"
   description="Hinweise zur Verarbeitung personenbezogener Daten auf dieser statischen Website."
   noindex={true}
 >
-  <section class="section section-after-header">
-    <Container>
-      <div class="surface-card prose-site">
-        <p>
-          In dieser Datenschutzerklärung informiere ich darüber, welche personenbezogenen Daten beim Besuch dieser Website
-          und bei einer Kontaktaufnahme verarbeitet werden.
-        </p>
+  <p>
+    In dieser Datenschutzerklärung informiere ich darüber, welche personenbezogenen Daten beim Besuch dieser Website
+    und bei einer Kontaktaufnahme verarbeitet werden.
+  </p>
 
-        <h2>Verantwortlicher</h2>
-        <p>
-          {site.name}<br />
-          {site.address.street}<br />
-          {site.address.postalCode} {site.address.city}<br />
-          {site.address.country}<br />
-          E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
-        </p>
+  <h2>Verantwortlicher</h2>
+  <p>
+    {site.name}<br />
+    {site.address.street}<br />
+    {site.address.postalCode} {site.address.city}<br />
+    {site.address.country}<br />
+    E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
 
-        <h2>Grundsätze</h2>
-        <p>
-          Diese Website ist eine statische Astro-Seite. Ich binde keine externen Webfonts und keine eingebetteten Inhalte
-          von Drittplattformen ein. Google Analytics wird nur geladen, wenn Sie zuvor über den Cookie-Hinweis in die
-          Statistik-Verarbeitung eingewilligt haben.
-        </p>
+  <h2>Grundsätze</h2>
+  <p>
+    Diese Website ist eine statische Astro-Seite. Ich binde keine externen Webfonts und keine eingebetteten Inhalte
+    von Drittplattformen ein. Google Analytics wird nur geladen, wenn Sie zuvor über den Cookie-Hinweis in die
+    Statistik-Verarbeitung eingewilligt haben.
+  </p>
 
-        <h2>Hosting und Serverlogs</h2>
-        <p>
-          Beim Aufruf der Website werden technisch notwendige Daten verarbeitet, damit die Seite an Ihr Endgerät ausgeliefert
-          werden kann. Dazu können insbesondere IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Datei, übertragene
-          Datenmenge, Referrer-URL, Browser- und Betriebssysteminformationen sowie der anfragende Provider gehören.
-        </p>
-        <p>
-          Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt im
-          sicheren, stabilen und effizienten Betrieb der Website. Soweit Hosting-Dienstleister oder Content-Delivery-Netzwerke
-          eingesetzt werden, verarbeiten diese Daten im Rahmen der technischen Bereitstellung der Website.
-        </p>
+  <h2>Hosting und Serverlogs</h2>
+  <p>
+    Beim Aufruf der Website werden technisch notwendige Daten verarbeitet, damit die Seite an Ihr Endgerät ausgeliefert
+    werden kann. Dazu können insbesondere IP-Adresse, Datum und Uhrzeit des Abrufs, aufgerufene Datei, übertragene
+    Datenmenge, Referrer-URL, Browser- und Betriebssysteminformationen sowie der anfragende Provider gehören.
+  </p>
+  <p>
+    Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Mein berechtigtes Interesse liegt im
+    sicheren, stabilen und effizienten Betrieb der Website. Soweit Hosting-Dienstleister oder Content-Delivery-Netzwerke
+    eingesetzt werden, verarbeiten diese Daten im Rahmen der technischen Bereitstellung der Website.
+  </p>
 
-        <h2>Kontaktaufnahme</h2>
-        <p>
-          Wenn Sie mich per E-Mail kontaktieren, verarbeite ich die von Ihnen übermittelten Daten, insbesondere Ihre
-          E-Mail-Adresse, den Inhalt der Nachricht und gegebenenfalls weitere von Ihnen angegebene Kontaktdaten. Die
-          Verarbeitung erfolgt zur Bearbeitung der Anfrage auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wenn die Anfrage
-          auf den Abschluss oder die Durchführung eines Vertrags gerichtet ist, erfolgt die Verarbeitung zusätzlich auf
-          Grundlage von Art. 6 Abs. 1 lit. b DSGVO.
-        </p>
-        <p>
-          Wenn Sie das Kontaktformular nutzen, werden Name, E-Mail-Adresse, Organisation, Betreff, Nachricht, optional
-          angehängte Dateien und technische Versanddaten verarbeitet, um die Anfrage an meine Kontaktadresse zu
-          übermitteln. Für den technischen E-Mail-Versand wird Resend genutzt. Hochgeladene Dateien werden nicht dauerhaft
-          auf dem Server gespeichert, sondern nur zur Weiterleitung der Anfrage verarbeitet. Bitte senden Sie keine
-          sensiblen oder unnötigen Daten mit. Die Daten werden nicht für Newsletter, Tracking oder Werbung verwendet.
-        </p>
+  <h2>Kontaktaufnahme</h2>
+  <p>
+    Wenn Sie mich per E-Mail kontaktieren, verarbeite ich die von Ihnen übermittelten Daten, insbesondere Ihre
+    E-Mail-Adresse, den Inhalt der Nachricht und gegebenenfalls weitere von Ihnen angegebene Kontaktdaten. Die
+    Verarbeitung erfolgt zur Bearbeitung der Anfrage auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Wenn die Anfrage
+    auf den Abschluss oder die Durchführung eines Vertrags gerichtet ist, erfolgt die Verarbeitung zusätzlich auf
+    Grundlage von Art. 6 Abs. 1 lit. b DSGVO.
+  </p>
+  <p>
+    Wenn Sie das Kontaktformular nutzen, werden Name, E-Mail-Adresse, Organisation, Betreff, Nachricht, optional
+    angehängte Dateien und technische Versanddaten verarbeitet, um die Anfrage an meine Kontaktadresse zu
+    übermitteln. Für den technischen E-Mail-Versand wird Resend genutzt. Hochgeladene Dateien werden nicht dauerhaft
+    auf dem Server gespeichert, sondern nur zur Weiterleitung der Anfrage verarbeitet. Bitte senden Sie keine
+    sensiblen oder unnötigen Daten mit. Die Daten werden nicht für Newsletter, Tracking oder Werbung verwendet.
+  </p>
 
-        <h2>Cookies und lokale Speicherung</h2>
-        <p>
-          Diese Website speichert technisch notwendige lokale Einstellungen, insbesondere Ihre Cookie-Auswahl. Wenn Sie
-          Statistik-Cookies ablehnen, wird Google Analytics nicht geladen und es werden keine Analytics-Cookies gesetzt.
-          Wenn Sie Statistik-Cookies akzeptieren, kann Google Analytics Cookies wie <code>_ga</code> setzen, um wiederkehrende
-          Besuche und Interaktionen statistisch auszuwerten.
-        </p>
+  <h2>Cookies und lokale Speicherung</h2>
+  <p>
+    Diese Website speichert technisch notwendige lokale Einstellungen, insbesondere Ihre Cookie-Auswahl. Wenn Sie
+    Statistik-Cookies ablehnen, wird Google Analytics nicht geladen und es werden keine Analytics-Cookies gesetzt.
+    Wenn Sie Statistik-Cookies akzeptieren, kann Google Analytics Cookies wie <code>_ga</code> setzen, um wiederkehrende
+    Besuche und Interaktionen statistisch auszuwerten.
+  </p>
 
-        <h2>Google Analytics</h2>
-        <p>
-          Diese Website nutzt nach Ihrer Einwilligung Google Analytics 4, einen Webanalysedienst von Google. Anbieter ist
-          Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Die Mess-ID lautet
-          <code>G-W6T1TJ8W7N</code>.
-        </p>
-        <p>
-          Google Analytics wird mit Consent Mode eingesetzt. Vor Ihrer Einwilligung ist die Analytics-Speicherung deaktiviert,
-          das Google-Analytics-Skript wird nicht geladen und es werden keine Analytics-Events gesendet. Nach Ihrer Einwilligung
-          werden insbesondere Seitenaufrufe und ausgewählte Interaktionen erfasst, zum Beispiel Klicks auf Projekt-, Blog-,
-          Kontakt-, Social- und E-Mail-Links sowie erfolgreiche Kontaktformular-Anfragen.
-        </p>
-        <p>
-          Die Verarbeitung erfolgt auf Grundlage Ihrer Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie können Ihre Auswahl
-          jederzeit über die Schaltfläche „Cookie-Einstellungen“ am unteren linken Seitenrand ändern oder widerrufen. Beim
-          Widerruf werden lokal erreichbare Google-Analytics-Cookies gelöscht und keine weiteren Analytics-Events gesendet.
-        </p>
+  <h2>Google Analytics</h2>
+  <p>
+    Diese Website nutzt nach Ihrer Einwilligung Google Analytics 4, einen Webanalysedienst von Google. Anbieter ist
+    Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Die Mess-ID lautet
+    <code>G-W6T1TJ8W7N</code>.
+  </p>
+  <p>
+    Google Analytics wird mit Consent Mode eingesetzt. Vor Ihrer Einwilligung ist die Analytics-Speicherung deaktiviert,
+    das Google-Analytics-Skript wird nicht geladen und es werden keine Analytics-Events gesendet. Nach Ihrer Einwilligung
+    werden insbesondere Seitenaufrufe und ausgewählte Interaktionen erfasst, zum Beispiel Klicks auf Projekt-, Blog-,
+    Kontakt-, Social- und E-Mail-Links sowie erfolgreiche Kontaktformular-Anfragen.
+  </p>
+  <p>
+    Die Verarbeitung erfolgt auf Grundlage Ihrer Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie können Ihre Auswahl
+    jederzeit über die Schaltfläche „Cookie-Einstellungen“ am unteren linken Seitenrand ändern oder widerrufen. Beim
+    Widerruf werden lokal erreichbare Google-Analytics-Cookies gelöscht und keine weiteren Analytics-Events gesendet.
+  </p>
 
-        <h2>Empfänger personenbezogener Daten</h2>
-        <p>
-          Personenbezogene Daten werden nicht an Dritte verkauft oder zu Werbezwecken weitergegeben. Eine Weitergabe kann
-          erfolgen, wenn sie zur technischen Bereitstellung der Website, zur Bearbeitung einer Anfrage, zur Erfüllung
-          gesetzlicher Pflichten oder zur Wahrung berechtigter Interessen erforderlich ist.
-        </p>
+  <h2>Empfänger personenbezogener Daten</h2>
+  <p>
+    Personenbezogene Daten werden nicht an Dritte verkauft oder zu Werbezwecken weitergegeben. Eine Weitergabe kann
+    erfolgen, wenn sie zur technischen Bereitstellung der Website, zur Bearbeitung einer Anfrage, zur Erfüllung
+    gesetzlicher Pflichten oder zur Wahrung berechtigter Interessen erforderlich ist.
+  </p>
 
-        <h2>Speicherdauer</h2>
-        <p>
-          Personenbezogene Daten werden nur so lange gespeichert, wie es für die jeweiligen Zwecke erforderlich ist oder
-          gesetzliche Aufbewahrungspflichten bestehen. E-Mail-Anfragen lösche ich, wenn die Anfrage abschließend bearbeitet
-          ist und keine gesetzlichen oder berechtigten Gründe für eine weitere Speicherung bestehen.
-        </p>
+  <h2>Speicherdauer</h2>
+  <p>
+    Personenbezogene Daten werden nur so lange gespeichert, wie es für die jeweiligen Zwecke erforderlich ist oder
+    gesetzliche Aufbewahrungspflichten bestehen. E-Mail-Anfragen lösche ich, wenn die Anfrage abschließend bearbeitet
+    ist und keine gesetzlichen oder berechtigten Gründe für eine weitere Speicherung bestehen.
+  </p>
 
-        <h2>Ihre Rechte</h2>
-        <p>
-          Sie haben im Rahmen der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung
-          der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen. Soweit eine Verarbeitung
-          auf Einwilligung beruht, können Sie diese Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen.
-        </p>
-        <p>
-          Sie haben außerdem das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren, wenn Sie der Ansicht sind,
-          dass die Verarbeitung Ihrer personenbezogenen Daten gegen Datenschutzrecht verstößt.
-        </p>
+  <h2>Ihre Rechte</h2>
+  <p>
+    Sie haben im Rahmen der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung
+    der Verarbeitung, Datenübertragbarkeit sowie Widerspruch gegen bestimmte Verarbeitungen. Soweit eine Verarbeitung
+    auf Einwilligung beruht, können Sie diese Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen.
+  </p>
+  <p>
+    Sie haben außerdem das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren, wenn Sie der Ansicht sind,
+    dass die Verarbeitung Ihrer personenbezogenen Daten gegen Datenschutzrecht verstößt.
+  </p>
 
-        <h2>Änderungen dieser Datenschutzerklärung</h2>
-        <p>
-          Ich passe diese Datenschutzerklärung an, wenn sich die Website, die eingesetzten Dienste oder die rechtlichen
-          Anforderungen ändern.
-        </p>
+  <h2>Änderungen dieser Datenschutzerklärung</h2>
+  <p>
+    Ich passe diese Datenschutzerklärung an, wenn sich die Website, die eingesetzten Dienste oder die rechtlichen
+    Anforderungen ändern.
+  </p>
 
-        <h2>Stand</h2>
-        <p>Juli 2026</p>
+  <h2>Stand</h2>
+  <p>Juli 2026</p>
 
-        <h2>Hinweis</h2>
-        <p>
-          Diese Datenschutzerklärung ist auf die derzeitige Website mit zustimmungsbasiertem Google Analytics, ohne externe
-          Einbettungen und ohne Marketing-Tracking zugeschnitten. Wenn später weitere Dienste wie Terminbuchung, Newsletter,
-          Captcha, Karten, Videos oder Zahlungsfunktionen eingebunden werden, muss diese Erklärung entsprechend ergänzt
-          werden.
-        </p>
-      </div>
-    </Container>
-  </section>
-</PageLayout>
+  <h2>Hinweis</h2>
+  <p>
+    Diese Datenschutzerklärung ist auf die derzeitige Website mit zustimmungsbasiertem Google Analytics, ohne externe
+    Einbettungen und ohne Marketing-Tracking zugeschnitten. Wenn später weitere Dienste wie Terminbuchung, Newsletter,
+    Captcha, Karten, Videos oder Zahlungsfunktionen eingebunden werden, muss diese Erklärung entsprechend ergänzt
+    werden.
+  </p>
+</V6LegalView>
