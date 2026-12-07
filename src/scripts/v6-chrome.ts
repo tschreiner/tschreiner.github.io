@@ -56,7 +56,7 @@ import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI } from '../lib/
     careerTechLabel: '',
     hoverTech: '',
     expanded: {},
-    form: { name: '', email: '', subject: '', message: '' },
+    form: { name: '', email: '', organization: '', subject: '', message: '', privacy: false },
     formErrors: {},
     formTried: false,
     paletteQuery: '',

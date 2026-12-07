@@ -1,5 +1,6 @@
 ---
-import type { Locale } from '@lib/i18n';
+import { ATTACHMENT_ACCEPT } from '@lib/contact-attachments';
+import { withLocalePath, type Locale } from '@lib/i18n';
 import { getV6Data, projectPath } from '@lib/v6-data';
 import { V6_UI } from '@lib/v6-ui';
 
@@ -14,6 +15,7 @@ const home = data.home[locale];
 const work = data.work[locale];
 const career = data.career[locale];
 const contact = data.contact[locale];
+const privacyHref = withLocalePath(locale, '/datenschutz/');
 ---
 
 <div class="view" data-view="home">
@@ -123,6 +125,52 @@ const contact = data.contact[locale];
           </div>
         </div>
       </div>
+      <form class="form" action="/api/contact" method="post" enctype="multipart/form-data" aria-labelledby="compose-title-ssr">
+        <label class="form-honeypot" aria-hidden="true">
+          Website
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </label>
+        <input type="hidden" name="locale" value={locale} />
+        <h3 class="form-title" id="compose-title-ssr">{u.contact.compose}</h3>
+        <div class="form-row">
+          <div class="field">
+            <label for="ssr-name"><span>{contact.name}</span><span class="req">{u.contact.required}</span></label>
+            <input id="ssr-name" name="name" type="text" autocomplete="name" maxlength="120" required />
+          </div>
+          <div class="field">
+            <label for="ssr-email"><span>{contact.email}</span><span class="req">{u.contact.required}</span></label>
+            <input id="ssr-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="180" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="ssr-org"><span>{contact.organization}</span><span class="req">{u.contact.optional}</span></label>
+            <input id="ssr-org" name="organization" type="text" autocomplete="organization" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="ssr-subject"><span>{contact.subject}</span><span class="req">{u.contact.required}</span></label>
+            <input id="ssr-subject" name="subject" type="text" maxlength="180" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ssr-message"><span>{contact.message}</span><span class="req">{u.contact.required}</span></label>
+          <textarea id="ssr-message" name="message" rows="7" maxlength="4000" required></textarea>
+        </div>
+        <div class="field field-file">
+          <label for="ssr-attachments"><span>{u.contact.files}</span><span class="req">{u.contact.optional}</span></label>
+          <input id="ssr-attachments" type="file" name="attachments" multiple accept={ATTACHMENT_ACCEPT} />
+          <p class="field-hint">{u.contact.filesHint}</p>
+        </div>
+        <div class="field field-checkbox">
+          <label class="form-checkbox" for="ssr-privacy">
+            <input id="ssr-privacy" type="checkbox" name="privacy" value="accepted" required />
+            <span>{u.contact.privacy} <a href={privacyHref}>{contact.privacyLabel}</a></span>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">{u.contact.submit}</button>
+        </div>
+      </form>
     </div>
   </section>
 </div>

@@ -72,8 +72,9 @@ function getRequestLocale(request: Request) {
 
 function redirectToContact(request: Request, state: 'sent' | 'error') {
   const locale = getRequestLocale(request);
-  const url = new URL(locale === 'en' ? '/en/contact/' : '/contact/', request.url);
+  const url = new URL(locale === 'en' ? '/en/' : '/', request.url);
   url.searchParams.set('kontakt', state);
+  url.hash = 'contact';
   return Response.redirect(url, 303);
 }
 

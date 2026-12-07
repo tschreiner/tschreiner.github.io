@@ -8,12 +8,13 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { ATTACHMENT_ACCEPT, validateAttachmentFiles } from '../lib/contact-attachments';
 import { TSCaseVisuals } from '../lib/v6-case-visuals';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FIELD_LIMITS = { name: 120, email: 180, subject: 180, message: 4000 };
-const FORM_FIELDS = ['name', 'email', 'subject', 'message'];
+const FIELD_LIMITS = { name: 120, email: 180, organization: 160, subject: 180, message: 4000 };
+const REQUIRED_FIELDS = ['name', 'email', 'subject', 'message', 'privacy'];
 const MORPH_PHASES = ['problem', 'solution'];
 const NODE_LAYOUT = [
   { x: -0.69, y: -0.39 },
@@ -76,6 +77,8 @@ export function mountV6Home(chrome) {
   let litPart = '';
   let stageMemo = { id: '', fig: null };
   let titleBeforePrint = '';
+  let formSubmitting = false;
+  let selectedFiles = [];
   const touchedFields = new Set();
   const lastLabelTransforms = [];
 
@@ -584,9 +587,9 @@ export function mountV6Home(chrome) {
                 <div><dt class="label">${esc(u.contact.to)}</dt><dd>${esc(D.site.email)}</dd></div>
                 <div><dt class="label">${esc(u.contact.from)}</dt><dd data-draft-from></dd></div>
                 <div><dt class="label">${esc(contact.subject)}</dt><dd data-draft-subject></dd></div>
+                <div data-draft-files-row hidden><dt class="label">${esc(u.contact.attachmentsLabel)}</dt><dd data-draft-files></dd></div>
               </dl>
               <pre class="preview-body" tabindex="0" role="region" aria-label="${esc(u.contact.draft)}" data-draft-body></pre>
-              <p class="form-note" data-draft-long hidden>${icon('info')}<span>${esc(u.contact.long)}</span></p>
             </aside>
           </div>
         </div>
@@ -596,10 +599,13 @@ export function mountV6Home(chrome) {
   function fieldHtml(name, label, options) {
     const u = t();
     const error = state.formErrors[name];
-    const value = state.form[name];
+    const value = state.form[name] || '';
+    const isRequired = options.required !== false;
     const describedBy = [options.hint ? `hint-${name}` : '', error ? `err-${name}` : ''].filter(Boolean).join(' ');
     const attrs =
-      `id="f-${name}" name="${name}" maxlength="${FIELD_LIMITS[name]}" required aria-required="true" aria-invalid="${error ? 'true' : 'false'}"` +
+      `id="f-${name}" name="${name}" maxlength="${FIELD_LIMITS[name]}"` +
+      (isRequired ? ` required aria-required="true"` : '') +
+      ` aria-invalid="${error ? 'true' : 'false'}"` +
       (options.autocomplete ? ` autocomplete="${options.autocomplete}"` : '') +
       (describedBy ? ` aria-describedby="${describedBy}"` : '');
     const control = options.area
@@ -607,7 +613,7 @@ export function mountV6Home(chrome) {
       : `<input ${attrs} type="${options.type || 'text'}"${options.inputmode ? ` inputmode="${options.inputmode}"` : ''} value="${esc(value)}" />`;
     return `
       <div class="field" data-field="${name}">
-        <label for="f-${name}"><span>${esc(label)}</span><span class="req">${esc(u.contact.required)}</span></label>
+        <label for="f-${name}"><span>${esc(label)}</span><span class="req">${esc(isRequired ? u.contact.required : u.contact.optional)}</span></label>
         ${control}
         ${options.hint ? `<p class="field-hint" id="hint-${name}" data-counter>${esc(fmt(u.contact.count, { n: value.length, max: FIELD_LIMITS[name] }))}</p>` : ''}
         <p class="field-error" id="err-${name}"${error ? '' : ' hidden'}>${error ? icon('circle-alert') + '<span>' + esc(error) + '</span>' : ''}</p>
@@ -616,21 +622,27 @@ export function mountV6Home(chrome) {
 
   function mailDraft() {
     const form = state.form;
-    const lines = [form.message.trim(), '', '—', form.name.trim(), form.email.trim()];
-    const body = lines.join('\n');
-    const href = 'mailto:' + D.site.email + '?subject=' + encodeURIComponent(form.subject.trim()) + '&body=' + encodeURIComponent(body);
-    return { body, href };
+    const senderLines = [form.name.trim(), form.organization.trim(), form.email.trim()].filter(Boolean);
+    const lines = [form.message.trim(), '', '—', ...senderLines];
+    return { body: lines.join('\n') };
   }
 
   function contactMainHtml() {
     const u = t();
     const contact = L(D.contact);
     const count = Object.keys(state.formErrors).length;
+    const privacyError = state.formErrors.privacy;
+    const attachError = state.formErrors.attachments;
     const topics = contact.topics
       .map((topic) => `<button type="button" class="pill" data-topic="${esc(topic)}" aria-pressed="${state.form.subject === topic}">${esc(topic)}</button>`)
       .join('');
     return `
-      <form class="form" novalidate data-contact-form aria-labelledby="compose-title">
+      <form class="form" action="/api/contact" method="post" enctype="multipart/form-data" novalidate data-contact-form aria-labelledby="compose-title">
+        <label class="form-honeypot" aria-hidden="true">
+          Website
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </label>
+        <input type="hidden" name="locale" value="${esc(state.locale)}" />
         <h3 class="form-title" id="compose-title">${esc(u.contact.compose)}</h3>
         <div class="error-summary" role="alert" tabindex="-1" data-error-summary${count ? '' : ' hidden'}>${count ? icon('circle-alert') + '<span>' + esc(count === 1 ? u.contact.summaryOne : fmt(u.contact.summaryMany, { count })) + '</span>' : ''}</div>
         <div class="filter topics" role="group" aria-labelledby="topics-label">
@@ -641,10 +653,31 @@ export function mountV6Home(chrome) {
           ${fieldHtml('name', contact.name, { autocomplete: 'name' })}
           ${fieldHtml('email', contact.email, { autocomplete: 'email', type: 'email', inputmode: 'email' })}
         </div>
-        ${fieldHtml('subject', contact.subject, {})}
+        <div class="form-row">
+          ${fieldHtml('organization', contact.organization, { autocomplete: 'organization', required: false })}
+          ${fieldHtml('subject', contact.subject, {})}
+        </div>
         ${fieldHtml('message', contact.message, { area: true, hint: true })}
+        <div class="field field-file" data-field="attachments">
+          <label for="f-attachments"><span>${esc(u.contact.files)}</span><span class="req">${esc(u.contact.optional)}</span></label>
+          <input id="f-attachments" type="file" name="attachments" multiple accept="${esc(ATTACHMENT_ACCEPT)}" aria-invalid="${attachError ? 'true' : 'false'}" aria-describedby="hint-attachments${attachError ? ' err-attachments' : ''}" data-contact-attachments />
+          <p class="field-hint" id="hint-attachments">${esc(u.contact.filesHint)}</p>
+          <div class="attachment-bar" data-attachment-bar hidden>
+            <ul class="attachment-list" data-attachment-list></ul>
+            <button type="button" class="tool" data-action="clear-files">${icon('x')}<span>${esc(u.contact.clearFiles)}</span></button>
+          </div>
+          <p class="field-error" id="err-attachments"${attachError ? '' : ' hidden'}>${attachError ? icon('circle-alert') + '<span>' + esc(attachError) + '</span>' : ''}</p>
+        </div>
+        <div class="field field-checkbox" data-field="privacy">
+          <label class="form-checkbox" for="f-privacy">
+            <input id="f-privacy" type="checkbox" name="privacy" value="accepted" required aria-required="true" aria-invalid="${privacyError ? 'true' : 'false'}"${privacyError ? ' aria-describedby="err-privacy"' : ''}${state.form.privacy ? ' checked' : ''} />
+            <span>${esc(u.contact.privacy)} <a href="${esc(legalHref('datenschutz'))}">${esc(contact.privacyLabel)}</a></span>
+          </label>
+          <p class="field-error" id="err-privacy"${privacyError ? '' : ' hidden'}>${privacyError ? icon('circle-alert') + '<span>' + esc(privacyError) + '</span>' : ''}</p>
+        </div>
+        <p class="form-status" data-contact-status role="status" aria-live="polite" tabindex="-1" hidden></p>
         <div class="form-actions">
-          <button type="submit" class="btn btn-primary" data-magnetic>${icon('send')}${esc(u.contact.submit)}</button>
+          <button type="submit" class="btn btn-primary" data-magnetic data-contact-submit>${icon('send')}<span data-submit-label>${esc(u.contact.submit)}</span></button>
           <button type="button" class="btn" data-action="copy-draft">${icon('copy')}<span data-copy-label>${esc(u.contact.copyText)}</span></button>
         </div>
         <p class="form-note">${icon('lock')}<span>${esc(u.contact.hint)} <a href="${esc(legalHref('datenschutz'))}">${esc(contact.privacyLabel)}</a></span></p>
@@ -1058,7 +1091,27 @@ export function mountV6Home(chrome) {
   function paintContact() {
     const main = $('[data-contact-main]');
     if (main) main.innerHTML = contactMainHtml();
+    paintAttachments();
     paintDraft();
+    const redirectState = query.get('kontakt');
+    if (redirectState === 'sent') setContactStatus('success', t().contact.success);
+    else if (redirectState === 'error') setContactStatus('error', t().contact.error);
+  }
+
+  function paintAttachments() {
+    const u = t().contact;
+    const bar = $('[data-attachment-bar]');
+    const list = $('[data-attachment-list]');
+    if (!bar || !list) return;
+    if (!selectedFiles.length) {
+      list.replaceChildren();
+      bar.hidden = true;
+      return;
+    }
+    const summary = `<li class="attachment-list-summary">${esc(fmt(u.attachmentCount, { count: selectedFiles.length }))}</li>`;
+    const items = selectedFiles.map((file) => `<li>${esc(file.name)}</li>`).join('');
+    list.innerHTML = summary + items;
+    bar.hidden = false;
   }
 
   function paintDraft() {
@@ -1071,22 +1124,45 @@ export function mountV6Home(chrome) {
       if (cell.textContent !== text) cell.textContent = text;
       cell.classList.toggle('is-empty', !value);
     };
-    const sender = [form.name.trim(), form.email.trim() ? '<' + form.email.trim() + '>' : ''].filter(Boolean).join(' ');
+    const sender = [form.name.trim(), form.organization.trim() ? '(' + form.organization.trim() + ')' : '', form.email.trim() ? '<' + form.email.trim() + '>' : '']
+      .filter(Boolean)
+      .join(' ');
     fill('[data-draft-from]', sender, u.draftSender);
     fill('[data-draft-subject]', form.subject.trim(), u.draftSubject);
     fill('[data-draft-body]', form.message.trim() ? mailDraft().body : '', u.draftEmpty);
+    const filesRow = $('[data-draft-files-row]');
+    const filesCell = $('[data-draft-files]');
+    if (filesRow && filesCell) {
+      filesRow.hidden = selectedFiles.length === 0;
+      filesCell.textContent = selectedFiles.map((file) => file.name).join(', ');
+    }
     const count = $('[data-draft-count]');
     if (count) count.textContent = fmt(u.count, { n: form.message.length, max: FIELD_LIMITS.message });
-    const long = $('[data-draft-long]');
-    if (long) long.hidden = mailDraft().href.length <= 1900;
     $$('[data-topic]').forEach((pill) => pill.setAttribute('aria-pressed', String(pill.dataset.topic === form.subject)));
   }
 
-  // ------------------------------------------------------------------ contact composer (validate-after-interaction + ARIA sync)
+  // ------------------------------------------------------------------ contact composer (Resend /api/contact + validate-after-interaction)
+
+  function setContactStatus(kind, message) {
+    const status = $('[data-contact-status]');
+    if (!status) return;
+    if (!message) {
+      status.textContent = '';
+      status.hidden = true;
+      delete status.dataset.state;
+      return;
+    }
+    status.textContent = message;
+    status.dataset.state = kind;
+    status.hidden = false;
+  }
 
   function validateField(name) {
     const u = t().contact.errors;
-    const value = state.form[name].trim();
+    if (name === 'privacy') return state.form.privacy ? '' : u.privacy;
+    if (name === 'attachments') return validateAttachmentFiles(selectedFiles, state.locale) || '';
+    if (name === 'organization') return '';
+    const value = String(state.form[name] || '').trim();
     if (!value) return u[name];
     if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return u.emailFormat;
     return '';
@@ -1098,20 +1174,28 @@ export function mountV6Home(chrome) {
     const error = state.formErrors[name];
     const control = field.querySelector('input, textarea');
     const slot = field.querySelector('.field-error');
-    const hasHint = !!field.querySelector('[data-counter]');
-    const describedBy = [hasHint ? 'hint-' + name : '', error ? 'err-' + name : ''].filter(Boolean).join(' ');
+    const hint = field.querySelector('.field-hint');
+    const describedBy = [hint && hint.id ? hint.id : '', error ? 'err-' + name : ''].filter(Boolean).join(' ');
 
     if (error) {
-      control.setAttribute('aria-invalid', 'true');
-      control.setAttribute('aria-describedby', describedBy);
-      slot.innerHTML = icon('circle-alert') + '<span>' + esc(error) + '</span>';
-      slot.hidden = false;
+      if (control) {
+        control.setAttribute('aria-invalid', 'true');
+        if (describedBy) control.setAttribute('aria-describedby', describedBy);
+      }
+      if (slot) {
+        slot.innerHTML = icon('circle-alert') + '<span>' + esc(error) + '</span>';
+        slot.hidden = false;
+      }
     } else {
-      control.setAttribute('aria-invalid', 'false');
-      if (describedBy) control.setAttribute('aria-describedby', describedBy);
-      else control.removeAttribute('aria-describedby');
-      slot.hidden = true;
-      slot.textContent = '';
+      if (control) {
+        control.setAttribute('aria-invalid', 'false');
+        if (describedBy) control.setAttribute('aria-describedby', describedBy);
+        else control.removeAttribute('aria-describedby');
+      }
+      if (slot) {
+        slot.hidden = true;
+        slot.textContent = '';
+      }
     }
   }
 
@@ -1142,16 +1226,90 @@ export function mountV6Home(chrome) {
     return !invalid.length;
   }
 
-  function submitForm() {
-    if (!checkFields(FORM_FIELDS)) return;
-    track('contact_email_click', { link_text: 'draft_submit' });
-    announce(t().contact.opened);
-    window.location.href = mailDraft().href;
+  async function submitForm(form) {
+    if (formSubmitting) return;
+    if (!checkFields([...REQUIRED_FIELDS, 'attachments'])) return;
+
+    const u = t().contact;
+    const submitButton = $('[data-contact-submit]', form);
+    const submitLabel = $('[data-submit-label]', form);
+    formSubmitting = true;
+    if (submitButton) submitButton.disabled = true;
+    if (submitLabel) submitLabel.textContent = u.sending;
+    setContactStatus('pending', u.pending);
+    track('contact_form_submit', { form_name: 'contact' });
+
+    try {
+      const response = await fetch(form.action || '/api/contact', {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {
+          Accept: 'application/json',
+        },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        throw new Error(result.message || u.error);
+      }
+
+      form.reset();
+      state.form = { name: '', email: '', organization: '', subject: '', message: '', privacy: false };
+      state.formErrors = {};
+      state.formTried = false;
+      selectedFiles = [];
+      touchedFields.clear();
+      [...REQUIRED_FIELDS, 'organization', 'attachments'].forEach(showFieldError);
+      showErrorSummary();
+      paintAttachments();
+      paintDraft();
+      const counter = $('[data-counter]', form);
+      if (counter) counter.textContent = fmt(u.count, { n: 0, max: FIELD_LIMITS.message });
+
+      const message = result.message || u.success;
+      setContactStatus('success', message);
+      announce(message);
+      const statusEl = $('[data-contact-status]', form);
+      if (statusEl) statusEl.focus({ preventScroll: true });
+      track('generate_lead', { form_name: 'contact', lead_source: 'website_contact_form' });
+    } catch (error) {
+      const message = error instanceof Error && error.message ? error.message : u.error;
+      setContactStatus('error', message);
+      announce(message);
+      track('contact_form_error', { form_name: 'contact' });
+    } finally {
+      formSubmitting = false;
+      if (submitButton) submitButton.disabled = false;
+      if (submitLabel) submitLabel.textContent = u.submit;
+    }
   }
 
   function copyDraft(button) {
     if (!checkFields(['message'])) return;
     copyText(mailDraft().body, button);
+  }
+
+  function clearFiles() {
+    const input = $('[data-contact-attachments]');
+    if (input) input.value = '';
+    selectedFiles = [];
+    delete state.formErrors.attachments;
+    showFieldError('attachments');
+    showErrorSummary();
+    paintAttachments();
+    paintDraft();
+  }
+
+  function onAttachmentsChange(input) {
+    selectedFiles = input.files ? Array.from(input.files) : [];
+    const error = validateAttachmentFiles(selectedFiles, state.locale);
+    if (error) state.formErrors.attachments = error;
+    else delete state.formErrors.attachments;
+    showFieldError('attachments');
+    if (state.formTried) showErrorSummary();
+    paintAttachments();
+    paintDraft();
+    const status = $('[data-contact-status]');
+    if (status && status.dataset.state === 'error') setContactStatus('', '');
   }
 
   function setTopic(topic) {
@@ -1170,6 +1328,18 @@ export function mountV6Home(chrome) {
 
   function onFormInput(control) {
     const name = control.name;
+    if (name === 'privacy') {
+      state.form.privacy = !!control.checked;
+      touchedFields.add('privacy');
+      if (state.formTried || state.formErrors.privacy) {
+        const error = validateField('privacy');
+        if (error) state.formErrors.privacy = error;
+        else delete state.formErrors.privacy;
+        showFieldError('privacy');
+        showErrorSummary();
+      }
+      return;
+    }
     if (!(name in state.form)) return;
     state.form[name] = control.value;
     touchedFields.add(name);
@@ -1187,7 +1357,7 @@ export function mountV6Home(chrome) {
 
   function onFormBlur(control) {
     const name = control.name;
-    if (!(name in state.form) || !touchedFields.has(name)) return;
+    if (!(name in state.form) || name === 'organization' || !touchedFields.has(name)) return;
     const prevError = state.formErrors[name] || '';
     const error = validateField(name);
     if (error) state.formErrors[name] = error;
@@ -1747,6 +1917,7 @@ export function mountV6Home(chrome) {
         track('contact_email_click', { link_text: 'copy_email' });
         copyText(D.site.email, control);
       } else if (data.action === 'copy-draft') copyDraft(control);
+      else if (data.action === 'clear-files') clearFiles();
       else if (data.action === 'case-cta') {
         closeDialog(dom.caseDialog);
         navigateToChapter('contact', { focus: true });
@@ -1848,7 +2019,17 @@ export function mountV6Home(chrome) {
 
   document.addEventListener('input', (event) => {
     const target = event.target;
-    if (target && target.closest && target.closest('[data-contact-form]')) {
+    if (target && target.closest && target.closest('[data-contact-form]') && target.type !== 'file') {
+      onFormInput(target);
+    }
+  });
+
+  document.addEventListener('change', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (target.matches('[data-contact-attachments]')) {
+      onAttachmentsChange(target);
+    } else if (target.name === 'privacy' && target.closest('[data-contact-form]')) {
       onFormInput(target);
     }
   });
@@ -1857,7 +2038,7 @@ export function mountV6Home(chrome) {
     'blur',
     (event) => {
       const target = event.target;
-      if (target instanceof Element && target.closest('[data-contact-form]') && target.matches('input, textarea')) {
+      if (target instanceof Element && target.closest('[data-contact-form]') && target.matches('input:not([type="file"]):not([type="checkbox"]), textarea')) {
         onFormBlur(target);
       }
     },
@@ -1865,9 +2046,9 @@ export function mountV6Home(chrome) {
   );
 
   document.addEventListener('submit', (event) => {
-    if (event.target instanceof Element && event.target.matches('[data-contact-form]')) {
+    if (event.target instanceof HTMLFormElement && event.target.matches('[data-contact-form]')) {
       event.preventDefault();
-      submitForm();
+      submitForm(event.target);
     }
   });
 
