@@ -6,7 +6,7 @@ export const defaultSeoImageAlt =
 export const defaultSeoImageHeight = 630;
 export const defaultSeoImageType = 'image/jpeg';
 export const defaultSeoImageWidth = 1200;
-export const themeColor = '#06070a';
+export const themeColor = '#0a0d12';
 
 const trimToValue = (value?: string) => value?.trim();
 

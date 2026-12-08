@@ -39,8 +39,11 @@ const copy =
 
 <div class="cookie-consent" data-cookie-consent hidden>
   <div class="cookie-consent-panel" role="dialog" aria-modal="false" aria-labelledby="cookie-consent-title">
-    <div>
+    <div class="cookie-head">
       <p class="cookie-consent-eyebrow">{copy.eyebrow}</p>
+      <a class="cookie-privacy-link" href={privacyHref}>{copy.privacy}</a>
+    </div>
+    <div>
       <h2 id="cookie-consent-title" class="cookie-consent-title">{copy.title}</h2>
       <p class="cookie-consent-copy">{copy.body}</p>
     </div>
@@ -57,7 +60,6 @@ const copy =
       <button class="btn" type="button" data-cookie-accept>{copy.accept}</button>
       <button class="btn" type="button" data-cookie-reject>{copy.reject}</button>
       <button class="btn btn-quiet" type="button" data-cookie-save>{copy.save}</button>
-      <a class="cookie-privacy-link" href={privacyHref}>{copy.privacy}</a>
     </div>
   </div>
 </div>

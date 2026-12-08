@@ -1,19 +1,19 @@
 # teddschreiner.de
 
-Statische Personal-Brand-Website für Tedd Schreiner im Designsystem **Flagship WebGL Studio** (Cinema Obsidian / Daylight Gallery) mit Fokus auf AWS Cloud, Automatisierung, Netzwerkautomatisierung, Network Source of Truth und AI-assisted Software Engineering.
+Statische Personal-Brand-Website für Tedd Schreiner im Designsystem **Leitstand** (dunkle Leitwarte mit einem Amber-Akzent, helle Variante) mit Fokus auf AWS Cloud, Automatisierung, Netzwerkautomatisierung, Network Source of Truth und AI-assisted Software Engineering.
 
 ## Stack
 
 - Astro 7 (statischer Build nach `dist` für Cloudflare Pages)
 - TypeScript, MDX, Astro Content Collections (`src/content/projects`, `src/content/experience`)
 - Cloudflare Pages Function `functions/api/contact.ts` (Resend-Versand, geteilter Handler `src/lib/contact-handler.ts` für Dev, Preview und Production)
-- Client-Runtime mit striktem Code-Splitting: leichtgewichtige Chrome-Schicht (`src/scripts/v6-chrome.ts`) auf allen Routen; Home-Studio (`src/scripts/v6-home.ts` mit GSAP + ScrollTrigger + Lenis) und Three.js (`src/scripts/v6-webgl.ts`, bedingt bei aktivem Motion-Modus ohne Save-Data) ausschließlich auf `/` und `/en/`
+- Client-Runtime mit striktem Code-Splitting: leichtgewichtige Chrome-Schicht (`src/scripts/v6-chrome.ts`) auf allen Routen; Home-Logik (`src/scripts/v6-home.ts`, ohne Animationsbibliothek, Canvas-2D-Belegnetz) ausschließlich auf `/` und `/en/`; kein 3D, kein WebGL, kein GSAP, kein Lenis
 - Selbst gehostete Variable-WOFF2-Schriften unter `public/fonts/` (`Space Grotesk`, `IBM Plex Sans`, `JetBrains Mono`)
 - Consent-basiertes Google Analytics 4 (`G-W6T1TJ8W7N`, Consent Mode v2, Opt-in)
 
 ## Routen & Weiterleitungen
 
-- `/` & `/en/`: Fünf-Akte-Monografie (Auftakt mit SSR-Hero, System mit 3D-Architekturskulptur/2D-Fallback, Praxis mit gestuften Case-Study-Schemata, Werdegang mit Filter & A4-Druck-CV, Kontaktformular via Resend)
+- `/` & `/en/`: Fünf Akte (Auftakt mit SSR-Hero und Lesemodus-Schalter, System mit Domänen-Tabs und Canvas-2D-Belegnetz, Praxis als Case Master–Detail Problem → Vorgehen → Lösung → Ergebnis, Werdegang als Gantt mit Domänen-/Technologie-Filter & A4-Druck-CV, Kontaktformular via Resend). `?reading=brief` öffnet direkt die 2-Min.-Kurzfassung; ohne JavaScript bleibt alles als Vollansicht lesbar.
 - `/projects/[slug]/` & `/en/projects/[slug]/`: Dedizierte Case-Study-Monografien mit serverseitig gerenderten Architektur-Schemata und `TechArticle`-JSON-LD
 - `/impressum/`, `/datenschutz/`, `/en/impressum/`, `/en/datenschutz/`: Rechtliche Pflichtseiten (`noindex`)
 - `/kontakt/gesendet/`, `/kontakt/fehler/`, `/en/contact/sent/`, `/en/contact/error/`: Statische Bestätigungs-/Fehlerseiten für den No-JS-Kontakt-Fallback (`noindex`)

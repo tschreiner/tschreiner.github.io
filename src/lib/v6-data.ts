@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import { byExperienceDateDesc } from './content';
 import type { Locale } from './i18n';
 import { getSite } from './site';
+import { buildV6Model, type V6Link } from './v6-model';
 
 export interface V6Logo {
   src: string;
@@ -62,12 +63,13 @@ const PROJECT_ORDER = [
   'virtual-network-lab',
 ];
 
+/** Intrinsic logo sizes (SVG viewBox / PNG pixels): width/height reserve the box before the image loads. */
 const EXPERIENCE_LOGOS: Record<string, V6Logo> = {
-  'eos-devops': { src: 'eos-technology-solutions.svg', alt: 'EOS Logo', tone: 'auto', w: 120, h: 48 },
-  'wunschgutschein-it': { src: 'wunschgutschein.png', alt: 'Wunschgutschein Logo', tone: 'auto', w: 48, h: 48 },
-  'hammelsprung-automation': { src: 'hammelsprung.png', alt: 'HAMMELSPRUNG Logo', tone: 'invert-light', w: 120, h: 12 },
-  'maxconvert-founder': { src: 'maxconvert.svg', alt: 'maxconvert Logo', tone: 'invert-dark', w: 132, h: 40 },
-  'myboom-developer': { src: 'myboom.png', alt: 'MYBOOM Logo', tone: 'bright-dark', w: 120, h: 20 },
+  'eos-devops': { src: 'eos-technology-solutions.svg', alt: 'EOS Logo', tone: 'auto', w: 507, h: 190 },
+  'wunschgutschein-it': { src: 'wunschgutschein.png', alt: 'Wunschgutschein Logo', tone: 'auto', w: 360, h: 360 },
+  'hammelsprung-automation': { src: 'hammelsprung.png', alt: 'HAMMELSPRUNG Logo', tone: 'invert-light', w: 760, h: 75 },
+  'maxconvert-founder': { src: 'maxconvert.svg', alt: 'maxconvert Logo', tone: 'invert-dark', w: 120, h: 30 },
+  'myboom-developer': { src: 'myboom.png', alt: 'MYBOOM Logo', tone: 'bright-dark', w: 520, h: 85 },
 };
 
 const STATIC_COPY = {
@@ -152,7 +154,7 @@ const STATIC_COPY = {
       {
         title: 'IHK-zertifizierter Fachinformatiker für Anwendungsentwicklung',
         institution: 'MyBOOM Internet GmbH',
-        date: '2012 - 2015',
+        date: '2012 – 2015',
       },
       {
         title: 'IHK-zertifizierter Ausbilder für Fachinformatiker Systemintegration',
@@ -164,7 +166,7 @@ const STATIC_COPY = {
       {
         title: 'Certified Specialist in Application Development',
         institution: 'MyBOOM Internet GmbH',
-        date: '2012 - 2015',
+        date: '2012 – 2015',
       },
       {
         title: 'Certified Trainer for IT Specialists in Systems Integration',
@@ -186,12 +188,14 @@ const STATIC_COPY = {
   home: {
     de: {
       titleLines: ['Systeme bauen,', 'die im Betrieb tragen.'],
+      seniority: 'Seit 2015 in Softwareentwicklung, Betrieb und Infrastruktur-Automatisierung.',
       intro:
         'Ich bin Tedd Schreiner, DevOps Engineer. Ich automatisiere Infrastruktur, Deployments und Netzwerkbetrieb so, dass Änderungen prüfbar bleiben und der Betrieb ruhig läuft.',
       facts: [
         { label: 'Rolle', values: ['DevOps Engineer', 'Cloud & Automation'] },
         { label: 'Stack', values: ['AWS', 'Linux', 'Ansible', 'CI/CD'] },
         { label: 'Fokus', values: ['Netzwerkautomation', 'NSoT', 'AI Engineering'] },
+        { label: 'Standort', values: ['Hamburg / Brilon'] },
       ],
       work: 'Zur Praxis',
       contact: 'Kontakt aufnehmen',
@@ -199,12 +203,14 @@ const STATIC_COPY = {
     },
     en: {
       titleLines: ['Systems built', 'to hold in operations.'],
+      seniority: 'In software development, operations, and infrastructure automation since 2015.',
       intro:
         'I’m Tedd Schreiner, a DevOps engineer. I automate infrastructure, deployments and network operations so that changes stay verifiable and operations stay calm.',
       facts: [
         { label: 'Role', values: ['DevOps Engineer', 'Cloud & Automation'] },
         { label: 'Stack', values: ['AWS', 'Linux', 'Ansible', 'CI/CD'] },
         { label: 'Focus', values: ['Network automation', 'NSoT', 'AI Engineering'] },
+        { label: 'Location', values: ['Hamburg / Brilon, Germany'] },
       ],
       work: 'See the work',
       contact: 'Get in touch',
@@ -557,6 +563,7 @@ export async function getV6Data() {
 
 export type V6Dataset = Awaited<ReturnType<typeof getV6Data>>;
 
+/** Shared by every route: command palette, menu, copy feedback. */
 export interface V6ChromePayload {
   kind: 'subpage';
   locale: Locale;
@@ -572,6 +579,7 @@ export interface V6ChromePayload {
     copyFailed: string;
   };
   backgroundLabel: string;
+  printLabel: string;
   skillClusters: Array<{ title: string; items: readonly string[] }>;
   projects: Array<{ key: string; slug: string; title: string; category: string; technologies: readonly string[] }>;
   experience: Array<{ key: string; role: string; company: string; location: string; technologies: readonly string[] }>;
@@ -579,130 +587,79 @@ export interface V6ChromePayload {
 
 export type V6ExperienceLogo = V6Experience['logo'];
 
-export interface V6HomePayload {
+/**
+ * Home adds only what the enhancement layer cannot read from the server-rendered DOM:
+ * field labels for announcements and the evidence graph for the topology canvas.
+ */
+export interface V6HomePayload extends Omit<V6ChromePayload, 'kind'> {
   kind: 'home';
-  locale: Locale;
-  site: {
-    name: string;
-    domain: string;
-    url: string;
-    email: string;
-    jobTitle: string;
-    social: V6Dataset['site']['social'];
+  fieldLabels: Record<'name' | 'email' | 'organization' | 'subject' | 'message', string>;
+  graph: {
+    domains: Array<{ short: string; stations: V6Link[]; cases: V6Link[] }>;
+    stations: Array<{ key: string; short: string }>;
+    cases: Array<{ key: string; short: string }>;
+    startDomain: number;
   };
-  images: V6Dataset['images'];
-  techAliases: Record<string, string>;
-  home: (typeof STATIC_COPY)['home'][Locale];
-  system: (typeof STATIC_COPY)['system'][Locale];
-  work: (typeof STATIC_COPY)['work'][Locale];
-  career: (typeof STATIC_COPY)['career'][Locale];
-  background: (typeof STATIC_COPY)['background'][Locale];
-  cv: (typeof STATIC_COPY)['cv'][Locale];
-  contact: (typeof STATIC_COPY)['contact'][Locale];
-  projectLabels: (typeof STATIC_COPY)['projectLabels'][Locale];
-  skillClusters: (typeof STATIC_COPY)['skillClusters'][Locale];
-  leverage: Array<{
-    title: string;
-    text: string;
-    proof: (typeof STATIC_COPY)['leverage'][number]['proof'];
-  }>;
-  education: (typeof STATIC_COPY)['education'][Locale];
-  languages: (typeof STATIC_COPY)['languages'][Locale];
-  projects: Array<{ key: string; slug: string } & V6ProjectLocale>;
-  experience: Array<
-    {
-      key: string;
-      startDate: string;
-      endDate: string | null;
-      current: boolean;
-      logo: V6ExperienceLogo;
-    } & V6ExperienceLocale
-  >;
 }
 
 export type V6ClientPayload = V6ChromePayload | V6HomePayload;
 
 export async function getV6ClientPayload(locale: Locale, pageKind: 'home' | 'subpage'): Promise<V6ClientPayload> {
   const data = await getV6Data();
-  if (pageKind === 'subpage') {
-    return {
-      kind: 'subpage',
-      locale,
-      site: {
-        name: data.site.name,
-        domain: data.site.domain,
-        email: data.site.email,
-        social: data.site.social,
-      },
-      contact: {
-        copyEmail: data.contact[locale].copyEmail,
-        copied: data.contact[locale].copied,
-        copyFailed: data.contact[locale].copyFailed,
-      },
-      backgroundLabel: data.background[locale].label,
-      skillClusters: data.skillClusters[locale].map((cluster) => ({
-        title: cluster.title,
-        items: cluster.items,
-      })),
-      projects: data.projects.map((project) => ({
-        key: project.key,
-        slug: project.slug,
-        title: project[locale].title,
-        category: project[locale].category,
-        technologies: project[locale].technologies,
-      })),
-      experience: data.experience.map((station) => ({
-        key: station.key,
-        role: station[locale].role,
-        company: station[locale].company,
-        location: station[locale].location,
-        technologies: station[locale].technologies,
-      })),
-    };
-  }
-
-  return {
-    kind: 'home',
+  const base: Omit<V6ChromePayload, 'kind'> = {
     locale,
     site: {
       name: data.site.name,
       domain: data.site.domain,
-      url: data.site.url,
       email: data.site.email,
-      jobTitle: data.site[locale].jobTitle,
       social: data.site.social,
     },
-    images: data.images,
-    techAliases: { ...data.techAliases },
-    home: data.home[locale],
-    system: data.system[locale],
-    work: data.work[locale],
-    career: data.career[locale],
-    background: data.background[locale],
-    cv: data.cv[locale],
-    contact: data.contact[locale],
-    projectLabels: data.projectLabels[locale],
-    skillClusters: data.skillClusters[locale],
-    leverage: data.leverage.map((item) => ({
-      title: item[locale].title,
-      text: item[locale].text,
-      proof: item.proof,
+    contact: {
+      copyEmail: data.contact[locale].copyEmail,
+      copied: data.contact[locale].copied,
+      copyFailed: data.contact[locale].copyFailed,
+    },
+    backgroundLabel: data.background[locale].label,
+    printLabel: data.cv[locale].print,
+    skillClusters: data.skillClusters[locale].map((cluster) => ({
+      title: cluster.title,
+      items: cluster.items,
     })),
-    education: data.education[locale],
-    languages: data.languages[locale],
     projects: data.projects.map((project) => ({
       key: project.key,
       slug: project.slug,
-      ...project[locale],
+      title: project[locale].title,
+      category: project[locale].category,
+      technologies: project[locale].technologies,
     })),
     experience: data.experience.map((station) => ({
       key: station.key,
-      startDate: station.startDate,
-      endDate: station.endDate,
-      current: station.current,
-      logo: station.logo,
-      ...station[locale],
+      role: station[locale].role,
+      company: station[locale].company,
+      location: station[locale].location,
+      technologies: station[locale].technologies,
     })),
+  };
+  if (pageKind === 'subpage') return { kind: 'subpage', ...base };
+
+  const model = buildV6Model(data, locale);
+  const copy = data.contact[locale];
+  return {
+    kind: 'home',
+    ...base,
+    fieldLabels: {
+      name: copy.name,
+      email: copy.email,
+      organization: copy.organization,
+      subject: copy.subject,
+      message: copy.message,
+    },
+    graph: {
+      domains: model.clusters.map((cluster) => ({ short: cluster.short, stations: cluster.stations, cases: cluster.cases })),
+      stations: model.stations.map((station) => ({ key: station.key, short: station.short })),
+      cases: data.projects.map((project, index) => ({ key: project.key, short: model.caseShort[index] })),
+      startDomain: model.startDomain,
+    },
   };
 }
 

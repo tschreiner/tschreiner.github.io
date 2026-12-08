@@ -71,12 +71,10 @@ const propsJsonLd = props.jsonLd
     : [props.jsonLd]
   : [];
 
-const navChapters = V6_CHAPTERS.slice(1).map((id, index) => ({
-  id,
-  num: String(index + 2).padStart(2, '0'),
-  label: u.chapters[id],
-  href: isHome ? `#${id}` : `${homeHref}#${id}`,
-}));
+// Clear-text chapter links (no bare numbers). The footer index lists all chapters including the intro.
+const chapterHref = (id: string) => (isHome ? `#${id}` : `${homeHref}#${id}`);
+const navChapters = V6_CHAPTERS.slice(1).map((id) => ({ id, label: u.chapters[id], href: chapterHref(id) }));
+const indexChapters = V6_CHAPTERS.map((id) => ({ id, label: u.chapters[id], href: chapterHref(id) }));
 
 const localeHintCopy =
   locale === 'de'
@@ -98,9 +96,9 @@ const localeHintCopy =
 <html
   lang={localeMeta[locale].lang}
   data-theme="dark"
-  data-motion="full"
   data-v6-page={pageKind}
   data-view={isHome ? 'home' : 'page'}
+  data-chapter={isHome ? 'intro' : undefined}
   data-locale={locale}
   data-alt-url={alternatePath}
 >
@@ -117,7 +115,7 @@ const localeHintCopy =
       </>
     )}
 
-    <!-- Pre-paint theme & motion boot: prevents flash on load -->
+    <!-- Pre-paint boot: theme and reading mode before first paint (no flash, no layout shift) -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
@@ -130,12 +128,9 @@ const localeHintCopy =
           }
         };
         var theme = q.get('theme') || read('ts_v6_theme');
-        var motion = q.get('motion') || read('ts_v6_motion');
-        var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        var isLight = theme === 'light';
-        d.dataset.theme = isLight ? 'light' : 'dark';
-        d.dataset.motion = motion === 'eco' || (motion !== 'full' && reduced) ? 'eco' : 'full';
-        if (motion === 'full') d.dataset.motionOverride = 'full';
+        d.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        // 2-minute summary is never stored; ?reading=brief only works on the home page (shareable link).
+        if (q.get('reading') === 'brief' && d.dataset.v6Page === 'home') d.dataset.reading = 'brief';
         d.classList.add('js');
       })();
     </script>
@@ -173,8 +168,6 @@ const localeHintCopy =
   <body>
     <a class="skip-link" href="#main" data-skip>{u.skip}</a>
 
-    {isHome && <canvas class="gl-canvas" id="gl" aria-hidden="true"></canvas>}
-
     <div class="progress" aria-hidden="true"><span class="progress-bar" data-progress></span></div>
 
     <header class="site-header" data-header>
@@ -190,15 +183,18 @@ const localeHintCopy =
           <ul>
             {navChapters.map((ch) => (
               <li>
-                <a href={ch.href} data-chapter-link={ch.id}>
-                  <span class="num" aria-hidden="true">{ch.num}</span>
-                  {ch.label}
-                </a>
+                <a href={ch.href} data-chapter-link={ch.id}>{ch.label}</a>
               </li>
             ))}
           </ul>
         </nav>
         <div class="header-tools">
+          {isHome && (
+            <div class="reading-switch bar-reading" role="group" aria-label={u.reading.label} data-js-only hidden>
+              <button type="button" data-reading-set="full" aria-pressed="true">{u.reading.full}</button>
+              <button type="button" data-reading-set="brief" aria-pressed="false">{u.reading.brief}</button>
+            </div>
+          )}
           <button
             type="button"
             class="tool tool-palette"
@@ -233,57 +229,34 @@ const localeHintCopy =
           >
             <Fragment set:html={iconSvg('sun')} />
           </button>
-          {isHome && (
-            <button
-              type="button"
-              class="tool only-wide"
-              data-action="motion"
-              data-js-only
-              hidden
-              aria-pressed="true"
-            >
-              <Fragment set:html={iconSvg('orbit')} />
-              <span class="tool-label">{u.controls.motion}</span>
-              <span class="tool-state">{u.controls.motionOn}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            class="tool tool-icon menu-btn"
-            data-action="menu"
-            data-js-only
-            hidden
-            aria-haspopup="dialog"
-            aria-label={u.nav.menu}
-          >
+          <!-- Without JS this link jumps to the footer index; v6-chrome turns it into the menu dialog trigger. -->
+          <a class="tool menu-btn" href="#site-index" data-action="menu">
             <Fragment set:html={iconSvg('menu')} />
-          </button>
+            <span class="tool-label">{u.nav.menu}</span>
+          </a>
         </div>
       </div>
     </header>
 
-    {!props.noindex && (
-      <aside class="locale-hint" data-locale-hint aria-label={localeHintCopy.label} hidden>
-        <div class="locale-hint-inner">
-          <p>{localeHintCopy.text}</p>
-          <a class="locale-hint-link" href={alternatePath} data-locale={otherLocale} lang={otherLocale}>
-            {localeHintCopy.action}
-          </a>
-          <button
-            type="button"
-            class="tool tool-icon locale-hint-close"
-            data-dismiss-locale-hint
-            aria-label={localeHintCopy.dismiss}
-          >
-            <Fragment set:html={iconSvg('x')} />
-          </button>
-        </div>
-      </aside>
-    )}
-
-    {isHome && <nav class="chapter-rail" data-chapter-rail aria-label={locale === 'en' ? 'Chapter navigation' : 'Kapitel-Navigation'}></nav>}
-
     <main id="main" tabindex="-1">
+      {!props.noindex && (
+        <aside class="locale-hint" data-locale-hint aria-label={localeHintCopy.label} hidden>
+          <div class="locale-hint-inner">
+            <p class="locale-hint-text">{localeHintCopy.text}</p>
+            <a class="locale-hint-link" href={alternatePath} data-locale={otherLocale} lang={otherLocale}>
+              {localeHintCopy.action}
+            </a>
+            <button
+              type="button"
+              class="tool tool-icon locale-hint-close"
+              data-dismiss-locale-hint
+              aria-label={localeHintCopy.dismiss}
+            >
+              <Fragment set:html={iconSvg('x')} />
+            </button>
+          </div>
+        </aside>
+      )}
       <slot />
     </main>
 
@@ -295,6 +268,14 @@ const localeHintCopy =
             <p>{site.jobTitle}</p>
             <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
           </div>
+          <nav class="footer-nav" id="site-index" tabindex="-1" aria-label={u.nav.main}>
+            <p class="label">{u.nav.main}</p>
+            <ul>
+              {indexChapters.map((ch) => (
+                <li><a href={ch.href}>{ch.label}</a></li>
+              ))}
+            </ul>
+          </nav>
           <nav class="footer-nav" aria-label={u.nav.footer}>
             <p class="label">{u.nav.footer}</p>
             <ul>
@@ -337,11 +318,8 @@ const localeHintCopy =
       </div>
     </footer>
 
-    {isHome && <section class="print-sheet" data-print-sheet aria-hidden="true"></section>}
-
-    <dialog class="dialog dialog-menu" id="menu-dialog" closedby="any" data-lenis-prevent></dialog>
-    <dialog class="dialog dialog-palette" id="palette-dialog" closedby="any" data-lenis-prevent></dialog>
-    {isHome && <dialog class="dialog dialog-case" id="case-dialog" closedby="any" data-lenis-prevent></dialog>}
+    <dialog class="dialog dialog-menu" id="menu-dialog" closedby="any"></dialog>
+    <dialog class="dialog dialog-palette" id="palette-dialog" closedby="any"></dialog>
 
     <p class="sr-only" id="live" role="status" aria-live="polite"></p>
 

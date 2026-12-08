@@ -1,23 +1,16 @@
 /*
- * v6-chrome.ts — Lightweight, strictly typed shared chrome runtime for teddschreiner.de.
+ * v6-chrome.ts — Shared chrome runtime for teddschreiner.de (Leitstand).
  *
- * Runs on every route (home, standalone project monographs, legal pages, 404).
- * Hydrates SSR header & footer controls in-place (zero innerHTML replacement of header/footer),
- * manages native <dialog> overlays, command palette, theme/cross-tab sync, locale suggestion,
- * and dynamically imports v6-home.ts exclusively on / and /en/.
+ * Runs on every route (home, project monographs, legal pages, contact results, 404).
+ * Enhances the server-rendered header and footer in place, drives the native <dialog> menu and
+ * command palette (Ctrl/⌘+K), theme with cross-tab sync, the locale hint, the reading mode
+ * (home only) and the scroll progress bar. On / and /en/ it lazy-loads v6-home.ts.
+ * Everything here is progressive enhancement: without JavaScript the SSR markup stays complete.
  */
 import type { Locale } from '../lib/i18n';
 import { V6_ICONS } from '../lib/v6-icons';
-import { V6_CHAPTERS, V6_DOMAINS, V6_STEP_ICONS, V6_STEPS, V6_UI, type V6UiCopy } from '../lib/v6-ui';
-import type {
-  V6ChapterId,
-  V6ChromeBridge,
-  V6ChromeHooks,
-  V6ClientPayload,
-  V6DomRefs,
-  V6RuntimeState,
-  V6Theme,
-} from './v6-types';
+import { V6_CHAPTERS, V6_DOMAINS, V6_UI, type V6UiCopy } from '../lib/v6-ui';
+import type { V6ChapterId, V6ChromeBridge, V6ChromeHooks, V6ClientPayload, V6Reading, V6Theme } from './v6-types';
 
 type TrackingWindow = Window & {
   trackSiteEvent?: (name: string, params?: Record<string, string | number | boolean>) => void;
@@ -49,88 +42,44 @@ interface PaletteItem {
 
   const root = document.documentElement;
   const isHome = root.dataset.v6Page === 'home' && D.kind === 'home';
-  const query = new URLSearchParams(window.location.search);
 
-  const UI = {
-    domains: V6_DOMAINS,
-    chapters: V6_CHAPTERS,
-    steps: V6_STEPS,
-    stepIcons: V6_STEP_ICONS,
-    de: V6_UI.de,
-    en: V6_UI.en,
-  };
-
-  const STORE = { theme: 'ts_v6_theme', locale: 'ts_locale', motion: 'ts_v6_motion' } as const;
+  const STORE = { theme: 'ts_v6_theme', locale: 'ts_locale' } as const;
   const LOCALE_HINT_KEY = 'ts_locale_hint_dismissed';
   const LEGAL_VIEWS: readonly LegalView[] = ['impressum', 'datenschutz'];
   const VIEW_ICONS: Record<LegalView, string> = { impressum: 'scale', datenschutz: 'shield-check' };
   const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const wideQuery = window.matchMedia('(min-width: 980px)');
 
-  const state: V6RuntimeState = {
-    locale: root.lang === 'en' ? 'en' : 'de',
-    theme: root.dataset.theme === 'light' ? 'light' : 'dark',
-    motion: root.dataset.motion === 'eco' ? 'eco' : 'full',
-    chapter: 'intro',
-    domain: -1,
-    hoverNode: -1,
-    caseIndex: 0,
-    stepIndex: 0,
-    caseTech: '',
-    dialogCase: 0,
-    careerDomain: -1,
-    careerTech: '',
-    careerTechLabel: '',
-    hoverTech: '',
-    expanded: {},
-    form: { name: '', email: '', organization: '', subject: '', message: '', privacy: false },
-    formErrors: {},
-    formTried: false,
+  const state = {
+    locale: (root.lang === 'en' ? 'en' : 'de') as Locale,
+    theme: (root.dataset.theme === 'light' ? 'light' : 'dark') as V6Theme,
+    reading: (root.dataset.reading === 'brief' ? 'brief' : 'full') as V6Reading,
     paletteQuery: '',
     paletteActive: 0,
-    webgl: false,
-    stats: null,
   };
 
-  const dom: V6DomRefs = {
+  const dom = {
     header: document.querySelector<HTMLElement>('[data-header]'),
-    rail: document.querySelector<HTMLElement>('[data-chapter-rail]'),
-    footer: document.querySelector<HTMLElement>('[data-footer]'),
-    print: document.querySelector<HTMLElement>('[data-print-sheet]'),
     progress: document.querySelector<HTMLElement>('[data-progress]'),
     live: document.getElementById('live'),
     main: document.getElementById('main'),
-    homeView: document.querySelector<HTMLElement>('#main [data-view="home"]'),
-    homeDynamic: document.querySelector<HTMLElement>('#main [data-home-dynamic]'),
-    canvas: document.getElementById('gl') as HTMLCanvasElement | null,
     menu: document.getElementById('menu-dialog') as HTMLDialogElement | null,
     palette: document.getElementById('palette-dialog') as HTMLDialogElement | null,
-    caseDialog: document.getElementById('case-dialog') as HTMLDialogElement | null,
-    stage: null,
-    labels: [],
-    labelWidths: [],
-    labelTop: 56,
-    labelBottom: 70,
   };
 
   const hooks: V6ChromeHooks = {
     onThemeChange: null,
-    onMotionToggle: null,
-    onDialogChange: null,
+    onReadingChange: null,
     onNavigateChapter: null,
     onOpenCase: null,
     onSelectDomain: null,
     onGotoStation: null,
     onGotoBackground: null,
-    onScrollTop: null,
-    onPaintTelemetry: null,
   };
 
   let paletteItems: PaletteItem[] = [];
   let copyTimer = 0;
   let monographObserver: IntersectionObserver | null = null;
-  let themeSwitchTimer = 0;
 
   // ------------------------------------------------------------------ helpers
 
@@ -139,22 +88,18 @@ interface PaletteItem {
   const $$ = <T extends Element = HTMLElement>(selector: string, scope?: ParentNode | null): T[] =>
     Array.from((scope || document).querySelectorAll<T>(selector));
   const byId = (id: string): HTMLElement | null => document.getElementById(id);
-  const pad = (n: number): string => String(n).padStart(2, '0');
-  const t = (): V6UiCopy => UI[state.locale];
+  const t = (): V6UiCopy => V6_UI[state.locale];
 
   const track = (name: string, params?: Record<string, string | number | boolean>) => {
     try {
       (window as TrackingWindow).trackSiteEvent?.(name, params || {});
     } catch {
-      // Analytics optional
+      // Analytics is optional and consent-gated.
     }
   };
 
   const homeBase = (loc?: Locale): string => ((loc || state.locale) === 'en' ? '/en/' : '/');
-  const chapterHref = (id: V6ChapterId): string => {
-    if (isHome) return id === 'intro' ? '#intro' : '#' + id;
-    return homeBase(state.locale) + (id === 'intro' ? '' : '#' + id);
-  };
+  const chapterHref = (id: V6ChapterId): string => (isHome ? '#' + id : homeBase(state.locale) + (id === 'intro' ? '' : '#' + id));
   const legalHref = (kind: LegalView): string => homeBase(state.locale) + kind + '/';
   const projectHref = (slug: string): string => homeBase(state.locale) + 'projects/' + slug + '/';
 
@@ -188,7 +133,7 @@ interface PaletteItem {
     try {
       window.localStorage.setItem(key, value);
     } catch {
-      // Private mode or blocked storage
+      // Private mode or blocked storage: the choice simply is not remembered.
     }
   }
 
@@ -240,46 +185,31 @@ interface PaletteItem {
     }
   }
 
-  // ------------------------------------------------------------------ rendering: overlays only (SSR header/footer stay intact)
+  // ------------------------------------------------------------------ menu (rendered into the native dialog)
 
-  function localeSeg(scope: string, extra?: string): string {
+  function localeSeg(): string {
     const u = t();
     return `
-      <div class="seg${extra || ''}" role="group" aria-label="${esc(u.controls.locale)}">
-        <button type="button" data-locale="de" data-focus-key="${scope}-de" lang="de"><span aria-hidden="true">DE</span><span class="sr-only">${esc(u.controls.localeDe)}</span></button>
-        <button type="button" data-locale="en" data-focus-key="${scope}-en" lang="en"><span aria-hidden="true">EN</span><span class="sr-only">${esc(u.controls.localeEn)}</span></button>
+      <div class="seg" role="group" aria-label="${esc(u.controls.locale)}">
+        <button type="button" data-locale="de" lang="de"><span aria-hidden="true">DE</span><span class="sr-only">${esc(u.controls.localeDe)}</span></button>
+        <button type="button" data-locale="en" lang="en"><span aria-hidden="true">EN</span><span class="sr-only">${esc(u.controls.localeEn)}</span></button>
       </div>`;
   }
 
-  const themeButton = (scope: string, extra?: string, verbose?: boolean): string =>
-    `<button type="button" class="tool${verbose ? '' : ' tool-icon'}${extra || ''}" data-action="theme" data-focus-key="${scope}-theme"${verbose ? ' data-verbose="true"' : ''}></button>`;
-
-  const motionButton = (scope: string, extra?: string): string =>
-    isHome ? `<button type="button" class="tool${extra || ''}" data-action="motion" data-focus-key="${scope}-motion"></button>` : '';
-
-  function profileLinks(): string {
-    const u = t();
-    const links: Array<[string, string]> = [
-      ['GitHub', D.site.social.github],
-      ['LinkedIn', D.site.social.linkedin],
-      ['Xing', D.site.social.xing],
-    ];
-    return links
-      .map(
-        ([label, href]) =>
-          `<li><a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}${icon('arrow-up-right')}<span class="sr-only">(${esc(u.palette.external)})</span></a></li>`,
-      )
-      .join('');
+  function readingSwitch(extraClass: string): string {
+    const r = t().reading;
+    return `
+      <div class="reading-switch${extraClass}" role="group" aria-label="${esc(r.label)}">
+        <button type="button" data-reading-set="full" aria-pressed="false">${esc(r.full)}</button>
+        <button type="button" data-reading-set="brief" aria-pressed="false">${esc(r.brief)}</button>
+      </div>`;
   }
 
   function renderMenu(): string {
     const u = t();
-    const chapters = UI.chapters
-      .map(
-        (id, index) =>
-          `<li><a href="${esc(chapterHref(id))}"><span class="num" aria-hidden="true">${pad(index + 1)}</span>${esc(u.chapters[id])}</a></li>`,
-      )
-      .join('');
+    const chapters = V6_CHAPTERS.map(
+      (id, i) => `<li><a href="${esc(chapterHref(id))}" data-menu-link><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${esc(u.chapters[id])}</span></a></li>`,
+    ).join('');
     const pages = LEGAL_VIEWS.map((name) => `<li><a href="${esc(legalHref(name))}">${esc(u.views[name])}</a></li>`).join('');
     return `
       <div class="menu-inner">
@@ -292,9 +222,10 @@ interface PaletteItem {
           <nav aria-label="${esc(u.nav.footer)}"><ul class="menu-list is-small">${pages}</ul></nav>
           <div class="menu-settings">
             <p class="label">${esc(u.controls.settings)}</p>
-            <div class="setting"><span>${esc(u.controls.locale)}</span>${localeSeg('menu', '')}</div>
-            <div class="setting">${themeButton('menu', '', true)}</div>
-            ${isHome ? `<div class="setting">${motionButton('menu', '')}</div>` : ''}
+            ${isHome ? `<div class="setting setting-stack"><span>${esc(u.reading.label)}</span>${readingSwitch('')}</div>` : ''}
+            <div class="setting"><span>${esc(u.controls.locale)}</span>${localeSeg()}</div>
+            <div class="setting"><button type="button" class="tool" data-action="theme" data-verbose="true"></button></div>
+            <div class="setting"><button type="button" class="tool" data-action="palette">${icon('search')}<span>${esc(u.controls.palette)}</span></button></div>
           </div>
         </div>
       </div>`;
@@ -302,62 +233,38 @@ interface PaletteItem {
 
   // ------------------------------------------------------------------ dialogs (native closedby="any" + fallback)
 
-  const dialogs: HTMLDialogElement[] = [dom.menu, dom.palette, dom.caseDialog].filter(
-    (el): el is HTMLDialogElement => Boolean(el),
-  );
-  const anyDialogOpen = (): boolean => dialogs.some((dialog) => dialog.open);
+  const dialogs: HTMLDialogElement[] = [dom.menu, dom.palette].filter((el): el is HTMLDialogElement => Boolean(el));
   const supportsClosedBy = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
-
-  function notifyDialogState() {
-    hooks.onDialogChange?.(anyDialogOpen(), Boolean(dom.caseDialog && dom.caseDialog.open));
-  }
 
   function openDialog(dialog: HTMLDialogElement | null) {
     if (!dialog || dialog.open) return;
     dialog.returnValue = '';
     dialog.showModal();
-    notifyDialogState();
   }
 
   function closeDialog(dialog: HTMLDialogElement | null) {
     if (!dialog || !dialog.open) return;
     dialog.close();
-    notifyDialogState();
   }
 
   dialogs.forEach((dialog) => {
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
-      notifyDialogState();
-      if (dialog === dom.caseDialog && document.activeElement === document.body) {
-        const trigger = $<HTMLElement>('[data-open-case]');
-        if (trigger) trigger.focus({ preventScroll: true });
-      }
     });
-
-    if (!supportsClosedBy) {
-      let backdropDown = false;
-      dialog.addEventListener('pointerdown', (event) => {
-        if (event.target !== dialog) {
-          backdropDown = false;
-          return;
-        }
-        const rect = dialog.getBoundingClientRect();
-        backdropDown =
-          event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-      });
-      dialog.addEventListener('pointerup', (event) => {
-        if (!backdropDown || event.target !== dialog) {
-          backdropDown = false;
-          return;
-        }
-        const rect = dialog.getBoundingClientRect();
-        const outside =
-          event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
-        backdropDown = false;
-        if (outside) closeDialog(dialog);
-      });
-    }
+    if (supportsClosedBy) return;
+    let backdropDown = false;
+    const outside = (event: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    dialog.addEventListener('pointerdown', (event) => {
+      backdropDown = event.target === dialog && outside(event);
+    });
+    dialog.addEventListener('pointerup', (event) => {
+      const close = backdropDown && event.target === dialog && outside(event);
+      backdropDown = false;
+      if (close) closeDialog(dialog);
+    });
   });
 
   // ------------------------------------------------------------------ command palette
@@ -368,10 +275,8 @@ interface PaletteItem {
     const add = (group: PaletteGroup, iconName: string, label: string, run: () => void, meta = '', keywords = '') =>
       items.push({ group, icon: iconName, label, run, meta, keywords });
 
-    const bgLabel = D.kind === 'home' ? D.background.label : D.backgroundLabel;
-
-    UI.chapters.forEach((id, index) =>
-      add('nav', 'arrow-right', pad(index + 1) + ' · ' + u.chapters[id], () => {
+    V6_CHAPTERS.forEach((id) =>
+      add('nav', 'arrow-right', u.chapters[id], () => {
         if (isHome && hooks.onNavigateChapter) hooks.onNavigateChapter(id);
         else window.location.assign(chapterHref(id));
       }),
@@ -379,7 +284,7 @@ interface PaletteItem {
     add(
       'nav',
       'heart-handshake',
-      bgLabel,
+      D.backgroundLabel,
       () => {
         if (isHome && hooks.onGotoBackground) hooks.onGotoBackground();
         else window.location.assign(homeBase(state.locale) + '#background');
@@ -402,15 +307,11 @@ interface PaletteItem {
     D.skillClusters.forEach((cluster, index) =>
       add(
         'domains',
-        UI.domains[index]?.icon || 'layers',
+        V6_DOMAINS[index]?.icon || 'layers',
         cluster.title,
         () => {
-          if (isHome && hooks.onSelectDomain && hooks.onNavigateChapter) {
-            hooks.onSelectDomain(index);
-            hooks.onNavigateChapter('system');
-          } else {
-            window.location.assign(homeBase(state.locale) + '#system');
-          }
+          if (isHome && hooks.onSelectDomain) hooks.onSelectDomain(index);
+          else window.location.assign(homeBase(state.locale) + '#system');
         },
         u.palette.openDomain,
         cluster.items.join(' '),
@@ -430,6 +331,17 @@ interface PaletteItem {
       ),
     );
 
+    if (isHome) {
+      const brief = state.reading === 'brief';
+      add(
+        'actions',
+        brief ? 'layers' : 'clock',
+        brief ? u.palette.toFull : u.palette.toBrief,
+        () => setReading(brief ? 'full' : 'brief'),
+        '',
+        'kurzfassung summary brief 2 minuten minutes recruiter vollansicht full',
+      );
+    }
     add('actions', state.theme === 'dark' ? 'sun' : 'moon', state.theme === 'dark' ? u.palette.toLight : u.palette.toDark, () =>
       setTheme(state.theme === 'dark' ? 'light' : 'dark'),
     );
@@ -441,31 +353,30 @@ interface PaletteItem {
       '',
       'deutsch english sprache language',
     );
-    if (isHome && D.kind === 'home') {
-      add(
-        'actions',
-        state.motion === 'full' ? 'leaf' : 'orbit',
-        state.motion === 'full' ? u.palette.toEco : u.palette.toLive,
-        () => hooks.onMotionToggle?.(state.motion === 'full' ? 'eco' : 'full'),
-        '',
-        'webgl eco motion animation',
-      );
+    if (isHome) {
       add(
         'actions',
         'printer',
-        D.cv.print,
+        D.printLabel,
         () => {
           track('view_cv', { link_text: 'print_cv' });
           window.print();
         },
         '',
-        'cv pdf lebenslauf resume',
+        'cv pdf lebenslauf resume drucken print',
       );
     }
     add('actions', 'lock', u.palette.cookies, () => window.dispatchEvent(new CustomEvent('v6:open-cookies')), '', 'cookie consent analytics datenschutz privacy');
-    add('actions', 'mail', u.palette.mail, () => {
-      window.location.href = 'mailto:' + D.site.email;
-    }, '', D.site.email);
+    add(
+      'actions',
+      'mail',
+      u.palette.mail,
+      () => {
+        window.location.href = 'mailto:' + D.site.email;
+      },
+      '',
+      D.site.email,
+    );
     add(
       'actions',
       'copy',
@@ -505,8 +416,7 @@ interface PaletteItem {
   function paintPalette() {
     const u = t();
     const list = byId('palette-list');
-    const input = byId('palette-input');
-    if (!list || !input) return;
+    if (!list) return;
     const groups: PaletteGroup[] = ['nav', 'cases', 'domains', 'stations', 'actions', 'profiles'];
     const rows = filterPalette();
     paletteItems = [];
@@ -602,12 +512,11 @@ interface PaletteItem {
     }
   }
 
-  // ------------------------------------------------------------------ theme, locale, non-intrusive locale hint
+  // ------------------------------------------------------------------ theme, reading mode, locale, locale hint
 
   function syncControls() {
     const u = t();
     const dark = state.theme === 'dark';
-    const live = state.motion === 'full';
     $$<HTMLElement>('button[data-locale]').forEach((button) =>
       button.setAttribute('aria-pressed', String(button.dataset.locale === state.locale)),
     );
@@ -622,22 +531,11 @@ interface PaletteItem {
         button.title = action;
       }
     });
-    $$<HTMLElement>('[data-action="motion"]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(live));
-      button.title = live ? u.controls.motionHelpOn : u.controls.motionHelpEco;
-      button.innerHTML =
-        icon(live ? 'orbit' : 'leaf') +
-        '<span class="tool-label">' +
-        esc(u.controls.motion) +
-        '</span><span class="tool-state">' +
-        esc(live ? u.controls.motionOn : u.controls.motionEco) +
-        '</span>';
-    });
+    $$<HTMLElement>('[data-reading-set]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.readingSet === state.reading)),
+    );
     const themeMeta = $('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute('content', dark ? '#06070a' : '#f7f5f0');
-    const schemeMeta = $('meta[name="color-scheme"]');
-    if (schemeMeta) schemeMeta.setAttribute('content', dark ? 'dark' : 'light');
-    if (isHome) hooks.onPaintTelemetry?.();
+    if (themeMeta) themeMeta.setAttribute('content', dark ? '#0a0d12' : '#eef1f4');
   }
 
   function setTheme(theme: V6Theme, options?: { fromStorage?: boolean; silent?: boolean }) {
@@ -646,23 +544,41 @@ interface PaletteItem {
     state.theme = theme;
     root.dataset.theme = theme;
     if (!opts.fromStorage) save(STORE.theme, theme);
-    if (state.motion === 'full') {
-      root.classList.add('theme-switching');
-      window.clearTimeout(themeSwitchTimer);
-      themeSwitchTimer = window.setTimeout(() => root.classList.remove('theme-switching'), 720);
-    }
-    hooks.onThemeChange?.(theme);
     syncControls();
+    hooks.onThemeChange?.(theme);
     if (!opts.silent) {
       announce(fmt(t().live.theme, { name: theme === 'dark' ? t().controls.themeDark : t().controls.themeLight }));
     }
+  }
+
+  /**
+   * Reading mode (home only): "full" shows everything, "brief" highlights contribution, result and impact
+   * and folds long secondary blocks. Not persisted: every visit starts in the full view.
+   */
+  function setReading(reading: V6Reading) {
+    if (!isHome || reading === state.reading) {
+      syncControls();
+      return;
+    }
+    const apply = () => {
+      state.reading = reading;
+      if (reading === 'brief') root.dataset.reading = 'brief';
+      else delete root.dataset.reading;
+      syncControls();
+      hooks.onReadingChange?.(reading);
+    };
+    const doc = document as Document & { startViewTransition?: (callback: () => void) => unknown };
+    if (typeof doc.startViewTransition === 'function' && !reducedMotion.matches) doc.startViewTransition(apply);
+    else apply();
+    announce(reading === 'brief' ? t().reading.announceBrief : t().reading.announceFull);
+    track('reading_mode', { mode: reading });
   }
 
   function setLocale(nextLocale: Locale) {
     save(STORE.locale, nextLocale);
     if (nextLocale === state.locale) return;
     const altUrl = root.dataset.altUrl || homeBase(nextLocale);
-    const hash = isHome && state.chapter !== 'intro' ? '#' + state.chapter : window.location.hash;
+    const hash = window.location.hash;
     window.location.assign(altUrl + (hash && !altUrl.includes('#') ? hash : ''));
   }
 
@@ -678,25 +594,22 @@ interface PaletteItem {
     const browserLanguage = (window.navigator.languages?.[0] || window.navigator.language || '').toLowerCase();
     if (!browserLanguage) return;
     const preferred: Locale = browserLanguage.startsWith('de') ? 'de' : 'en';
-    if (preferred !== state.locale) {
-      hint.hidden = false;
-    }
+    if (preferred !== state.locale) hint.hidden = false;
   }
 
-  function setProgress(progress: number) {
-    const value = Math.max(0, Math.min(1, progress || 0));
+  // ------------------------------------------------------------------ scroll progress, monograph ToC spy
+
+  let progressFrame = 0;
+  function paintProgress() {
+    progressFrame = 0;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const value = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
     if (dom.progress) dom.progress.style.setProperty('--p', value.toFixed(4));
-    const rail = $<HTMLElement>('[data-rail-progress]');
-    if (rail) rail.textContent = pad(Math.round(value * 100)) + ' %';
     if (dom.header) dom.header.classList.toggle('is-scrolled', window.scrollY > 12);
   }
-
-  // ------------------------------------------------------------------ subpage scroll & monograph ToC spy
-
-  function subpageScrollState() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    setProgress(max > 0 ? window.scrollY / max : 0);
-  }
+  const onScroll = () => {
+    if (!progressFrame) progressFrame = window.requestAnimationFrame(paintProgress);
+  };
 
   function initMonographSpy() {
     const tocLinks = $$<HTMLElement>('[data-monograph-toc]');
@@ -719,7 +632,7 @@ interface PaletteItem {
     setActive(sections[0].id);
   }
 
-  // ------------------------------------------------------------------ chrome hydrate (in-place, no header/footer innerHTML)
+  // ------------------------------------------------------------------ chrome hydrate (in place, header/footer stay SSR)
 
   function hydrateChrome() {
     const u = t();
@@ -728,7 +641,11 @@ interface PaletteItem {
     });
     const kbd = $<HTMLElement>('[data-palette-kbd]');
     if (kbd) kbd.textContent = IS_MAC ? '⌘ K' : 'Ctrl K';
-
+    // The SSR menu link jumps to the footer index; with JS it opens the dialog instead.
+    $$<HTMLElement>('a[data-action="menu"]').forEach((link) => {
+      link.setAttribute('role', 'button');
+      link.setAttribute('aria-haspopup', 'dialog');
+    });
     if (dom.menu) {
       dom.menu.setAttribute('aria-labelledby', 'menu-title');
       dom.menu.innerHTML = renderMenu();
@@ -765,11 +682,23 @@ interface PaletteItem {
       return;
     }
 
+    const menuLink = target.closest<HTMLAnchorElement>('a[data-action="menu"]');
+    if (menuLink && dom.menu) {
+      event.preventDefault();
+      openDialog(dom.menu);
+      return;
+    }
+
+    if (target.closest('[data-menu-link]')) {
+      closeDialog(dom.menu);
+      return;
+    }
+
     const localeLink = target.closest<HTMLAnchorElement>('a[data-locale]');
     if (localeLink) {
       const next = localeLink.dataset.locale === 'en' ? 'en' : 'de';
       save(STORE.locale, next);
-      if (isHome && next !== state.locale && state.chapter !== 'intro') {
+      if (next !== state.locale && window.location.hash) {
         event.preventDefault();
         setLocale(next);
       }
@@ -792,14 +721,14 @@ interface PaletteItem {
     if (!control) return;
     const data = control.dataset;
     if (data.locale === 'de' || data.locale === 'en') setLocale(data.locale);
+    else if (data.readingSet === 'full' || data.readingSet === 'brief') setReading(data.readingSet);
     else if (data.action === 'theme') setTheme(state.theme === 'dark' ? 'light' : 'dark');
-    else if (data.action === 'motion') hooks.onMotionToggle?.(state.motion === 'full' ? 'eco' : 'full');
     else if (data.action === 'palette') openPalette();
     else if (data.action === 'menu') openDialog(dom.menu);
     else if (data.action === 'cookies') window.dispatchEvent(new CustomEvent('v6:open-cookies'));
     else if (data.action === 'top') {
-      if (isHome && hooks.onScrollTop) hooks.onScrollTop();
-      else window.scrollTo({ top: 0, behavior: state.motion === 'full' && !reducedMotion.matches ? 'smooth' : 'auto' });
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      if (dom.main) dom.main.focus({ preventScroll: true });
     }
   });
 
@@ -818,76 +747,51 @@ interface PaletteItem {
       else openPalette();
       return;
     }
-    if (dom.palette && dom.palette.open) {
-      paletteKey(event);
-    }
+    if (dom.palette && dom.palette.open) paletteKey(event);
   });
 
-  // Cross-tab theme & motion sync
+  // Cross-tab theme sync
   window.addEventListener('storage', (event) => {
     if (event.key === STORE.theme && (event.newValue === 'light' || event.newValue === 'dark')) {
       setTheme(event.newValue, { fromStorage: true, silent: true });
-    } else if (event.key === STORE.motion && (event.newValue === 'full' || event.newValue === 'eco')) {
-      hooks.onMotionToggle?.(event.newValue, { fromStorage: true, silent: true });
     }
   });
 
   window.addEventListener('pagehide', (event) => {
     if (event.persisted) return;
     window.clearTimeout(copyTimer);
-    window.clearTimeout(themeSwitchTimer);
     if (monographObserver) {
       monographObserver.disconnect();
       monographObserver = null;
     }
-    if (!isHome) window.removeEventListener('scroll', subpageScrollState);
   });
 
   // ------------------------------------------------------------------ boot
 
   hydrateChrome();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  paintProgress();
 
   if (isHome && D.kind === 'home') {
-    const chrome: V6ChromeBridge = {
+    const bridge: V6ChromeBridge = {
       D,
-      root,
-      isHome,
-      query,
-      UI,
-      STORE,
+      locale: state.locale,
       reducedMotion,
-      wideQuery,
-      state,
-      dom,
       hooks,
-      $,
-      $$,
-      byId,
-      pad,
       t,
       track,
-      homeBase,
-      chapterHref,
-      legalHref,
-      projectHref,
       esc,
       fmt,
       icon,
-      save,
       announce,
-      profileLinks,
-      motionButton,
       copyText,
-      openDialog,
-      closeDialog,
-      anyDialogOpen,
-      syncControls,
-      setProgress,
+      getReading: () => state.reading,
+      setReading,
     };
     import('./v6-home')
-      .then(({ mountV6Home }) => mountV6Home(chrome))
+      .then(({ mountV6Home }) => mountV6Home(bridge))
       .catch((err) => {
-        console.error('Failed to mount V6 home runtime; keeping SSR fallback.', err);
+        console.error('Failed to mount the home enhancement layer; the server-rendered page stays usable.', err);
       });
   } else {
     initMonographSpy();
@@ -904,12 +808,8 @@ interface PaletteItem {
       if (!scope) return;
       $$('.is-lit', scope).forEach((node) => node.classList.remove('is-lit'));
       if (next) {
-        $$('[data-part="' + next + '"], [data-part-ref="' + next + '"]', scope).forEach((node) =>
-          node.classList.add('is-lit'),
-        );
+        $$('[data-part="' + next + '"], [data-part-ref="' + next + '"]', scope).forEach((node) => node.classList.add('is-lit'));
       }
     });
-    window.addEventListener('scroll', subpageScrollState, { passive: true });
-    subpageScrollState();
   }
 })();

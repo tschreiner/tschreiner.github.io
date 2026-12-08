@@ -1,9 +1,15 @@
 ---
+/*
+ * Leitstand home view. Every act is complete in the server-rendered HTML (hero, five domains,
+ * three case studies with all four phases, five stations, background, contact form, print CV).
+ * v6-home.ts only enhances this markup: tabs, the evidence canvas, filters and the form flow.
+ */
 import { ATTACHMENT_ACCEPT } from '@lib/contact-attachments';
 import { withLocalePath, type Locale } from '@lib/i18n';
 import { getV6Data, projectPath } from '@lib/v6-data';
 import { iconSvg } from '@lib/v6-icons';
-import { V6_UI } from '@lib/v6-ui';
+import { buildV6Model, techKeyOf } from '@lib/v6-model';
+import { V6_STEPS, V6_UI } from '@lib/v6-ui';
 
 interface Props {
   locale: Locale;
@@ -11,309 +17,805 @@ interface Props {
 
 const { locale } = Astro.props;
 const data = await getV6Data();
+const model = buildV6Model(data, locale);
 const u = V6_UI[locale];
 const home = data.home[locale];
 const system = data.system[locale];
-const clusters = data.skillClusters[locale];
 const work = data.work[locale];
 const career = data.career[locale];
+const background = data.background[locale];
+const cv = data.cv[locale];
 const contact = data.contact[locale];
+const labels = data.projectLabels[locale].sections;
 const privacyHref = withLocalePath(locale, '/datenschutz/');
+const jobTitle = data.site[locale].jobTitle;
 
-const NODE_LAYOUT = [
-  { x: -0.69, y: -0.39 },
-  { x: 0.63, y: -0.45 },
-  { x: 0.78, y: 0.24 },
-  { x: 0.04, y: 0.63 },
-  { x: -0.78, y: 0.27 },
-];
-const points = NODE_LAYOUT.map((node) => [50 + node.x * 42, 50 + node.y * 42]);
-const polygon = (count: number, radius: number, rotation: number) =>
-  Array.from({ length: count }, (_, index) => {
-    const angle = rotation + (index / count) * Math.PI * 2;
-    return `${(50 + Math.cos(angle) * radius).toFixed(2)},${(50 + Math.sin(angle) * radius).toFixed(2)}`;
-  }).join(' ');
-const arcPaths: Array<{ id: string; d: string }> = [];
-for (let a = 0; a < points.length; a += 1) {
-  for (let b = a + 1; b < points.length; b += 1) {
-    const mx = (points[a][0] + points[b][0]) / 2;
-    const my = (points[a][1] + points[b][1]) / 2;
-    const length = Math.hypot(mx - 50, my - 50) || 1;
-    const cx = mx + ((mx - 50) / length) * 9;
-    const cy = my + ((my - 50) / length) * 9;
-    arcPaths.push({
-      id: `${a}-${b}`,
-      d: `M${points[a][0].toFixed(2)} ${points[a][1].toFixed(2)} Q${cx.toFixed(2)} ${cy.toFixed(2)} ${points[b][0].toFixed(2)} ${points[b][1].toFixed(2)}`,
-    });
-  }
-}
 const pad = (n: number) => String(n).padStart(2, '0');
+const fmt = (template: string, vars: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (match, key: string) => (vars[key] != null ? String(vars[key]) : match));
+const techKey = (label: string) => techKeyOf(data.techAliases, label);
+const caseAnchor = (key: string) => `case-${key}`;
+const stationOf = (key: string) => data.experience.find((station) => station.key === key);
+const projectIndexOf = (key: string) => data.projects.findIndex((project) => project.key === key);
+
+const totalCases = data.projects.length;
+const totalStations = data.experience.length;
+const totalDomains = model.clusters.length;
+/** Brief mode keeps the two most recent stations in view and folds the older ones. */
+const BRIEF_STATIONS = 2;
+
+const today = new Date();
+const asOf = `${pad(today.getMonth() + 1)}.${today.getFullYear()}`;
+
+const FIELD_LIMITS = { name: 120, email: 180, organization: 160, subject: 180, message: 4000 } as const;
+type TextField = keyof typeof FIELD_LIMITS;
+const fields: Array<{
+  name: TextField;
+  label: string;
+  type?: 'text' | 'email';
+  autocomplete?: string;
+  inputmode?: 'email';
+  required: boolean;
+  area?: boolean;
+}> = [
+  { name: 'name', label: contact.name, autocomplete: 'name', required: true },
+  { name: 'email', label: contact.email, type: 'email', autocomplete: 'email', inputmode: 'email', required: true },
+  { name: 'organization', label: contact.organization, autocomplete: 'organization', required: false },
+  { name: 'subject', label: contact.subject, required: true },
+  { name: 'message', label: contact.message, required: true, area: true },
+];
+const fieldRows = [fields.slice(0, 2), fields.slice(2, 4)];
+const messageField = fields[4];
 ---
 
-<div class="view" data-view="home">
-  <!-- Act 01 (#intro) is rendered once in SSR and preserved across hydration (no hero DOM replacement / LCP reset) -->
-  <section class="chapter chapter-intro" id="intro" data-chapter="intro" aria-labelledby="intro-title">
-    <div class="wrap">
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-num">01</span><span>{data.site.name}</span></p>
-          <h1 class="hero-title" id="intro-title" data-chapter-title tabindex="-1">
-            {home.titleLines.map((line, lineIdx) => (
-              <>
-                <span class="line">
-                  {line.split(/\s+/).map((word, wordIdx, arr) => (
-                    <>
-                      <span class="w"><span class="wi">{word}</span></span>{wordIdx < arr.length - 1 ? ' ' : ''}
-                    </>
-                  ))}
-                </span>
-                {lineIdx < home.titleLines.length - 1 ? ' ' : ''}
-              </>
-            ))}
-          </h1>
-          <p class="hero-intro">{home.intro}</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" data-magnetic href="#work">
-              {home.work}
-              <Fragment set:html={iconSvg('arrow-right')} />
-            </a>
-            <a class="btn" data-magnetic href="#contact">{home.contact}</a>
-          </div>
+<div class="view view-home" data-view="home">
+  <!-- 01 Auftakt -->
+  <section class="act act-intro" id="intro" data-chapter="intro" aria-labelledby="intro-title">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="eb-n" aria-hidden="true">01</span><span>{jobTitle}</span><span class="eb-rule" aria-hidden="true"></span>
+        </p>
+        <h1 id="intro-title" tabindex="-1">
+          <span class="h-line">{home.titleLines[0]}</span>
+          {' '}
+          <span class="h-line h-accent">{home.titleLines[1]}</span>
+        </h1>
+        <p class="hero-seniority">{home.seniority}</p>
+        <p class="hero-intro" data-brief-key>{home.intro}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#work">{home.work}<Fragment set:html={iconSvg('arrow-right')} /></a>
+          <a class="btn" href="#contact">{home.contact}</a>
         </div>
-        <div class="hero-visual">
-          <div class="hero-gl" data-gl-anchor="intro" aria-hidden="true"></div>
-          <div class="hero-fallback" aria-hidden="true">
-            <svg class="lattice-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-              <ellipse class="l-hair" cx="50" cy="50" rx="45" ry="15" transform="rotate(-18 50 50)" />
-              <ellipse class="l-hair" cx="50" cy="50" rx="46" ry="11" transform="rotate(34 50 50)" />
-              <ellipse class="l-hair" cx="50" cy="50" rx="43" ry="30" transform="rotate(72 50 50)" />
-              <polygon class="l-hair" points={polygon(5, 31, -Math.PI / 2)} />
-              <polygon class="l-hair" points={polygon(10, 21, 0.2)} />
-              {arcPaths.map((arc) => (
-                <path class="l-arc" data-arc={arc.id} d={arc.d} />
-              ))}
-              <polygon class="l-core" points={polygon(6, 12, Math.PI / 6)} />
-              <polygon class="l-hair" points={polygon(3, 12, Math.PI / 6)} />
-              <polygon class="l-hair" points={polygon(3, 12, Math.PI / 6 + Math.PI)} />
-              {points.map((point, index) => (
-                <rect
-                  class="l-node"
-                  data-fnode={index}
-                  x={(point[0] - 1.6).toFixed(2)}
-                  y={(point[1] - 1.6).toFixed(2)}
-                  width="3.2"
-                  height="3.2"
-                  transform={`rotate(45 ${point[0].toFixed(2)} ${point[1].toFixed(2)})`}
-                />
-              ))}
-            </svg>
-          </div>
-          <figure class="hero-plate">
-            <div class="plate-frame">
-              <img
-                class="plate-img"
-                data-parallax
-                src={data.images.hero.src}
-                alt={home.portraitAlt}
-                width={data.images.hero.w}
-                height={data.images.hero.h}
-                decoding="async"
-                fetchpriority="high"
-              />
+        <div class="reading-switch hero-reading js-only" role="group" aria-label={u.reading.label}>
+          <span class="rs-label" aria-hidden="true"><Fragment set:html={iconSvg('clock')} />{u.reading.label}</span>
+          <button type="button" data-reading-set="full" aria-pressed="true">{u.reading.full}</button>
+          <button type="button" data-reading-set="brief" aria-pressed="false">{u.reading.brief}</button>
+        </div>
+        <dl class="readout">
+          {home.facts.map((fact) => (
+            <div class="ro-cell">
+              <dt>{fact.label}</dt>
+              <dd>{fact.values.join(' · ')}</dd>
             </div>
-            <figcaption class="plate-cap" data-mask-cap="hero"><span>01</span><span>{u.hero.plate}</span></figcaption>
-          </figure>
-        </div>
+          ))}
+        </dl>
       </div>
-      <dl class="hero-facts">
-        {home.facts.map((fact) => (
-          <div class="fact">
-            <dt class="label">{fact.label}</dt>
-            <dd>{fact.values.join(' · ')}</dd>
-          </div>
-        ))}
-      </dl>
-      <a class="scroll-cue" href="#system">
-        <Fragment set:html={iconSvg('arrow-down')} />
-        {u.hero.scroll}
-      </a>
+      <figure class="feed">
+        <div class="feed-frame">
+          <img
+            src={data.images.hero.src}
+            alt={home.portraitAlt}
+            width={data.images.hero.w}
+            height={data.images.hero.h}
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <span class="feed-corner tl" aria-hidden="true"></span><span class="feed-corner tr" aria-hidden="true"></span>
+          <span class="feed-corner bl" aria-hidden="true"></span><span class="feed-corner br" aria-hidden="true"></span>
+        </div>
+        <figcaption class="feed-cap">
+          <span class="cap-n" aria-hidden="true">CAM 01</span><span>{u.hero.plate}</span><span class="cap-end">{data.site.name}</span>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- Acts 02-05 SSR content for crawlers and No-JS browsers; upgraded in-place by v6-home.ts -->
-  <div data-home-dynamic>
-    <section class="chapter chapter-system" id="system" data-chapter="system" aria-labelledby="system-title">
-      <div class="wrap">
-        <header class="chapter-head">
-          <p class="eyebrow"><span class="eyebrow-num">02</span><span>{u.chapters.system}</span></p>
-          <h2 class="chapter-title" id="system-title" data-chapter-title tabindex="-1">{system.title}</h2>
-          <p class="lede">{system.lede}</p>
-        </header>
-        <ol class="leverage-list">
-          {clusters.map((cluster, index) => (
-            <li class="leverage-card">
-              <span class="label" aria-hidden="true">{pad(index + 1)}</span>
-              <h3>{cluster.title}</h3>
-              <p>{cluster.note}</p>
-              <ul class="chips">
-                {cluster.items.map((item) => (
-                  <li class="chip">{item}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-        <div class="leverage">
-          <div class="leverage-head">
-            <p class="label">{system.leverageLabel}</p>
-            <h3 class="leverage-title">{system.leverageTitle}</h3>
+  <!-- 02 System -->
+  <section class="act act-system" id="system" data-chapter="system" aria-labelledby="system-title">
+    <div class="wrap">
+      <header class="act-head">
+        <p class="eyebrow"><span class="eb-n" aria-hidden="true">02</span><span>{u.chapters.system}</span><span class="eb-rule" aria-hidden="true"></span></p>
+        <h2 id="system-title" tabindex="-1">{system.title}</h2>
+        <p class="lede">{system.lede}</p>
+      </header>
+
+      <div class="console">
+        <div class="panel topo js-only" data-brief-hide>
+          <div class="panel-bar">
+            <span class="pb-title"><span class="led" aria-hidden="true"></span>{u.system.topoTitle}</span>
+            <button type="button" class="mini-btn" data-topo-pause aria-pressed="false" hidden>
+              <Fragment set:html={iconSvg('pause')} /><span>{u.system.pause}</span>
+            </button>
           </div>
-          <ol class="leverage-list">
-            {data.leverage.map((entry, index) => {
-              const copy = entry[locale];
-              const project =
-                entry.proof.type === 'case' ? data.projects.find((p) => p.key === entry.proof.key) : undefined;
-              const station =
-                entry.proof.type === 'station' ? data.experience.find((s) => s.key === entry.proof.key) : undefined;
-              return (
-                <li class="leverage-card">
-                  <span class="label" aria-hidden="true">{pad(index + 1)}</span>
-                  <h4>{copy.title}</h4>
-                  <p>{copy.text}</p>
-                  {project && (
-                    <a class="proof-link" href={projectPath(locale, project.slug)}>
-                      <Fragment set:html={iconSvg('file-text')} />
-                      <span><span class="proof-kind">{u.system.proofCase}</span>{project[locale].title}</span>
-                      <Fragment set:html={iconSvg('arrow-right')} />
-                    </a>
-                  )}
-                  {station && (
-                    <a class="proof-link" href={`#station-${station.key}`}>
-                      <Fragment set:html={iconSvg('briefcase')} />
-                      <span><span class="proof-kind">{u.system.proofStation}</span>{station[locale].company}</span>
-                      <Fragment set:html={iconSvg('arrow-right')} />
-                    </a>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
+          <div class="topo-stage">
+            <canvas data-topo aria-hidden="true"></canvas>
+          </div>
+          <p class="topo-hint">{u.system.topoHint}</p>
+          <ul class="topo-legend" aria-label={u.system.legend}>
+            <li><span class="lg lg-dom" aria-hidden="true"></span>{u.system.legendDomain}</li>
+            <li><span class="lg lg-st" aria-hidden="true"></span>{u.system.legendStation}</li>
+            <li><span class="lg lg-case" aria-hidden="true"></span>{u.system.legendCase}</li>
+            <li><span class="lg lg-edge" aria-hidden="true"></span>{u.system.legendEdge}</li>
+          </ul>
+        </div>
+
+        <div class="panel domains" data-domains data-start={model.startDomain}>
+          <div class="dom-tabs js-only" role="tablist" aria-label={u.system.rail}>
+            {model.clusters.map((cluster) => (
+              <button
+                type="button"
+                role="tab"
+                class="dom-tab"
+                id={`dom-tab-${cluster.index}`}
+                data-dom-tab={cluster.index}
+                aria-controls={`domain-${cluster.id}`}
+                aria-selected={cluster.index === model.startDomain ? 'true' : 'false'}
+                tabindex={cluster.index === model.startDomain ? 0 : -1}
+              >
+                <span class="dom-n" aria-hidden="true">{pad(cluster.index + 1)}</span><span>{cluster.short}</span>
+              </button>
+            ))}
+          </div>
+          {model.clusters.map((cluster) => (
+            <section
+              class="dom-panel"
+              id={`domain-${cluster.id}`}
+              data-dom-panel={cluster.index}
+              aria-labelledby={`dom-h-${cluster.index}`}
+            >
+              <p class="label dom-pos">
+                <span class="acc">{pad(cluster.index + 1)}</span> / {pad(totalDomains)}
+              </p>
+              <h3 class="dom-title" id={`dom-h-${cluster.index}`}>{cluster.title}</h3>
+              <p class="dom-desc">{cluster.description}</p>
+              <div class="dom-note">
+                <h4 class="label">{u.system.note}</h4>
+                <p>{cluster.note}</p>
+              </div>
+              <div class="dom-block">
+                <h4 class="label">{u.system.topics}</h4>
+                <ul class="chips">
+                  {cluster.items.map((item) => <li class="chip">{item}</li>)}
+                </ul>
+              </div>
+              {cluster.stations.length > 0 && (
+                <div class="dom-block">
+                  <h4 class="label">{u.system.stations}</h4>
+                  <ul class="link-list">
+                    {cluster.stations.map((link) => {
+                      const station = stationOf(link.key);
+                      return station ? (
+                        <li>
+                          <a class="link-btn" href={`#station-${link.key}`} data-goto-station={link.key}>
+                            {station[locale].company} · {station[locale].role}
+                          </a>
+                          <span class="meta">{link.shared.join(' · ')}</span>
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                </div>
+              )}
+              {cluster.cases.length > 0 && (
+                <div class="dom-block">
+                  <h4 class="label">{u.system.cases}</h4>
+                  <ul class="link-list">
+                    {cluster.cases.map((link) => {
+                      const index = projectIndexOf(link.key);
+                      const project = data.projects[index];
+                      return project ? (
+                        <li>
+                          <a class="link-btn" href={`#${caseAnchor(link.key)}`} data-open-case={index}>
+                            {project[locale].title}
+                          </a>
+                          <span class="meta">{link.shared.join(' · ')}</span>
+                        </li>
+                      ) : null;
+                    })}
+                  </ul>
+                </div>
+              )}
+              <p class="muted">
+                {cluster.stations.length || cluster.cases.length ? u.system.derived : u.system.none}
+              </p>
+              {cluster.stations.length > 0 && (
+                <button type="button" class="btn btn-small js-only" data-trace-domain={cluster.index}>
+                  <Fragment set:html={iconSvg('route')} />{u.system.trace}
+                </button>
+              )}
+            </section>
+          ))}
         </div>
       </div>
-    </section>
 
-    <section class="chapter chapter-work" id="work" data-chapter="work" aria-labelledby="work-title-ssr">
-      <div class="wrap">
-        <header class="chapter-head">
-          <p class="eyebrow"><span class="eyebrow-num">03</span><span>{u.chapters.work}</span></p>
-          <h2 class="chapter-title" id="work-title-ssr">{work.title}</h2>
-          <p class="lede">{work.lede}</p>
-        </header>
-        <ol class="leverage-list">
+      <div class="leverage">
+        <div class="lev-head">
+          <p class="label">{system.leverageLabel}</p>
+          <h3>{system.leverageTitle}</h3>
+        </div>
+        <ol class="lev-list">
+          {data.leverage.map((entry, index) => {
+            const copy = entry[locale];
+            const projectIndex = entry.proof.type === 'case' ? projectIndexOf(entry.proof.key) : -1;
+            const project = projectIndex >= 0 ? data.projects[projectIndex] : undefined;
+            const station = entry.proof.type === 'station' ? stationOf(entry.proof.key) : undefined;
+            return (
+              <li class="lev panel" data-brief-key>
+                <span class="lev-n" aria-hidden="true">{pad(index + 1)}</span>
+                <h4>{copy.title}</h4>
+                <p>{copy.text}</p>
+                {project && (
+                  <a class="proof" href={`#${caseAnchor(project.key)}`} data-open-case={projectIndex}>
+                    <Fragment set:html={iconSvg('file-text')} />
+                    <span><span class="proof-k">{u.system.proofCase}</span>{project[locale].title}</span>
+                    <Fragment set:html={iconSvg('arrow-right')} />
+                  </a>
+                )}
+                {station && (
+                  <a class="proof" href={`#station-${station.key}`} data-goto-station={station.key}>
+                    <Fragment set:html={iconSvg('briefcase')} />
+                    <span><span class="proof-k">{u.system.proofStation}</span>{station[locale].company}</span>
+                    <Fragment set:html={iconSvg('arrow-right')} />
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Praxis -->
+  <section class="act act-work" id="work" data-chapter="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <header class="act-head">
+        <p class="eyebrow"><span class="eb-n" aria-hidden="true">03</span><span>{u.chapters.work}</span><span class="eb-rule" aria-hidden="true"></span></p>
+        <h2 id="work-title" tabindex="-1">{work.title}</h2>
+        <p class="lede">{work.lede}</p>
+      </header>
+
+      <div class="runbook" data-runbook>
+        <div class="rb-cases js-only" role="tablist" aria-label={u.work.choose} aria-orientation="vertical">
+          {data.projects.map((project, index) => (
+            <button
+              type="button"
+              role="tab"
+              class="rb-case"
+              id={`case-tab-${index}`}
+              data-case-tab={index}
+              aria-controls={caseAnchor(project.key)}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+            >
+              <span class="rb-n" aria-hidden="true">{pad(index + 1)}</span>
+              <span class="rb-t">
+                <span class="rb-title">{project[locale].title}</span>
+                <span class="rb-cat">{project[locale].category}</span>
+                <span class="rb-sum">{project[locale].description}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div class="rb-views">
           {data.projects.map((project, index) => {
             const p = project[locale];
             return (
-              <li class="leverage-card">
-                <span class="label">0{index + 1}</span>
-                <h3>{p.title}</h3>
-                <p>{p.description}</p>
-                <a class="proof-link" href={projectPath(locale, project.slug)}>{u.work.openPage}</a>
-              </li>
+              <article
+                class="panel rb-view"
+                id={caseAnchor(project.key)}
+                data-case={index}
+                data-brief-scope
+                aria-labelledby={`case-h-${index}`}
+                tabindex="-1"
+              >
+                <div class="panel-bar">
+                  <span class="pb-title"><span class="led" aria-hidden="true"></span>{p.category} · {p.status}</span>
+                  <span class="pb-meta">{fmt(u.work.caseOf, { n: pad(index + 1), total: pad(totalCases) })}</span>
+                </div>
+                <div class="rb-head">
+                  <h3 class="rb-h" id={`case-h-${index}`}>{p.title}</h3>
+                  <p class="rb-desc">{p.description}</p>
+                  <div class="rb-body" data-brief-secondary>
+                    {p.body.map((text) => <p>{text}</p>)}
+                  </div>
+                  <ul class="chips" aria-label={u.work.technologies}>
+                    {p.technologies.map((tech) => <li class="chip">{tech}</li>)}
+                  </ul>
+                </div>
+
+                <dl class="rb-brief" data-brief-only>
+                  <div>
+                    <dt>{u.work.contribution}</dt>
+                    <dd>{p.role}</dd>
+                  </div>
+                  <div>
+                    <dt>{labels.result.title}</dt>
+                    <dd>{p.result}</dd>
+                  </div>
+                  <div class="is-impact">
+                    <dt>{u.work.impact}</dt>
+                    <dd>{p.impact}</dd>
+                  </div>
+                </dl>
+
+                <div class="rb-stepbar js-only" data-brief-secondary>
+                  <div class="rb-steps" role="tablist" aria-label={u.work.sections}>
+                    {V6_STEPS.map((step, k) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        class="rb-step"
+                        id={`case-${index}-tab-${step}`}
+                        data-step-tab={k}
+                        aria-controls={`case-${index}-${step}`}
+                        aria-selected={k === 0 ? 'true' : 'false'}
+                        tabindex={k === 0 ? 0 : -1}
+                      >
+                        <span class="rb-sn" aria-hidden="true">{pad(k + 1)}</span><span>{u.work.steps[step]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" class="mini-btn rb-all" data-read-all aria-pressed="false">
+                    <Fragment set:html={iconSvg('book-open')} /><span>{u.work.readAll}</span>
+                  </button>
+                  <div class="rb-progress" aria-hidden="true"><span data-step-progress></span></div>
+                </div>
+
+                <div class="rb-phases" data-brief-secondary>
+                  <section class="rb-phase" id={`case-${index}-problem`} data-phase="problem" aria-labelledby={`case-${index}-h-problem`}>
+                    <h4 class="rb-phase-h" id={`case-${index}-h-problem`}><span class="rb-sn" aria-hidden="true">01</span>{u.work.steps.problem}</h4>
+                    <div class="rb-block"><h5 class="label">{labels.problem.title}</h5><p>{p.problem}</p></div>
+                    {p.context && <div class="rb-block"><h5 class="label">{labels.context.title}</h5><p>{p.context}</p></div>}
+                  </section>
+                  <section class="rb-phase" id={`case-${index}-approach`} data-phase="approach" aria-labelledby={`case-${index}-h-approach`}>
+                    <h4 class="rb-phase-h" id={`case-${index}-h-approach`}><span class="rb-sn" aria-hidden="true">02</span>{u.work.steps.approach}</h4>
+                    {p.role && <div class="rb-block is-key"><h5 class="label">{labels.role.title}</h5><p>{p.role}</p></div>}
+                    <div class="rb-block">
+                      <h5 class="label">{labels.approach.title}</h5>
+                      <ol class="num-list">{p.approach.map((text) => <li>{text}</li>)}</ol>
+                    </div>
+                  </section>
+                  <section class="rb-phase" id={`case-${index}-solution`} data-phase="solution" aria-labelledby={`case-${index}-h-solution`}>
+                    <h4 class="rb-phase-h" id={`case-${index}-h-solution`}><span class="rb-sn" aria-hidden="true">03</span>{u.work.steps.solution}</h4>
+                    <div class="rb-block"><h5 class="label">{labels.solution.title}</h5><p>{p.solution}</p></div>
+                    <div class="rb-block">
+                      <h5 class="label">{labels.constraints.title}</h5>
+                      <ul class="dash-list">{p.constraints.map((text) => <li>{text}</li>)}</ul>
+                    </div>
+                  </section>
+                  <section class="rb-phase" id={`case-${index}-result`} data-phase="result" aria-labelledby={`case-${index}-h-result`}>
+                    <h4 class="rb-phase-h" id={`case-${index}-h-result`}><span class="rb-sn" aria-hidden="true">04</span>{u.work.steps.result}</h4>
+                    <div class="rb-block is-key"><h5 class="label">{labels.result.title}</h5><p>{p.result}</p></div>
+                    {p.impact && (
+                      <div class="rb-block is-key"><h5 class="label">{u.work.impact}</h5><p class="impact">{p.impact}</p></div>
+                    )}
+                    <div class="rb-block">
+                      <h5 class="label">{labels.lessons.title}</h5>
+                      <ul class="dash-list">{p.lessons.map((text) => <li>{text}</li>)}</ul>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="rb-foot js-only" data-brief-secondary>
+                  <button type="button" class="btn btn-small" data-step-dir="-1">
+                    <Fragment set:html={iconSvg('arrow-left')} /><span>{u.work.prev}</span>
+                  </button>
+                  <p class="rb-pos" data-step-pos aria-live="polite"></p>
+                  <button type="button" class="btn btn-small btn-primary" data-step-dir="1">
+                    <span data-step-next-label>{u.work.next}</span><Fragment set:html={iconSvg('arrow-right')} />
+                  </button>
+                </div>
+
+                <button type="button" class="mini-btn brief-expand js-only" data-brief-expand aria-expanded="false">
+                  <Fragment set:html={iconSvg('chevron-down')} /><span>{u.reading.showAll}</span>
+                </button>
+
+                <div class="rb-end">
+                  {p.confidentialNote && (
+                    <p class="rb-conf">
+                      <Fragment set:html={iconSvg('lock')} />
+                      <span><strong>{u.work.confidential}:</strong> {p.confidentialNote}</span>
+                    </p>
+                  )}
+                  <a class="btn btn-small" href={projectPath(locale, project.slug)}>
+                    {u.work.openPage}<Fragment set:html={iconSvg('arrow-up-right')} />
+                  </a>
+                </div>
+              </article>
             );
           })}
-        </ol>
-      </div>
-    </section>
-
-    <section class="chapter chapter-career" id="career" data-chapter="career" aria-labelledby="career-title-ssr">
-      <div class="wrap">
-        <header class="chapter-head">
-          <p class="eyebrow"><span class="eyebrow-num">04</span><span>{u.chapters.career}</span></p>
-          <h2 class="chapter-title" id="career-title-ssr">{career.title}</h2>
-          <p class="lede">{career.lede}</p>
-        </header>
-        <ol class="station-list">
-          {data.experience.map((station) => {
-            const s = station[locale];
-            return (
-              <li class="station" id={`station-${station.key}`}>
-                <div class="station-side">
-                  <p class="station-period">{station.startDate} – {station.endDate ?? u.career.present}</p>
-                </div>
-                <div class="station-main">
-                  <h3 class="station-role">{s.role}</h3>
-                  <p class="station-company">{s.company} · {s.location}</p>
-                  <p class="station-summary">{s.summary}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </section>
-
-    <section class="chapter chapter-contact" id="contact" data-chapter="contact" aria-labelledby="contact-title-ssr">
-      <div class="wrap">
-        <header class="chapter-head">
-          <p class="eyebrow"><span class="eyebrow-num">05</span><span>{u.chapters.contact}</span></p>
-          <h2 class="chapter-title" id="contact-title-ssr">{contact.title}</h2>
-          <p class="lede">{contact.invitation}</p>
-        </header>
-        <div class="direct">
-          <div class="direct-block">
-            <p class="label">{contact.direct}</p>
-            <div class="direct-mail">
-              <a href={`mailto:${data.site.email}`}>{data.site.email}</a>
-            </div>
-          </div>
         </div>
-        <form class="form" action="/api/contact" method="post" enctype="multipart/form-data" aria-labelledby="compose-title-ssr">
-          <label class="form-honeypot" aria-hidden="true">
-            Website
-            <input type="text" name="website" tabindex="-1" autocomplete="off" />
-          </label>
-          <input type="hidden" name="locale" value={locale} />
-          <h3 class="form-title" id="compose-title-ssr">{u.contact.compose}</h3>
-          <div class="form-row">
-            <div class="field">
-              <label for="ssr-name"><span>{contact.name}</span><span class="req">{u.contact.required}</span></label>
-              <input id="ssr-name" name="name" type="text" autocomplete="name" maxlength="120" required />
-            </div>
-            <div class="field">
-              <label for="ssr-email"><span>{contact.email}</span><span class="req">{u.contact.required}</span></label>
-              <input id="ssr-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="180" required />
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Werdegang -->
+  <section class="act act-career" id="career" data-chapter="career" aria-labelledby="career-title">
+    <div class="wrap">
+      <header class="act-head">
+        <p class="eyebrow"><span class="eb-n" aria-hidden="true">04</span><span>{u.chapters.career}</span><span class="eb-rule" aria-hidden="true"></span></p>
+        <h2 id="career-title" tabindex="-1">{career.title}</h2>
+        <p class="lede">{career.lede}</p>
+      </header>
+
+      <div class="panel gantt" data-gantt data-brief-scope>
+        <div class="panel-bar">
+          <span class="pb-title"><span class="led" aria-hidden="true"></span>{fmt(u.career.timeline, { from: model.firstYear })}</span>
+          <span class="pb-meta">{fmt(u.career.count, { n: totalStations })}</span>
+        </div>
+        <div class="g-tools js-only" data-brief-secondary>
+          <div class="f-row">
+            <span class="f-l" aria-hidden="true">{u.career.domain}</span>
+            <div class="f-group" role="group" aria-label={u.career.domainFilter}>
+              <button type="button" class="f-chip" data-career-domain="-1" aria-pressed="true">{u.career.all}</button>
+              {model.clusters.map((cluster) => (
+                <button type="button" class="f-chip" data-career-domain={cluster.index} aria-pressed="false">{cluster.short}</button>
+              ))}
             </div>
           </div>
-          <div class="form-row">
-            <div class="field">
-              <label for="ssr-org"><span>{contact.organization}</span><span class="req">{u.contact.optional}</span></label>
-              <input id="ssr-org" name="organization" type="text" autocomplete="organization" maxlength="160" />
+          {model.recurringTech.length > 0 && (
+            <div class="f-row">
+              <span class="f-l" aria-hidden="true">{u.career.tech}</span>
+              <div class="f-group" role="group" aria-label={u.career.techFilter}>
+                {model.recurringTech.map((tech) => (
+                  <button type="button" class="f-chip f-tech" data-career-tech={tech.key} aria-pressed="false">{tech.label}</button>
+                ))}
+              </div>
             </div>
-            <div class="field">
-              <label for="ssr-subject"><span>{contact.subject}</span><span class="req">{u.contact.required}</span></label>
-              <input id="ssr-subject" name="subject" type="text" maxlength="180" required />
+          )}
+          <p class="g-status" role="status" data-career-status>{fmt(u.career.statusAll, { total: totalStations })}</p>
+        </div>
+        <div class="g-axis" aria-hidden="true">
+          <span class="g-axis-pad"></span>
+          <span class="g-axis-track">
+            {model.ticks.map((tick) => (
+              <span class:list={['g-tick', { 'is-odd': tick.odd }]} style={`--at:${tick.at.toFixed(2)}%`}><span>{tick.year}</span></span>
+            ))}
+          </span>
+          <span class="g-axis-end"></span>
+        </div>
+        <ol class="g-rows">
+          {data.experience.map((station, index) => {
+            const s = station[locale];
+            const geo = model.stations[index];
+            return (
+              <li
+                class:list={['g-row', { 'is-current': station.current }]}
+                id={`station-${station.key}`}
+                data-station={station.key}
+                data-brief-secondary={index >= BRIEF_STATIONS ? '' : undefined}
+                tabindex="-1"
+              >
+                <details class="g-item" open={station.current}>
+                  <summary class="g-head">
+                    <span class={`g-logo tone-${station.logo.tone}`}>
+                      <img
+                        src={`${data.images.logos}${station.logo.src}`}
+                        alt={station.logo.alt}
+                        width={station.logo.w}
+                        height={station.logo.h}
+                        style={`--ar:${(station.logo.w / station.logo.h).toFixed(3)}`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span class="g-meta">
+                      <span class="g-role">{s.role}</span>
+                      <span class="g-co">{s.company} <span class="g-loc">· {s.location}</span></span>
+                    </span>
+                    <span class="g-track" aria-hidden="true">
+                      {model.ticks.map((tick) => <span class="g-gl" style={`--at:${tick.at.toFixed(2)}%`}></span>)}
+                      <span class:list={['g-bar', { 'is-current': station.current }]} style={`--from:${geo.from.toFixed(2)}%;--span:${geo.span.toFixed(2)}%`}></span>
+                    </span>
+                    <span class="g-period">
+                      {geo.period}
+                      {station.current && <span class="g-now">{u.career.current}</span>}
+                    </span>
+                    <span class="g-chev" aria-hidden="true"><Fragment set:html={iconSvg('chevron-down')} /></span>
+                  </summary>
+                  <div class="g-detail">
+                    <p data-brief-key>{s.summary}</p>
+                    <h4 class="label">{u.career.highlights}</h4>
+                    <ul class="dash-list">{s.highlights.map((text) => <li>{text}</li>)}</ul>
+                    <ul class="chips" aria-label={u.work.technologies}>
+                      {s.technologies.map((tech) => <li class="chip" data-tech={techKey(tech)}>{tech}</li>)}
+                    </ul>
+                  </div>
+                </details>
+              </li>
+            );
+          })}
+        </ol>
+        <p class="muted g-note" data-brief-secondary>{u.career.note}</p>
+        <button type="button" class="mini-btn brief-expand js-only" data-brief-expand aria-expanded="false">
+          <Fragment set:html={iconSvg('chevron-down')} /><span>{u.reading.showAll}</span>
+        </button>
+      </div>
+
+      <div class="bg-grid" id="background" data-brief-scope tabindex="-1">
+        <article class="panel story" aria-labelledby="bg-title">
+          <div class="panel-bar"><span class="pb-title">{background.label}</span></div>
+          <div class="story-body">
+            <h3 id="bg-title">{background.title}</h3>
+            {background.story.map((text) => <p>{text}</p>)}
+            <div class="edu">
+              <div>
+                <h4 class="label">{cv.education}</h4>
+                <ul class="edu-list">
+                  {data.education[locale].map((entry) => (
+                    <li><span class="edu-date">{entry.date}</span><span>{entry.title}<span class="edu-inst">{entry.institution}</span></span></li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 class="label">{cv.languages}</h4>
+                <ul class="edu-list">
+                  {data.languages[locale].map((entry) => (
+                    <li><span class="edu-date">{entry.name}</span><span>{entry.level}</span></li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
-          <div class="field">
-            <label for="ssr-message"><span>{contact.message}</span><span class="req">{u.contact.required}</span></label>
-            <textarea id="ssr-message" name="message" rows="7" maxlength="4000" required></textarea>
+        </article>
+        <figure class="panel photo" data-brief-secondary>
+          <img
+            src={data.images.profile.src}
+            alt={background.portraitAlt}
+            width={data.images.profile.w}
+            height={data.images.profile.h}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="feed-cap"><span class="cap-n" aria-hidden="true">CAM 02</span><span>{background.portraitCaption}</span></figcaption>
+        </figure>
+        <article class="panel drk" aria-labelledby="drk-title" data-brief-secondary>
+          <figure class="drk-photo">
+            <img
+              src={data.images.drk.src}
+              alt={background.drkAlt}
+              width={data.images.drk.w}
+              height={data.images.drk.h}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <div class="drk-body">
+            <p class="label"><span class="drk-cross" aria-hidden="true"></span>{background.drkLabel}</p>
+            <h3 id="drk-title">{background.drkTitle}</h3>
+            {background.drk.map((text) => <p>{text}</p>)}
+            <dl class="drk-facts">
+              {background.drkFacts.map((fact) => (
+                <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>
+              ))}
+            </dl>
           </div>
-          <div class="field field-file">
-            <label for="ssr-attachments"><span>{u.contact.files}</span><span class="req">{u.contact.optional}</span></label>
-            <input id="ssr-attachments" type="file" name="attachments" multiple accept={ATTACHMENT_ACCEPT} />
-            <p class="field-hint">{u.contact.filesHint}</p>
+        </article>
+        <button type="button" class="mini-btn brief-expand js-only" data-brief-expand aria-expanded="false">
+          <Fragment set:html={iconSvg('chevron-down')} /><span>{u.reading.showAll}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Kontakt -->
+  <section class="act act-contact" id="contact" data-chapter="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <header class="act-head">
+        <p class="eyebrow"><span class="eb-n" aria-hidden="true">05</span><span>{u.chapters.contact}</span><span class="eb-rule" aria-hidden="true"></span></p>
+        <h2 id="contact-title" tabindex="-1">{contact.title}</h2>
+        <p class="lede">{contact.invitation}</p>
+      </header>
+
+      <div class="contact-grid">
+        <form
+          class="panel form"
+          action="/api/contact"
+          method="post"
+          enctype="multipart/form-data"
+          aria-labelledby="compose-title"
+          data-contact-form
+        >
+          <div class="panel-bar">
+            <span class="pb-title"><span class="led" aria-hidden="true"></span><span id="compose-title">{u.contact.compose}</span></span>
           </div>
-          <div class="field field-checkbox">
-            <label class="form-checkbox" for="ssr-privacy">
-              <input id="ssr-privacy" type="checkbox" name="privacy" value="accepted" required />
-              <span>{u.contact.privacy} <a href={privacyHref}>{contact.privacyLabel}</a></span>
+          <div class="form-body">
+            <label class="form-honeypot" aria-hidden="true">
+              Website
+              <input type="text" name="website" tabindex="-1" autocomplete="off" />
             </label>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary">{u.contact.submit}</button>
+            <input type="hidden" name="locale" value={locale} />
+            <div class="error-summary" role="alert" tabindex="-1" data-error-summary hidden></div>
+
+            <div class="topics js-only" role="group" aria-labelledby="topics-label">
+              <span class="label" id="topics-label">{contact.topicsLabel}</span>
+              {contact.topics.map((topic) => (
+                <button type="button" class="topic" data-topic={topic} aria-pressed="false">{topic}</button>
+              ))}
+            </div>
+
+            {fieldRows.map((row) => (
+              <div class="field-row">
+                {row.map((field) => (
+                  <div class="field" data-field={field.name}>
+                    <label for={`f-${field.name}`}>
+                      <span>{field.label}</span><span class="req">{field.required ? u.contact.required : u.contact.optional}</span>
+                    </label>
+                    <input
+                      id={`f-${field.name}`}
+                      name={field.name}
+                      type={field.type ?? 'text'}
+                      maxlength={FIELD_LIMITS[field.name]}
+                      required={field.required}
+                      aria-required={field.required ? 'true' : undefined}
+                      aria-invalid="false"
+                      autocomplete={field.autocomplete}
+                      inputmode={field.inputmode}
+                    />
+                    <p class="field-error" id={`err-${field.name}`} hidden></p>
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            <div class="field" data-field="message">
+              <label for="f-message">
+                <span>{messageField.label}</span><span class="req">{u.contact.required}</span>
+              </label>
+              <textarea
+                id="f-message"
+                name="message"
+                rows="7"
+                maxlength={FIELD_LIMITS.message}
+                required
+                aria-required="true"
+                aria-invalid="false"
+                aria-describedby="hint-message"></textarea>
+              <p class="field-hint" id="hint-message" data-counter>{fmt(u.contact.count, { n: 0, max: FIELD_LIMITS.message })}</p>
+              <p class="field-error" id="err-message" hidden></p>
+            </div>
+
+            <div class="field field-file" data-field="attachments">
+              <label for="f-attachments"><span>{u.contact.files}</span><span class="req">{u.contact.optional}</span></label>
+              <input
+                id="f-attachments"
+                type="file"
+                name="attachments"
+                multiple
+                accept={ATTACHMENT_ACCEPT}
+                aria-invalid="false"
+                aria-describedby="hint-attachments"
+                data-contact-attachments
+              />
+              <p class="field-hint" id="hint-attachments">{u.contact.filesHint}</p>
+              <div class="attachment-bar" data-attachment-bar hidden>
+                <ul class="attachment-list" data-attachment-list></ul>
+                <button type="button" class="mini-btn" data-action="clear-files">
+                  <Fragment set:html={iconSvg('x')} /><span>{u.contact.clearFiles}</span>
+                </button>
+              </div>
+              <p class="field-error" id="err-attachments" hidden></p>
+            </div>
+
+            <div class="field field-checkbox" data-field="privacy">
+              <label class="check" for="f-privacy">
+                <input id="f-privacy" type="checkbox" name="privacy" value="accepted" required aria-required="true" aria-invalid="false" />
+                <span>{u.contact.privacy} <a href={privacyHref}>{contact.privacyLabel}</a></span>
+              </label>
+              <p class="field-error" id="err-privacy" hidden></p>
+            </div>
+
+            <p class="form-status" data-contact-status role="status" aria-live="polite" tabindex="-1" hidden></p>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-contact-submit>
+                <Fragment set:html={iconSvg('send')} /><span data-submit-label>{u.contact.submit}</span>
+              </button>
+              <button type="button" class="btn js-only" data-action="copy-draft">
+                <Fragment set:html={iconSvg('copy')} /><span data-copy-label>{u.contact.copyText}</span>
+              </button>
+            </div>
+            <p class="form-note">
+              <Fragment set:html={iconSvg('lock')} />
+              <span>{u.contact.hint} <a href={privacyHref}>{contact.privacyLabel}</a></span>
+            </p>
           </div>
         </form>
+
+        <aside class="contact-side" aria-labelledby="direct-title">
+          <div class="panel ticket js-only">
+            <div class="panel-bar">
+              <span class="pb-title" id="draft-title">{u.contact.draft}</span>
+              <span class="pb-meta" data-draft-count aria-hidden="true"></span>
+            </div>
+            <dl class="tk-head">
+              <div><dt>{u.contact.to}</dt><dd>{data.site.name} &lt;{data.site.email}&gt;</dd></div>
+              <div><dt>{u.contact.from}</dt><dd class="is-empty" data-draft-from>{u.contact.draftSender}</dd></div>
+              <div><dt>{contact.subject}</dt><dd class="is-empty" data-draft-subject>{u.contact.draftSubject}</dd></div>
+              <div data-draft-files-row hidden><dt>{u.contact.attachmentsLabel}</dt><dd data-draft-files></dd></div>
+            </dl>
+            <pre class="tk-body is-empty" tabindex="0" role="region" aria-labelledby="draft-title" data-draft-body>{u.contact.draftEmpty}</pre>
+          </div>
+          <div class="panel direct">
+            <p class="label" id="direct-title">{contact.direct}</p>
+            <p class="direct-mail"><a href={`mailto:${data.site.email}`}>{data.site.email}</a></p>
+            <button type="button" class="btn btn-small js-only" data-action="copy-email">
+              <Fragment set:html={iconSvg('copy')} /><span data-copy-label>{contact.copyEmail}</span>
+            </button>
+            <p class="label">{contact.profiles}</p>
+            <ul class="profiles">
+              <li><a href={data.site.social.github} rel="me noopener" target="_blank">GitHub<span class="sr-only"> ({u.palette.external})</span></a></li>
+              <li><a href={data.site.social.linkedin} rel="me noopener" target="_blank">LinkedIn<span class="sr-only"> ({u.palette.external})</span></a></li>
+              <li><a href={data.site.social.xing} rel="me noopener" target="_blank">XING<span class="sr-only"> ({u.palette.external})</span></a></li>
+            </ul>
+          </div>
+        </aside>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <!-- A4 CV: only visible in print -->
+  <section class="print-sheet" aria-hidden="true">
+    <div class="ps-head">
+      <div>
+        <p class="ps-name">{data.site.name}</p>
+        <p class="ps-role">{jobTitle}</p>
+      </div>
+      <p class="ps-contact">
+        {data.site.email}<br />{data.site.domain}<br />{data.site.social.linkedin.replace(/^https:\/\/(www\.)?/, '')}
+      </p>
+    </div>
+    <div class="ps-section"><h2>{u.print.profile}</h2><p>{cv.profile}</p></div>
+    <div class="ps-section">
+      <h2>{cv.experienceTitle}</h2>
+      {data.experience.map((station, index) => {
+        const s = station[locale];
+        return (
+          <div class="ps-entry">
+            <p class="ps-period">{model.stations[index].period}</p>
+            <div>
+              <h3>{s.role}</h3>
+              <p class="ps-company">{s.company} · {s.location}</p>
+              <p>{s.summary}</p>
+              <ul>{s.highlights.map((text) => <li>{text}</li>)}</ul>
+              <p class="ps-tech">{s.technologies.join(' · ')}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+    <div class="ps-section">
+      <h2>{cv.technicalTitle}</h2>
+      <div class="ps-cols">
+        {model.clusters.map((cluster) => <div><h3>{cluster.title}</h3><p>{cluster.items.join(' · ')}</p></div>)}
+      </div>
+    </div>
+    <div class="ps-section">
+      <h2>{cv.education}</h2>
+      <div class="ps-cols">
+        {data.education[locale].map((entry) => <div><h3>{entry.title}</h3><p>{entry.institution} · {entry.date}</p></div>)}
+      </div>
+    </div>
+    <div class="ps-section">
+      <h2>{cv.languages}</h2>
+      <div class="ps-cols">
+        {data.languages[locale].map((entry) => <div><h3>{entry.name}</h3><p>{entry.level}</p></div>)}
+      </div>
+    </div>
+    <div class="ps-section"><h2>{cv.volunteering}</h2><p>{cv.volunteeringText}</p></div>
+    <p class="ps-foot">{u.print.asOf} {asOf} · {data.site.domain}</p>
+  </section>
 </div>
