@@ -3,11 +3,11 @@ import { alternateLocale, getLocaleFromPath, localeMeta, type Locale } from '@li
 import { getSite } from '@lib/site';
 import {
   canonicalUrl as toCanonicalUrl,
-  defaultSeoImage,
-  defaultSeoImageAlt,
   defaultSeoImageHeight,
   defaultSeoImageType,
   defaultSeoImageWidth,
+  getDefaultSeoImage,
+  getDefaultSeoImageAlt,
   imageUrl as toImageUrl,
   themeColor,
 } from '@lib/seo';
@@ -81,12 +81,8 @@ const site = getSite(locale);
 const metaTitle = trimToValue(props.title) ?? site.title;
 const metaDescription = trimToValue(props.description) ?? site.description;
 const canonicalUrl = toCanonicalUrl(trimToValue(props.canonical) ?? Astro.url.pathname);
-const imageUrl = toImageUrl(trimToValue(props.image) ?? defaultSeoImage);
-const fallbackImageAlt =
-  locale === 'en'
-    ? 'Social preview for Tedd Schreiner, DevOps Engineer for AWS Cloud, Automation and AI-assisted Software Engineering.'
-    : defaultSeoImageAlt;
-const safeImageAlt = trimToValue(props.imageAlt) ?? fallbackImageAlt;
+const imageUrl = toImageUrl(trimToValue(props.image) ?? getDefaultSeoImage(locale));
+const safeImageAlt = trimToValue(props.imageAlt) ?? getDefaultSeoImageAlt(locale);
 const alternateOgLocale = localeMeta[alternateLocale(locale)].ogLocale;
 const publishedTime = trimToValue(props.publishedTime);
 const modifiedTime = trimToValue(props.modifiedTime);
@@ -104,7 +100,9 @@ const structuredDataJson = structuredData.map(serializeJsonLd);
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content={themeColor} id="meta-theme-color" />
 <meta name="msapplication-TileColor" content={themeColor} />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="canonical" href={canonicalUrl} />

@@ -44,7 +44,7 @@ const copy =
         };
 ---
 
-<BaseLayout title={copy.title} description={copy.body} noindex={true} locale={locale} pageKind="subpage">
+<BaseLayout title={`${copy.title.replace(/\.$/, '')} · ${site.name}`} description={copy.body} noindex={true} locale={locale} pageKind="subpage">
   <div class="page-legal-main">
     <div class="legal-wrap">
       <div class="notfound-card">

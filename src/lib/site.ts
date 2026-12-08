@@ -21,15 +21,15 @@ const sharedSite = {
 
 const localizedSite = {
   de: {
-    title: 'Tedd Schreiner | DevOps Engineer für AWS Cloud, Automation & AI-assisted Software Engineering',
+    title: 'Tedd Schreiner · DevOps Engineer für AWS Cloud & Automation',
     description:
-      'Tedd Schreiner ist DevOps Engineer mit Fokus auf AWS Cloud, CI/CD, Kubernetes, Infrastrukturautomatisierung, Netzwerkautomatisierung, ITSM-Prozesse und AI-assisted Software Engineering.',
+      'DevOps Engineer für AWS Cloud, CI/CD, Infrastruktur- und Netzwerkautomatisierung sowie AI-assisted Software Engineering. Praxis, Werdegang und Kontakt.',
     jobTitle: 'DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering',
   },
   en: {
-    title: 'Tedd Schreiner | DevOps Engineer for AWS Cloud, Automation & AI-assisted Software Engineering',
+    title: 'Tedd Schreiner · DevOps Engineer for AWS Cloud & Automation',
     description:
-      'Tedd Schreiner is a DevOps Engineer focused on AWS Cloud, CI/CD, Kubernetes, infrastructure automation, network automation, ITSM workflows and AI-assisted software engineering.',
+      'DevOps Engineer focused on AWS Cloud, CI/CD, infrastructure & network automation, and AI-assisted software engineering. Case studies, career & contact.',
     jobTitle: 'DevOps Engineer for AWS Cloud, Automation and AI-assisted Software Engineering',
   },
 } as const satisfies Record<Locale, { title: string; description: string; jobTitle: string }>;
@@ -121,7 +121,7 @@ const localizedEducation = {
     {
       title: 'IHK-zertifizierter Fachinformatiker für Anwendungsentwicklung',
       institution: 'MyBOOM Internet GmbH',
-      date: '2012 - 2015',
+      date: '2012 – 2015',
     },
     {
       title: 'IHK-zertifizierter Ausbilder für Fachinformatiker Systemintegration',
@@ -133,7 +133,7 @@ const localizedEducation = {
     {
       title: 'Certified Specialist in Application Development',
       institution: 'MyBOOM Internet GmbH',
-      date: '2012 - 2015',
+      date: '2012 – 2015',
     },
     {
       title: 'Certified Trainer for IT Specialists in Systems Integration',

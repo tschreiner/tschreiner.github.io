@@ -142,6 +142,16 @@ img {
   height: auto;
 }
 
+/* <picture> only selects the source; the <img> keeps laying out as a direct child of its container.
+   <source> must not render either, or it becomes an empty grid item (extra gap) in grid containers. */
+picture {
+  display: contents;
+}
+
+picture > source {
+  display: none;
+}
+
 h1,
 h2,
 h3,
@@ -1613,6 +1623,8 @@ main:focus {
 .page-title {
   font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3.4rem);
   letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .page-title:focus {

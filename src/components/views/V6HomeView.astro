@@ -103,15 +103,18 @@ const messageField = fields[4];
       </div>
       <figure class="feed">
         <div class="feed-frame">
-          <img
-            src={data.images.hero.src}
-            alt={home.portraitAlt}
-            width={data.images.hero.w}
-            height={data.images.hero.h}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
+          <picture>
+            <source srcset={data.images.hero.webp} type="image/webp" />
+            <img
+              src={data.images.hero.src}
+              alt={home.portraitAlt}
+              width={data.images.hero.w}
+              height={data.images.hero.h}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
           <span class="feed-corner tl" aria-hidden="true"></span><span class="feed-corner tr" aria-hidden="true"></span>
           <span class="feed-corner bl" aria-hidden="true"></span><span class="feed-corner br" aria-hidden="true"></span>
         </div>
@@ -573,26 +576,32 @@ const messageField = fields[4];
           </div>
         </article>
         <figure class="panel photo" data-brief-secondary>
-          <img
-            src={data.images.profile.src}
-            alt={background.portraitAlt}
-            width={data.images.profile.w}
-            height={data.images.profile.h}
-            loading="lazy"
-            decoding="async"
-          />
+          <picture>
+            <source srcset={data.images.profile.webp} type="image/webp" />
+            <img
+              src={data.images.profile.src}
+              alt={background.portraitAlt}
+              width={data.images.profile.w}
+              height={data.images.profile.h}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
           <figcaption class="feed-cap"><span class="cap-n" aria-hidden="true">CAM 02</span><span>{background.portraitCaption}</span></figcaption>
         </figure>
         <article class="panel drk" aria-labelledby="drk-title" data-brief-secondary>
           <figure class="drk-photo">
-            <img
-              src={data.images.drk.src}
-              alt={background.drkAlt}
-              width={data.images.drk.w}
-              height={data.images.drk.h}
-              loading="lazy"
-              decoding="async"
-            />
+            <picture>
+              <source srcset={data.images.drk.webp} type="image/webp" />
+              <img
+                src={data.images.drk.src}
+                alt={background.drkAlt}
+                width={data.images.drk.w}
+                height={data.images.drk.h}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
           </figure>
           <div class="drk-body">
             <p class="label"><span class="drk-cross" aria-hidden="true"></span>{background.drkLabel}</p>

@@ -63,6 +63,9 @@ npm run preview
 ## Assets, SEO & Deployment
 
 - Das Hero- und Social-Preview-Bild ist `/images/tedd-schreiner-hero.jpg`; OG-Preview via `npm run generate:og` (`public/images/social-preview.jpg`).
+- OG-Preview gibt es je Sprache (`social-preview.jpg` DE, `social-preview-en.jpg` EN); `npm run check:og` prüft beide. librsvg rendert nur installierte Systemschriften, daher Font-Stacks mit Linux-Fallbacks und Breitenreserve beibehalten.
+- Favicon-Quelle ist `public/favicon.svg`; `npm run generate:icons` rendert daraus `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` und `favicon.ico`.
+- Fotos werden als WebP (`<picture>` mit JPG-Fallback) ausgeliefert; nach Änderung eines Original-JPGs `npm run optimize:images` ausführen.
 - Canonical URLs zeigen auf `https://teddschreiner.de`; keine `hreflang`-Links auf `noindex`-Seiten und kein automatischer Sprach-Redirect.
 - `public/_headers` setzt Security-Header und schützt Preview-/Branch-Deployments (`*.pages.dev`) per `X-Robots-Tag: noindex, nofollow`.
 - `public/_redirects` hält Legacy-Routen per 301 dauerhaft erreichbar; Domain-/HTTPS-Weiterleitungen liegen in Cloudflare.

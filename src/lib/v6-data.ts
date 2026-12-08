@@ -78,9 +78,9 @@ const STATIC_COPY = {
     almalinux: 'linux',
   },
   images: {
-    hero: { src: '/images/tedd-schreiner-hero.jpg', w: 1600, h: 1600 },
-    profile: { src: '/images/profile.jpg', w: 1200, h: 1223 },
-    drk: { src: '/images/drk-engagement.jpg', w: 1122, h: 1402 },
+    hero: { src: '/images/tedd-schreiner-hero.jpg', webp: '/images/tedd-schreiner-hero.webp', w: 1600, h: 1600 },
+    profile: { src: '/images/profile.jpg', webp: '/images/profile.webp', w: 1200, h: 1223 },
+    drk: { src: '/images/drk-engagement.jpg', webp: '/images/drk-engagement.webp', w: 1122, h: 1402 },
     logos: '/images/logos/',
   },
   skillClusters: {

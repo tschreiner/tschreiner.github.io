@@ -47,7 +47,34 @@ export function withLocalePath(locale: Locale, pathname: string) {
   return `/en${normalizedPath}`;
 }
 
+// Routes whose slug differs per locale. Keys are locale-neutral identifiers.
+const localizedRoutes: Record<string, Record<Locale, string>> = {
+  contactSent: { de: '/kontakt/gesendet/', en: '/en/contact/sent/' },
+  contactError: { de: '/kontakt/fehler/', en: '/en/contact/error/' },
+};
+
+const withTrailingSlash = (pathname: string) => (pathname.endsWith('/') ? pathname : `${pathname}/`);
+
+function findLocalizedRoute(pathname: string) {
+  const normalizedPath = withTrailingSlash(pathname);
+  return Object.values(localizedRoutes).find((paths) => locales.some((locale) => paths[locale] === normalizedPath));
+}
+
+// 404 pages have no counterpart in the other language, so switching leads to that language's home page.
+function isNotFoundPath(pathname: string) {
+  return /^(\/en)?\/404(\.html|\/)?$/.test(pathname);
+}
+
 export function switchLocalePath(pathname: string, locale: Locale) {
+  if (isNotFoundPath(pathname)) {
+    return withLocalePath(locale, '/');
+  }
+
+  const localizedRoute = findLocalizedRoute(pathname);
+  if (localizedRoute) {
+    return localizedRoute[locale];
+  }
+
   return withLocalePath(locale, stripLocaleFromPath(pathname));
 }
 

@@ -11,6 +11,7 @@
 /blog/* / 301
 /mentoring / 301
 /mentoring/ / 301
+/rss.xml / 301
 
 /en/about /en/#system 301
 /en/about/ /en/#system 301
@@ -25,3 +26,4 @@
 /en/blog/* /en/ 301
 /en/mentoring /en/ 301
 /en/mentoring/ /en/ 301
+/en/rss.xml /en/ 301

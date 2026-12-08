@@ -61,7 +61,10 @@ import { site } from '@lib/site';
 
   <h2>Cookies und lokale Speicherung</h2>
   <p>
-    Diese Website speichert technisch notwendige lokale Einstellungen, insbesondere Ihre Cookie-Auswahl. Wenn Sie
+    Diese Website speichert technisch notwendige lokale Einstellungen, insbesondere Ihre Cookie-Auswahl. Daneben
+    werden Darstellungseinstellungen lokal in Ihrem Browser gespeichert: das gewählte Farbschema und die Sprachwahl
+    im <code>localStorage</code> sowie das Ausblenden des Sprachhinweises für die laufende Sitzung im
+    <code>sessionStorage</code>. Wenn Sie
     Statistik-Cookies ablehnen, wird Google Analytics nicht geladen und es werden keine Analytics-Cookies gesetzt.
     Wenn Sie Statistik-Cookies akzeptieren, kann Google Analytics Cookies wie <code>_ga</code> setzen, um wiederkehrende
     Besuche und Interaktionen statistisch auszuwerten.
@@ -76,13 +79,15 @@ import { site } from '@lib/site';
   <p>
     Google Analytics wird mit Consent Mode eingesetzt. Vor Ihrer Einwilligung ist die Analytics-Speicherung deaktiviert,
     das Google-Analytics-Skript wird nicht geladen und es werden keine Analytics-Events gesendet. Nach Ihrer Einwilligung
-    werden insbesondere Seitenaufrufe und ausgewählte Interaktionen erfasst, zum Beispiel Klicks auf Projekt-, Blog-,
+    werden insbesondere Seitenaufrufe und ausgewählte Interaktionen erfasst, zum Beispiel Klicks auf Projekt-,
     Kontakt-, Social- und E-Mail-Links sowie erfolgreiche Kontaktformular-Anfragen.
   </p>
   <p>
     Die Verarbeitung erfolgt auf Grundlage Ihrer Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO. Sie können Ihre Auswahl
     jederzeit über die Schaltfläche „Cookie-Einstellungen“ im Fußbereich der Seite oder über die Befehlspalette ändern oder widerrufen. Beim
-    Widerruf werden lokal erreichbare Google-Analytics-Cookies gelöscht und keine weiteren Analytics-Events gesendet.
+    Widerruf wird die Google-Analytics-Messung für diese Mess-ID über den Opt-out-Schalter deaktiviert, lokal
+    erreichbare Google-Analytics-Cookies werden gelöscht, eigene Tracking-Aufrufe werden gestoppt und Google Analytics
+    wird bei nachfolgenden Seitenaufrufen nicht mehr geladen.
   </p>
 
   <h2>Empfänger personenbezogener Daten</h2>
@@ -117,7 +122,7 @@ import { site } from '@lib/site';
   </p>
 
   <h2>Stand</h2>
-  <p>Juli 2026</p>
+  <p>Dezember 2026</p>
 
   <h2>Hinweis</h2>
   <p>

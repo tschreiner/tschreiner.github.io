@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { withLocalePath, type Locale } from '@lib/i18n';
+import { getSite } from '@lib/site';
 import { iconSvg } from '@lib/v6-icons';
 import { V6_UI } from '@lib/v6-ui';
 
@@ -14,10 +15,11 @@ interface Props {
 
 const { locale, eyebrow, title, description, noindex = true } = Astro.props;
 const u = V6_UI[locale];
+const site = getSite(locale);
 const backHref = withLocalePath(locale, '/');
 ---
 
-<BaseLayout title={title} description={description} noindex={noindex} locale={locale} pageKind="subpage">
+<BaseLayout title={`${title} · ${site.name}`} description={description} noindex={noindex} locale={locale} pageKind="subpage">
   <div class="page-legal-main">
     <div class="legal-wrap">
       <a class="page-monograph-back" href={backHref}>

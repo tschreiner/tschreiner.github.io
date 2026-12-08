@@ -66,6 +66,7 @@ const copy =
 
 <script is:inline define:vars={{ googleAnalyticsId }}>
   const consentKey = 'ts_cookie_consent_v1';
+  const gaDisableKey = `ga-disable-${googleAnalyticsId}`;
   const gaCookieNames = ['_ga', `_ga_${googleAnalyticsId.replace('G-', '')}`];
 
   const consentBanner = document.querySelector('[data-cookie-consent]');
@@ -148,6 +149,7 @@ const copy =
 
   const applyConsent = (state) => {
     const analytics = Boolean(state?.analytics);
+    trackingWindow[gaDisableKey] = !analytics;
     updateConsentMode(analytics);
 
     if (analytics) {
