@@ -211,9 +211,9 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* WCAG 2.4.11 Focus Not Obscured: keep focused controls clear of fixed header */
+/* WCAG 2.4.11 Focus Not Obscured: html already sets scroll-padding-top for the fixed header. */
 :focus {
-  scroll-margin-top: calc(var(--header-h) + 20px);
+  scroll-margin-top: 8px;
   scroll-margin-bottom: 24px;
 }
 
@@ -2181,7 +2181,7 @@ main:focus {
 }
 
 .reader .case-section {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 8px;
 }
 
 .reader .case-section:focus {
@@ -3289,14 +3289,18 @@ html[data-reading='brief'] .lev[data-brief-key] {
 /* ------------------------------------------------------------------ acts */
 
 .act {
+  --act-pad: clamp(72px, 10vw, 128px);
   position: relative;
-  padding-block: clamp(72px, 10vw, 128px);
+  padding-block: var(--act-pad);
   border-top: 1px solid var(--line);
+  /* Land chapter headings at ~44px below the sticky header (matching Hero eyebrow), not 144px. */
+  scroll-margin-top: calc(28px - var(--act-pad));
 }
 
 .act-intro {
   padding-block: clamp(20px, 3.5vw, 44px) clamp(56px, 8vw, 96px);
   border-top: 0;
+  scroll-margin-top: 0;
 }
 
 .act-head {
@@ -3898,7 +3902,7 @@ html:not(.js) .runbook {
 }
 
 .rb-view {
-  scroll-margin-top: calc(var(--header-h) + 20px);
+  scroll-margin-top: 8px;
 }
 
 .rb-view:focus {
@@ -4247,7 +4251,7 @@ html.js .rb-view:not(.is-all) .rb-phase-h {
 
 .g-row {
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: calc(var(--header-h) + 20px);
+  scroll-margin-top: 8px;
 }
 
 .g-row:focus {
@@ -4432,7 +4436,7 @@ html.js .rb-view:not(.is-all) .rb-phase-h {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 20px;
   margin-top: clamp(40px, 6vw, 72px);
-  scroll-margin-top: calc(var(--header-h) + 20px);
+  scroll-margin-top: 8px;
 }
 
 .bg-grid:focus {
