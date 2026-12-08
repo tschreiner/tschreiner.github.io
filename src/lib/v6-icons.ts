@@ -76,5 +76,5 @@ export const V6_ICONS: Record<string, string> = {
 
 export function iconSvg(name: string, extraClass = ''): string {
   const body = V6_ICONS[name] || '';
-  return `<svg class="icon${extraClass ? ' ' + extraClass : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  return `<svg class="icon${extraClass ? ' ' + extraClass : ''}" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
 }

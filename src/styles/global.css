@@ -103,6 +103,12 @@ html {
   scroll-padding-top: calc(var(--header-h) + 16px);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Pure-CSS modal scroll containment without removing the root scrollbar (prevents CLS) */
 dialog:modal {
   overscroll-behavior: contain;
@@ -290,9 +296,10 @@ button:disabled {
 .progress-bar {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--brass), var(--blue));
+  background: var(--acc);
   transform: scaleX(var(--p, 0));
   transform-origin: 0 50%;
+  transition: transform 0.12s linear;
 }
 
 /* ------------------------------------------------------------------ type helpers */
@@ -645,6 +652,11 @@ button.chip[aria-pressed='true'] {
   color: var(--acc);
   font: 700 0.8rem/1 var(--font-mono);
   letter-spacing: 0.04em;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+}
+
+.brand:hover .brand-mark {
+  background: var(--acc-wash);
 }
 
 .brand-text {
@@ -772,13 +784,14 @@ button.chip[aria-pressed='true'] {
 @media (min-width: 1400px) {
   .bar-reading {
     display: inline-flex;
-    transition: opacity 0.2s, visibility 0.2s;
+    transition: opacity 0.24s var(--ease-out), transform 0.24s var(--ease-out), visibility 0.24s;
   }
 
   /* Keep one reading switch in the initial hero viewport; reveal the header switch from Act 02 onwards without CLS. */
   html[data-chapter='intro'] .bar-reading {
     visibility: hidden;
     opacity: 0;
+    transform: translateY(-4px);
     pointer-events: none;
   }
 }
@@ -2842,6 +2855,11 @@ main:focus {
   .cookie-settings-button {
     display: none !important;
   }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* ================================================================== Leitstand: home acts */
@@ -3490,39 +3508,85 @@ html[data-reading='brief'] .lev[data-brief-key] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .hero-copy > .eyebrow,
   .hero .h-line,
+  .hero-seniority,
   .hero-intro,
   .hero-actions,
+  .hero-reading,
   .readout,
   .feed {
-    animation: ls-rise 0.9s var(--ease-out) both;
+    animation: ls-rise 0.68s var(--ease-out) both;
+  }
+
+  .hero .h-line:first-child {
+    animation-delay: 0.04s;
   }
 
   .hero .h-line + .h-line {
-    animation-delay: 0.08s;
+    animation-delay: 0.1s;
+  }
+
+  .hero-seniority {
+    animation-delay: 0.15s;
   }
 
   .hero-intro {
-    animation-delay: 0.16s;
+    animation-delay: 0.2s;
   }
 
   .hero-actions {
-    animation-delay: 0.22s;
+    animation-delay: 0.25s;
+  }
+
+  .hero-reading {
+    animation-delay: 0.3s;
   }
 
   .readout {
-    animation-delay: 0.28s;
+    animation-delay: 0.34s;
   }
 
   .feed {
     animation-delay: 0.12s;
+  }
+
+  .feed-corner.tl {
+    --cx: -5px;
+    --cy: -5px;
+    animation: ls-corner-lock 0.6s var(--ease-out) 0.2s both;
+  }
+
+  .feed-corner.tr {
+    --cx: 5px;
+    --cy: -5px;
+    animation: ls-corner-lock 0.6s var(--ease-out) 0.2s both;
+  }
+
+  .feed-corner.bl {
+    --cx: -5px;
+    --cy: 5px;
+    animation: ls-corner-lock 0.6s var(--ease-out) 0.2s both;
+  }
+
+  .feed-corner.br {
+    --cx: 5px;
+    --cy: 5px;
+    animation: ls-corner-lock 0.6s var(--ease-out) 0.2s both;
   }
 }
 
 @keyframes ls-rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(12px);
+  }
+}
+
+@keyframes ls-corner-lock {
+  from {
+    opacity: 0;
+    transform: translate(var(--cx, 0), var(--cy, 0));
   }
 }
 
@@ -5031,6 +5095,192 @@ html.js .rb-view:not(.is-all) .rb-phase-h {
   }
 }
 
+/* ------------------------------------------------------------------ subtle Leitstand motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Progressive-enhancement scroll reveals (No-JS and already-visible sections stay opaque). */
+  html.js.has-reveal [data-reveal='wait'] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  html.js.has-reveal [data-reveal='in'] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.62s var(--ease-out) var(--reveal-d, 0ms),
+      transform 0.68s var(--ease-out) var(--reveal-d, 0ms);
+  }
+
+  /* Eyebrow hairline draws cleanly left-to-right when an act enters view. */
+  html.js.has-reveal .act-head[data-reveal='wait'] .eb-rule {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  html.js.has-reveal .act-head[data-reveal='in'] .eb-rule {
+    transform: scaleX(1);
+    transform-origin: left;
+    transition: transform 0.72s var(--ease-out) 0.12s;
+  }
+
+  /* Career Gantt bars sweep cleanly from left on first reveal. */
+  html.js.has-reveal .gantt[data-reveal='wait'] .g-bar {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  html.js.has-reveal .gantt[data-reveal='in'] .g-bar {
+    transform: scaleX(1);
+    transform-origin: left;
+    transition:
+      transform 0.68s var(--ease-out) var(--bar-d, 0.08s),
+      background-color 0.25s var(--ease-out);
+  }
+
+  html.js.has-reveal .gantt[data-reveal='in'] .g-row:nth-child(2) .g-bar {
+    --bar-d: 0.14s;
+  }
+
+  html.js.has-reveal .gantt[data-reveal='in'] .g-row:nth-child(3) .g-bar {
+    --bar-d: 0.2s;
+  }
+
+  html.js.has-reveal .gantt[data-reveal='in'] .g-row:nth-child(4) .g-bar {
+    --bar-d: 0.26s;
+  }
+
+  html.js.has-reveal .gantt[data-reveal='in'] .g-row:nth-child(5) .g-bar {
+    --bar-d: 0.32s;
+  }
+
+  /* Crisp panel & disclosure transitions on domain, case, phase and career switches. */
+  html.js .dom-panel:not([hidden]),
+  html.js .rb-view:not([hidden]),
+  html.js .rb-view:not(.is-all) .rb-phase:not([hidden]) {
+    animation: ls-panel-in 0.26s var(--ease-out) both;
+  }
+
+  .g-item[open] .g-detail {
+    animation: ls-detail-in 0.24s var(--ease-out) both;
+  }
+
+  /* Calm control-room status LED pulse (pauses when topology motion is paused). */
+  .led {
+    animation: ls-led 3.8s ease-in-out infinite;
+  }
+
+  .panel-bar:has([data-topo-pause][aria-pressed='true']) .led {
+    animation: none;
+  }
+
+  /* View-Transition timing for reading-mode switch. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.22s;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* Tactile mechanical press on controls. */
+  :is(.btn, .f-chip, .dom-tab, .rb-step, .mini-btn, .tool):not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  /* Hover-only icon glides and frame-corner focus response (avoids sticky hover on touch screens). */
+  @media (hover: hover) {
+    .icon[data-icon='arrow-right'],
+    .icon[data-icon='arrow-left'],
+    .icon[data-icon='arrow-up'],
+    .icon[data-icon='arrow-up-right'],
+    .icon[data-icon='chevron-right'],
+    [data-action='theme'] .icon {
+      transition: transform 0.22s var(--ease-out);
+    }
+
+    :is(a, button):not(:disabled):hover > .icon[data-icon='arrow-right'],
+    :is(a, button):not(:disabled):hover > .icon[data-icon='chevron-right'] {
+      transform: translateX(3px);
+    }
+
+    :is(a, button):not(:disabled):hover > .icon[data-icon='arrow-left'] {
+      transform: translateX(-3px);
+    }
+
+    :is(a, button):not(:disabled):hover > .icon[data-icon='arrow-up'] {
+      transform: translateY(-3px);
+    }
+
+    :is(a, button):not(:disabled):hover > .icon[data-icon='arrow-up-right'] {
+      transform: translate(2px, -2px);
+    }
+
+    [data-action='theme']:hover .icon {
+      transform: rotate(22deg);
+    }
+
+    .view-home .panel::before,
+    .view-home .panel::after,
+    .feed-corner {
+      transition: width 0.24s var(--ease-out), height 0.24s var(--ease-out);
+    }
+
+    .view-home .panel:hover::before,
+    .view-home .panel:hover::after {
+      width: 14px;
+      height: 14px;
+    }
+
+    .feed-frame:hover .feed-corner {
+      width: 26px;
+      height: 26px;
+    }
+  }
+}
+
+/* Smooth surface & border transitions on interactive controls and filterable rows. */
+.dom-tab,
+.f-chip,
+.rb-case,
+.rb-step,
+.mini-btn,
+.proof,
+.seg a,
+.seg button,
+.g-head,
+.g-bar,
+.g-role,
+.link-btn {
+  transition:
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
+}
+
+@keyframes ls-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ls-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes ls-led {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 18%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--ok) 30%, transparent);
+  }
+}
+
 /* ------------------------------------------------------------------ reduced motion */
 
 @media (prefers-reduced-motion: reduce) {
@@ -5042,6 +5292,11 @@ html.js .rb-view:not(.is-all) .rb-phase-h {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   ::view-transition-group(*),

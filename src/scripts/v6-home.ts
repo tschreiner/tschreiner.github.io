@@ -38,6 +38,11 @@ export function mountV6Home(chrome: V6ChromeBridge) {
   /** Scrolls a target into view (scroll-margin in CSS clears the sticky header) and moves focus there. */
   function jumpTo(target: Element | null, focusEl?: HTMLElement | null) {
     if (!target) return;
+    const revealHost = target.closest<HTMLElement>('[data-reveal]');
+    if (revealHost) revealHost.dataset.reveal = 'in';
+    $$<HTMLElement>('[data-reveal]', target).forEach((el) => {
+      el.dataset.reveal = 'in';
+    });
     target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     const focus = focusEl || (target as HTMLElement);
     if (!focus.matches('a, button, input, textarea, select, summary, [tabindex]')) focus.setAttribute('tabindex', '-1');
@@ -1201,19 +1206,19 @@ export function mountV6Home(chrome: V6ChromeBridge) {
     const view = target.closest<HTMLElement>('[data-case]');
     if (view) {
       selectCase(Number(view.dataset.case));
-      target.scrollIntoView({ block: 'start' });
+      jumpTo(target);
       return;
     }
     if (target.matches('[data-station]')) {
       revealInBrief(target);
       const details = $<HTMLDetailsElement>('details', target);
       if (details) details.open = true;
-      target.scrollIntoView({ block: 'start' });
+      jumpTo(target);
       return;
     }
     if (target.matches('[data-dom-panel]')) {
       selectDomain(Number(target.dataset.domPanel));
-      byId('system')?.scrollIntoView({ block: 'start' });
+      jumpTo(byId('system'));
     }
   }
   window.addEventListener('hashchange', handleHash);

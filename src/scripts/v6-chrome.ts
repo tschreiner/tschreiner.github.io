@@ -80,6 +80,7 @@ interface PaletteItem {
   let paletteItems: PaletteItem[] = [];
   let copyTimer = 0;
   let monographObserver: IntersectionObserver | null = null;
+  let revealObserver: IntersectionObserver | null = null;
 
   // ------------------------------------------------------------------ helpers
 
@@ -114,6 +115,8 @@ interface PaletteItem {
     return (
       '<svg class="icon' +
       (className ? ' ' + className : '') +
+      '" data-icon="' +
+      esc(name) +
       '" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       body +
@@ -566,6 +569,7 @@ interface PaletteItem {
       else delete root.dataset.reading;
       syncControls();
       hooks.onReadingChange?.(reading);
+      revealVisible();
     };
     const doc = document as Document & { startViewTransition?: (callback: () => void) => unknown };
     if (typeof doc.startViewTransition === 'function' && !reducedMotion.matches) doc.startViewTransition(apply);
@@ -632,6 +636,130 @@ interface PaletteItem {
     setActive(sections[0].id);
   }
 
+  // ------------------------------------------------------------------ subtle scroll reveals & smooth section jumps
+
+  function markRevealed(el: HTMLElement) {
+    el.dataset.reveal = 'in';
+    revealObserver?.unobserve(el);
+  }
+
+  function revealInside(scope: Element | null) {
+    if (!scope) return;
+    const host = scope.closest<HTMLElement>('[data-reveal]');
+    if (host) markRevealed(host);
+    $$<HTMLElement>('[data-reveal="wait"]', scope).forEach(markRevealed);
+  }
+
+  function revealVisible() {
+    const cutoff = window.innerHeight * 0.96;
+    $$<HTMLElement>('[data-reveal="wait"]').forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.height > 0 && rect.top < cutoff) markRevealed(el);
+    });
+  }
+
+  function revealAll() {
+    $$<HTMLElement>('[data-reveal]').forEach(markRevealed);
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
+    root.classList.remove('has-reveal');
+  }
+
+  function initReveals() {
+    if (reducedMotion.matches || !('IntersectionObserver' in window)) return;
+
+    const groups: Array<{ selector: string; stagger: number }> = isHome
+      ? [
+          { selector: '.act:not(.act-intro) .act-head', stagger: 0 },
+          { selector: '.console > .panel', stagger: 90 },
+          { selector: '.lev-head', stagger: 0 },
+          { selector: '.lev-list > .lev', stagger: 70 },
+          { selector: '.runbook > .rb-cases, .runbook > .rb-views', stagger: 80 },
+          { selector: '.gantt', stagger: 0 },
+          { selector: '.bg-grid > .panel', stagger: 75 },
+          { selector: '.contact-grid > .panel, .contact-grid > .contact-side', stagger: 90 },
+        ]
+      : [
+          { selector: '.monograph-compare', stagger: 0 },
+          { selector: '.monograph-section', stagger: 0 },
+          { selector: '.legal-prose', stagger: 0 },
+        ];
+
+    const targets: HTMLElement[] = [];
+    groups.forEach(({ selector, stagger }) => {
+      const nodes = $$<HTMLElement>(selector);
+      nodes.forEach((el, index) => {
+        if (stagger > 0 && index > 0) el.style.setProperty('--reveal-d', `${Math.min(index, 3) * stagger}ms`);
+        targets.push(el);
+      });
+    });
+    if (!targets.length) return;
+
+    const cutoff = window.innerHeight * 0.96;
+    const pending: HTMLElement[] = [];
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < cutoff) {
+        el.dataset.reveal = 'in';
+      } else {
+        el.dataset.reveal = 'wait';
+        pending.push(el);
+      }
+    });
+
+    if (!pending.length) return;
+
+    root.classList.add('has-reveal');
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          markRevealed(entry.target as HTMLElement);
+        });
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.04 },
+    );
+    pending.forEach((el) => revealObserver?.observe(el));
+  }
+
+  function scrollToAnchor(id: string) {
+    const behavior: ScrollBehavior = reducedMotion.matches ? 'auto' : 'smooth';
+    if (id === 'intro') {
+      window.scrollTo({ top: 0, behavior });
+      if (window.location.hash !== '#intro') window.history.pushState(null, '', '#intro');
+      const h1 = $<HTMLElement>('#intro h1') || dom.main;
+      if (h1) h1.focus({ preventScroll: true });
+      return;
+    }
+    const target = byId(id);
+    if (!target) return;
+    revealInside(target);
+    target.scrollIntoView({ behavior, block: 'start' });
+    if (window.location.hash !== '#' + id) window.history.pushState(null, '', '#' + id);
+    const focusEl = $<HTMLElement>('h1, h2', target) || target;
+    if (!focusEl.matches('a, button, input, textarea, select, summary, [tabindex]')) {
+      focusEl.setAttribute('tabindex', '-1');
+    }
+    focusEl.focus({ preventScroll: true });
+  }
+
+  function samePageHash(anchor: HTMLAnchorElement): string | null {
+    const raw = anchor.getAttribute('href') || '';
+    if (!raw || raw === '#') return null;
+    if (raw.startsWith('#')) return decodeURIComponent(raw.slice(1)) || null;
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.hash.length > 1) {
+        return decodeURIComponent(url.hash.slice(1));
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
   // ------------------------------------------------------------------ chrome hydrate (in place, header/footer stay SSR)
 
   function hydrateChrome() {
@@ -689,9 +817,9 @@ interface PaletteItem {
       return;
     }
 
-    if (target.closest('[data-menu-link]')) {
+    const fromMenu = Boolean(target.closest('[data-menu-link]'));
+    if (fromMenu) {
       closeDialog(dom.menu);
-      return;
     }
 
     const localeLink = target.closest<HTMLAnchorElement>('a[data-locale]');
@@ -704,6 +832,35 @@ interface PaletteItem {
       }
       return;
     }
+
+    // Smooth same-page section jumps (header, footer index, hero CTAs, mobile menu, monograph ToC).
+    const anchor = target.closest<HTMLAnchorElement>('a[href]');
+    if (
+      anchor &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey &&
+      !anchor.hasAttribute('data-open-case') &&
+      !anchor.hasAttribute('data-goto-station')
+    ) {
+      if (isHome && anchor.hasAttribute('data-brand-link')) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+        if (window.location.hash) window.history.pushState(null, '', window.location.pathname + window.location.search);
+        return;
+      }
+      const hashId = samePageHash(anchor);
+      if (hashId && byId(hashId)) {
+        event.preventDefault();
+        if (fromMenu) window.requestAnimationFrame(() => scrollToAnchor(hashId));
+        else scrollToAnchor(hashId);
+        return;
+      }
+    }
+
+    if (fromMenu) return;
 
     const option = target.closest<HTMLElement>('[data-po]');
     if (option) {
@@ -757,6 +914,11 @@ interface PaletteItem {
     }
   });
 
+  window.addEventListener('beforeprint', revealAll);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) revealAll();
+  });
+
   window.addEventListener('pagehide', (event) => {
     if (event.persisted) return;
     window.clearTimeout(copyTimer);
@@ -764,11 +926,16 @@ interface PaletteItem {
       monographObserver.disconnect();
       monographObserver = null;
     }
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
   });
 
   // ------------------------------------------------------------------ boot
 
   hydrateChrome();
+  initReveals();
   window.addEventListener('scroll', onScroll, { passive: true });
   paintProgress();
 
