@@ -188,6 +188,8 @@ export function mountV6Home(chrome: V6ChromeBridge) {
     let selected = -1;
     let paused = false;
     let visible = false;
+    let hoveringNode = false;
+    let settleHold = 0;
     let raf = 0;
     let last = 0;
     let pulse = 0;
@@ -260,10 +262,17 @@ export function mountV6Home(chrome: V6ChromeBridge) {
           const tt = (pulse + edge.to * 0.13) % 1;
           const qx = (1 - tt) * (1 - tt) * a.x + 2 * (1 - tt) * tt * mx + tt * tt * b.x;
           const qy = (1 - tt) * (1 - tt) * a.y + 2 * (1 - tt) * tt * my + tt * tt * b.y;
+          ctx.save();
+          ctx.globalAlpha = 0.24;
           ctx.fillStyle = colors.acc;
           ctx.beginPath();
-          ctx.arc(qx, qy, 2.4, 0, Math.PI * 2);
+          ctx.arc(qx, qy, 6.5, 0, Math.PI * 2);
           ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(qx, qy, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
       });
 
@@ -288,15 +297,16 @@ export function mountV6Home(chrome: V6ChromeBridge) {
             ctx.fill();
             ctx.stroke();
             if (on) {
+              const breath = moving ? Math.sin(pulse * Math.PI * 2) : 0;
               ctx.save();
-              ctx.globalAlpha = 0.14;
+              ctx.globalAlpha = moving ? 0.15 + breath * 0.04 : 0.14;
               ctx.fillStyle = colors.acc;
               ctx.beginPath();
               ctx.arc(p.x, p.y, r * 2.5, 0, Math.PI * 2);
               ctx.fill();
               ctx.restore();
               ctx.beginPath();
-              ctx.arc(p.x, p.y, r + 6, 0, Math.PI * 2);
+              ctx.arc(p.x, p.y, r + 6 + breath * 2.2, 0, Math.PI * 2);
               ctx.strokeStyle = colors.acc;
               ctx.lineWidth = 1;
               ctx.stroke();
@@ -397,10 +407,10 @@ export function mountV6Home(chrome: V6ChromeBridge) {
         });
     }
 
-    // Calm by default: no idle rotation. Frames run only while the canvas is visible and either settling
-    // into a new pose or pulsing along the open domain's edges (pausable, off under reduced motion).
+    // Calm orbital drift + edge signal pulses while visible and unpaused; pauses cleanly on toggle,
+    // reduced motion, tab switch, or off-screen. Hovering a node holds rotation so clicks stay effortless.
     const animating = () =>
-      visible && !document.hidden && (target !== null || (selected >= 0 && !paused && !reducedMotion.matches));
+      visible && !document.hidden && !reducedMotion.matches && (!paused || target !== null);
 
     function frame(time: number) {
       raf = 0;
@@ -409,12 +419,16 @@ export function mountV6Home(chrome: V6ChromeBridge) {
       if (target !== null) {
         let d = target - theta;
         d = Math.atan2(Math.sin(d), Math.cos(d));
-        if (Math.abs(d) < 0.002 || reducedMotion.matches) {
+        if (Math.abs(d) < 0.002 || reducedMotion.matches || paused) {
           theta = target;
           target = null;
+          settleHold = 1600;
         } else theta += d * Math.min(1, dt / 220);
+      } else if (!paused && !drag && !hoveringNode) {
+        if (settleHold > 0) settleHold = Math.max(0, settleHold - dt);
+        else theta += dt * 0.00018;
       }
-      pulse = (pulse + dt * 0.0005) % 1;
+      if (!paused) pulse = (pulse + dt * 0.00042) % 1;
       draw();
       if (animating()) raf = window.requestAnimationFrame(frame);
       else last = 0;
@@ -452,7 +466,15 @@ export function mountV6Home(chrome: V6ChromeBridge) {
     pauseButton?.addEventListener('click', () => {
       paused = !paused;
       syncPause();
-      if (paused) stop();
+      if (paused) {
+        if (target !== null) {
+          theta = target;
+          target = null;
+        }
+        stop();
+      } else {
+        settleHold = 0;
+      }
       draw();
       kick();
     });
@@ -499,11 +521,19 @@ export function mountV6Home(chrome: V6ChromeBridge) {
         }
         return;
       }
-      if (event.pointerType !== 'touch') canvas.style.cursor = hit(event) >= 0 ? 'pointer' : 'grab';
+      if (event.pointerType !== 'touch') {
+        const overNode = hit(event) >= 0;
+        hoveringNode = overNode;
+        canvas.style.cursor = overNode ? 'pointer' : 'grab';
+      }
+    });
+    canvas.addEventListener('pointerleave', () => {
+      hoveringNode = false;
     });
     const endDrag = (event: PointerEvent, pick: boolean) => {
       const moved = Boolean(drag && drag.moved);
       drag = null;
+      if (moved) settleHold = 1600;
       if (!pick || moved) return;
       const i = hit(event);
       if (i < 0) return;
@@ -533,9 +563,9 @@ export function mountV6Home(chrome: V6ChromeBridge) {
     topo = {
       select(index: number) {
         selected = index;
-        // Bring the chosen domain to the front of the ring; jump straight there under reduced motion.
+        // Bring the chosen domain to the front of the ring; jump straight there when paused or under reduced motion.
         const pose = -Math.PI / 2 - (index / domainCount) * Math.PI * 2;
-        if (reducedMotion.matches || !visible) {
+        if (reducedMotion.matches || paused || !visible) {
           theta = pose;
           target = null;
         } else target = pose;
