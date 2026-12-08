@@ -1,13 +1,13 @@
 ---
-import { getLocaleFromPath, localeMeta, type Locale } from '@lib/i18n';
+import { alternateLocale, getLocaleFromPath, localeMeta, type Locale } from '@lib/i18n';
 import { getSite } from '@lib/site';
 import {
   canonicalUrl as toCanonicalUrl,
-  defaultSeoImage,
-  defaultSeoImageAlt,
   defaultSeoImageHeight,
   defaultSeoImageType,
   defaultSeoImageWidth,
+  getDefaultSeoImage,
+  getDefaultSeoImageAlt,
   imageUrl as toImageUrl,
   themeColor,
 } from '@lib/seo';
@@ -81,8 +81,9 @@ const site = getSite(locale);
 const metaTitle = trimToValue(props.title) ?? site.title;
 const metaDescription = trimToValue(props.description) ?? site.description;
 const canonicalUrl = toCanonicalUrl(trimToValue(props.canonical) ?? Astro.url.pathname);
-const imageUrl = toImageUrl(trimToValue(props.image) ?? defaultSeoImage);
-const safeImageAlt = trimToValue(props.imageAlt) ?? defaultSeoImageAlt;
+const imageUrl = toImageUrl(trimToValue(props.image) ?? getDefaultSeoImage(locale));
+const safeImageAlt = trimToValue(props.imageAlt) ?? getDefaultSeoImageAlt(locale);
+const alternateOgLocale = localeMeta[alternateLocale(locale)].ogLocale;
 const publishedTime = trimToValue(props.publishedTime);
 const modifiedTime = trimToValue(props.modifiedTime);
 const structuredData = (Array.isArray(props.jsonLd) ? props.jsonLd : props.jsonLd ? [props.jsonLd] : [])
@@ -96,15 +97,18 @@ const structuredDataJson = structuredData.map(serializeJsonLd);
 <meta name="application-name" content={site.name} />
 <meta name="apple-mobile-web-app-title" content={site.name} />
 <meta name="format-detection" content="telephone=no" />
-<meta name="color-scheme" content="light" />
-<meta name="theme-color" content={themeColor} />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content={themeColor} id="meta-theme-color" />
 <meta name="msapplication-TileColor" content={themeColor} />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="canonical" href={canonicalUrl} />
 {props.noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta property="og:locale" content={localeMeta[locale].ogLocale} />
+{!props.noindex && <meta property="og:locale:alternate" content={alternateOgLocale} />}
 <meta property="og:type" content={props.type ?? 'website'} />
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={metaTitle} />

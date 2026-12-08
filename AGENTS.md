@@ -2,19 +2,24 @@
 
 ## Projektüberblick
 
-Dieses Repository enthält die statische Personal-Brand-Website `teddschreiner.de`. Die Seite ist ein Astro-Projekt mit TypeScript, MDX, Astro Content Collections und Tailwind CSS über das Vite-Plugin. Der Build erzeugt reine statische Dateien im Verzeichnis `dist` und ist für Cloudflare Pages gedacht. Inhaltlich geht es um DevOps, Netzwerkautomatisierung, Network Source of Truth, technische Projekte, Blog-Entwürfe und ein zurückhaltend eingebundenes Mentoring-Nebenprojekt. Content liegt überwiegend strukturiert unter `src/content`, während wiederverwendbare UI-Bausteine unter `src/components` liegen. Design und Farbwelt werden zentral in `src/styles/global.css` über CSS Custom Properties und Tailwind-Utilities geführt. Die Seite verwendet keine externen Webfonts, kein Tracking und soll leichtgewichtig, wartbar und datensparsam bleiben.
+Dieses Repository enthält die Personal-Brand-Website `teddschreiner.de`. Die Seite ist ein statisches Astro-7-Projekt mit TypeScript, MDX, Astro Content Collections und einer einzelnen Cloudflare Pages Function (`functions/api/contact.ts`) für das Kontaktformular via Resend. Design und Architektur folgen dem System **Leitstand** (dunkle Leitwarte `#0a0d12` als Standard, helle Variante über `data-theme="light"`; genau ein Signalakzent Amber `--acc`). Die Seite nutzt kein 3D, kein WebGL, kein GSAP und kein Lenis. Alle Schriften liegen selbst gehostet als Variable WOFF2 unter `public/fonts/`; Google Analytics 4 (`G-W6T1TJ8W7N`) wird ausschließlich nach explizitem Opt-in über Consent Mode v2 geladen.
 
 ## Stack Und Commands
 
 - Runtime: Node.js `>=22.12.0`, npm `>=10.0.0`; `.nvmrc` ist die lokale Referenz.
-- Framework: Astro 7, TypeScript, MDX, Astro Content Collections.
-- Styling: Tailwind CSS 4 über `@tailwindcss/vite`; globale Design-Tokens in `src/styles/global.css`.
+- Framework: Astro 7, TypeScript, MDX, Astro Content Collections (`projects`, `projectsEn`, `experience`).
+- Client-Interaktion:
+  - `src/scripts/v6-chrome.ts`: schlanke gemeinsame Chrome-Schicht für alle Routen (in-place Hydration von SSR-Header/-Footer, `<dialog closedby="any">`, Command Palette, Theme/Cross-Tab-Sync, Sprachhinweis, Monograph-ToC-Spy).
+  - `src/scripts/v6-home.ts`: dynamisch nur auf `/` und `/en/` geladen, ohne Animationsbibliothek (Domänen-Tabs, Canvas-2D-Belegnetz, Case Master–Detail, Gantt-Filter, 2-Min.-Kurzfassung, Resend-Kontaktformular).
+  - `src/scripts/v6-types.ts`: typisierter Vertrag zwischen Chrome- und Home-Schicht.
+- Kontakt-Backend: `functions/api/contact.ts` + `src/lib/contact-handler.ts` + `src/lib/contact-attachments.ts` (Origin-Check, Honeypot, Best-Effort-Rate-Limit, Magic-Byte- & 10-MB-Anhangprüfung, No-JS-Statusseiten).
+- Styling: Zentrale Design-Tokens und Komponenten-Styles in `src/styles/global.css` (reines CSS ohne Tailwind).
 - Build-Ziel: statischer Astro-Build nach `dist`.
 
 Wichtige Commands:
 
 ```bash
-npm install
+npm ci
 npm run dev
 npm run check
 npm run build
@@ -22,113 +27,52 @@ npm run quality
 npm run preview
 ```
 
-`npm run quality` ist der Standard-Vorflug vor Commit, Push oder Deployment-relevanten Änderungen.
+`npm run quality` (`astro check && astro build && check:og`) ist der Standard-Vorflug vor Commit, Push oder Deployment-relevanten Änderungen.
 
 ## Repository-Struktur
 
-- `src/pages`: Dateibasiertes Routing für Startseite, Blog, Projekte, Rechtliches, RSS, Sitemap und Robots.
-- `src/layouts`: Seitengerüste; `BaseLayout.astro` enthält Header, Footer, SEO und globale Struktur.
-- `src/components`: Wiederverwendbare UI-Komponenten. Komponenten sollen klein, explizit und Astro-nativ bleiben.
-- `src/content`: Content Collections für Blog, Projekte, Experience und Site-Daten.
-- `src/lib`: Sortierung, Site-Konstanten und Content-Helfer.
-- `src/styles/global.css`: globale Tailwind-Importe, CSS Tokens, Component-Layer und Basiseffekte.
-- `public`: unverarbeitete statische Assets, `CNAME` und Bilder.
-- `docs`: Meta-Dokumentation und Arbeitsvorlagen, nicht zwingend Teil der Website-Navigation.
+- `functions/api/contact.ts`: Cloudflare Pages Function für `POST /api/contact` (Resend).
+- `src/pages`: Dateibasiertes Routing für `/` & `/en/`, Case-Study-Monografien `/projects/[slug]/` & `/en/projects/[slug]/`, Rechtliches (`/impressum/`, `/datenschutz/` in DE/EN), No-JS-Kontakt-Statusseiten (`/kontakt/gesendet/`, `/kontakt/fehler/`, `/en/contact/sent/`, `/en/contact/error/`), `404` und `sitemap.xml.ts`.
+- `src/layouts/BaseLayout.astro`: Globales Seitengerüst mit Font-Preload, Pre-Paint-Boot (Theme, `.js`-Klasse, `?reading=brief`), `hreflang` (nur indexierbare Seiten), GA4-Consent-Default, `SEOHead.astro`, SSR-Header/-Footer, optionalem Sprachhinweis, `<dialog closedby="any">`-Overlays, schlanker `#v6-data`-Payload (`getV6ClientPayload`) und `AnalyticsConsent.astro`.
+- `src/components/views`: Seiten-Views (`V6HomeView.astro`, `V6ProjectView.astro`, `V6LegalView.astro`, `V6ContactResultView.astro`).
+- `src/components`: `SEOHead.astro`, `AnalyticsConsent.astro`.
+- `src/lib`: `v6-data.ts` (Content-Collection-Loader mit harten Build-Checks für EN-Übersetzungen & Logos + routenspezifische Client-Payload), `v6-ui.ts`, `v6-case-visuals.ts`, `v6-icons.ts`, `contact-handler.ts`, `contact-attachments.ts`, `site.ts`, `seo.ts`, `i18n.ts`, `analytics.ts`, `content.ts`.
+- `src/scripts`: `v6-types.ts`, `v6-chrome.ts`, `v6-home.ts`.
+- `src/content`: Aktive Collections `projects`, `projectsEn`, `experience` (plus `blog/` als unveröffentlichte Entwürfe).
+- `public`: `fonts/` (WOFF2 + Lizenzen), `images/`, `CNAME`, `_headers`, `_redirects`, `robots.txt`, `site.webmanifest`, Icons.
 
 ## Content-Regeln
 
-- Blogposts gehören nach `src/content/blog` und müssen zum Schema in `src/content.config.ts` passen.
-- Projektseiten gehören nach `src/content/projects`; `slug` muss mit der Route `/projects/{slug}/` funktionieren.
-- Experience-Daten gehören als JSON nach `src/content/experience`.
-- Draft-Blogposts bleiben über `draft: true` aus Sitemap, RSS und statischen Blog-Routen heraus.
+- Projektseiten gehören nach `src/content/projects/de` und `src/content/projects/en`; jede DE-Case-Study braucht eine passende EN-Übersetzung mit identischem `translationKey` (fehlendes EN bricht den Build).
+- Experience-Daten gehören als JSON nach `src/content/experience`; jede Station braucht eine EN-Übersetzung und einen Eintrag in `EXPERIENCE_LOGOS` in `src/lib/v6-data.ts`.
 - Vertrauliche Projektdetails dürfen nicht rekonstruiert werden. Nutze anonymisierte, allgemein beschreibende Formulierungen.
-- Keine personenbezogenen Daten, Kundennamen, internen Systeme oder privaten Kontaktwege ergänzen, außer sie sind bereits bewusst öffentlich im Repo vorhanden.
+- Keine personenbezogenen Daten, Kundennamen, internen Systeme oder erfundenen Metriken ergänzen.
+- Deutsche Ansprache bleibt durchgängig beim förmlichen **Sie**.
 
-## Komponenten Und Styling
+## Styling & Barrierefreiheit
 
-- Bevorzuge vorhandene Komponenten wie `Container`, `TechTag`, `ProjectCard`, `BlogCard`, `Callout` und `ContactPanel`.
-- Halte Layout-Änderungen Astro-nativ; kein Client-JavaScript einführen, wenn HTML und CSS reichen.
-- Nutze die Design-Tokens in `src/styles/global.css`: `--ink`, `--muted`, `--paper`, `--surface`, `--line`, `--accent`, `--accent-dark`, `--sky`, `--graphite`.
-- Neue Farben nur ergänzen, wenn sie aus der bestehenden Bild- und Markenwelt begründbar sind.
-- Vermeide verschachtelte Karten, dekorative Gradients ohne Zweck und unnötige Wrapper.
-- Mobile und Desktop müssen ohne Textüberlauf funktionieren. Besonders Buttons, Tags, Hero und Karten prüfen.
+- Nutze ausschließlich die Design-Tokens in `src/styles/global.css` (`--bg`, `--s1..3`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--line-strong`, `--grid`, `--acc`, `--on-acc`, `--acc-wash`, `--ok`, `--bad`). Jedes Farb-Token ist ein `light-dark()`-Paar; `data-theme` auf `<html>` setzt `color-scheme`. Die alten Namen (`--surface-*`, `--brass*`, `--blue*`, `--danger`) bleiben nur als Aliase für Unterseiten bestehen – keinen zweiten Farbton einführen.
+- Zurückgestufte Zustände (Filter, Belegnetz) tauschen Farb-Tokens statt `opacity`; Canvas-Labels liegen auf einer deckenden `--s1`-Plakette (Kontrast ≥ 5,8:1).
+- Beide Farbschemata (`[data-theme="dark"]` und `[data-theme="light"]`) müssen WCAG-AA-Kontrast einhalten.
+- Alle interaktiven Elemente sind per Tastatur bedienbar (`Ctrl+K`, Tab/Pfeile, Escape), respektieren `prefers-reduced-motion` (Eco-Modus) und funktionieren ohne horizontalen Overflow von 320 px bis 1440 px+.
+- Progressive Enhancement: Alle Inhalte (Domänen, Stationen, alle vier Case-Phasen) stehen im SSR-HTML. Nur skriptabhängige Bedienelemente tragen `.js-only`/`hidden` und erscheinen erst mit `html.js`.
+- Lesemodus „2-Min.-Kurzfassung“: `data-reading="brief"` auf `<html>`, umschaltbar in Hero, Kopfzeile (≥ 1400 px) und Menü, teilbar über `?reading=brief`, nicht gespeichert. Markup-Vertrag: `data-brief-hide` (ausblenden), `data-brief-only` (nur in der Kurzfassung), `data-brief-scope` + `data-brief-secondary` + `data-brief-expand` (einklappbar), `data-brief-key` (hervorgehoben).
+- Das Belegnetz (Canvas 2D) rotiert nie im Leerlauf, stoppt außerhalb des Viewports und zeichnet bei `prefers-reduced-motion` nur statische Frames.
+- Subpages (`/projects/[slug]/`, `/impressum/`, `/datenschutz/`, `/kontakt/*`, `/404`) dürfen keinen `v6-home`-Chunk laden. three, gsap und lenis sind keine Abhängigkeiten mehr und werden nicht wieder eingeführt.
 
-## Assets, Bilder Und Performance
+## Assets, SEO & Deployment
 
-- Öffentliche Assets liegen unter `public`; referenziere sie mit absoluten Pfaden wie `/images/name.jpg`.
-- Bilder brauchen aussagekräftige `alt`-Texte, außer sie sind rein dekorativ.
-- Above-the-fold-Bilder dürfen `loading="eager"` und `fetchpriority="high"` nutzen; sonst bevorzugt lazy loading.
-- Keine großen neuen Assets einchecken, ohne Größe, Format und tatsächlichen Nutzen zu prüfen.
-- Das aktuelle Hero- und Social-Preview-Bild ist `/images/tedd-schreiner-hero.jpg`.
-- Keine externen Fonts, Tracking-Skripte oder unnötigen CDN-Abhängigkeiten einführen.
+- Das Hero- und Social-Preview-Bild ist `/images/tedd-schreiner-hero.jpg`; OG-Preview via `npm run generate:og` (`public/images/social-preview.jpg`).
+- OG-Preview gibt es je Sprache (`social-preview.jpg` DE, `social-preview-en.jpg` EN); `npm run check:og` prüft beide. librsvg rendert nur installierte Systemschriften, daher Font-Stacks mit Linux-Fallbacks und Breitenreserve beibehalten.
+- Favicon-Quelle ist `public/favicon.svg`; `npm run generate:icons` rendert daraus `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` und `favicon.ico`.
+- Fotos werden als WebP (`<picture>` mit JPG-Fallback) ausgeliefert; nach Änderung eines Original-JPGs `npm run optimize:images` ausführen.
+- Canonical URLs zeigen auf `https://teddschreiner.de`; keine `hreflang`-Links auf `noindex`-Seiten und kein automatischer Sprach-Redirect.
+- `public/_headers` setzt Security-Header und schützt Preview-/Branch-Deployments (`*.pages.dev`) per `X-Robots-Tag: noindex, nofollow`.
+- `public/_redirects` hält Legacy-Routen per 301 dauerhaft erreichbar; Domain-/HTTPS-Weiterleitungen liegen in Cloudflare.
+- Keine externen Webfonts und kein ungefragtes Tracking; GA4 (`G-W6T1TJ8W7N`) darf erst nach Opt-in geladen werden.
 
-## SEO, Feeds Und Accessibility
+## Qualitäts-Gates & Git-Regeln
 
-- SEO Defaults laufen über `src/components/SEOHead.astro` und `src/lib/site.ts`.
-- Canonical URLs müssen auf `https://teddschreiner.de` zeigen.
-- RSS liegt in `src/pages/rss.xml.ts`; Sitemap in `src/pages/sitemap.xml.ts`; Robots in `public/robots.txt`.
-- Drafts dürfen nicht in RSS oder Sitemap erscheinen.
-- Seitentitel und Beschreibungen sollen konkret, kurz und deutschsprachig sein.
-- Jede Seite braucht klare Landmarks, genau einen sinnvollen Hauptinhalt und nutzbare Fokuszustände.
-- Links müssen als Links verständlich sein; keine vagen Linktexte wie "hier", wenn der Kontext nicht eindeutig ist.
-- Fokuszustände nicht entfernen; kleine Meta-Texte, Tags und Links dürfen subtil sein, brauchen aber ausreichend Kontrast.
-- Neue Navigation darf nicht nur per Hover funktionieren.
-
-## Cloudflare Pages Deployment
-
-- Production Branch: `main`.
-- Build Command: `npm run build`.
-- Output Directory: `dist`.
-- Node.js: `22.12.0` oder neuer; in Cloudflare Pages bei Bedarf `NODE_VERSION=22.12.0` setzen.
-- `public/_headers` haelt Security-Header im Repo und soll `*.pages.dev`- bzw. Preview-URLs per `X-Robots-Tag` auf `noindex` halten.
-- Es ist kein Wrangler-Projekt. Ein fehlendes `wrangler.toml` ist für Cloudflare Pages hier erwartbar.
-- Wenn Cloudflare einen alten Commit baut, nicht einen alten Deploy "retryen"; einen neuen Deploy vom aktuellen `main` starten.
-
-## Qualitäts-Gates
-
-Vor Commit, Push oder PR:
-
-```bash
-npm run quality
-```
-
-Der GitHub-Actions-Workflow `.github/workflows/quality.yml` fuehrt dasselbe Quality Gate mit `npm ci` aus.
-
-Bei Content-only-Änderungen reicht mindestens:
-
-```bash
-npm run check
-```
-
-Vor Deployment-relevanten Änderungen immer zusätzlich:
-
-```bash
-npm run build
-```
-
-Wenn eine Verifikation nicht ausführbar ist, dokumentiere den Grund im Abschluss. Keine grüne Verifikation behaupten, die nicht gelaufen ist.
-
-## Git- Und Änderungsregeln
-
-- Prüfe zu Beginn `git status --short --branch`.
-- Revertiere keine fremden oder unklaren Änderungen ohne ausdrückliche Anweisung.
-- Halte Änderungen klein und zweckgebunden. Keine großen Refactors nebenbei.
-- Committe keine generierten Ordner wie `dist`, `.astro` oder `node_modules`.
-- `repomix.txt` und `planung_audit.txt` sind lokale Migrationsquellen und bleiben unveröffentlicht.
-- Wenn du neue Produktionsregeln etablierst, aktualisiere auch README oder diese Datei.
-
-## Sicherheit Und Datenschutz
-
-- Keine Secrets, Tokens, API-Keys oder privaten Daten in Code, Content, Git-Historie oder Dokumentation einfügen.
-- `.env` und `.env.*` bleiben ignoriert; nur `.env.example` wäre erlaubt.
-- Keine Tracking- oder Analytics-Skripte ohne explizite Entscheidung einbauen.
+- Vor Commit, Push oder PR immer `npm run quality` ausführen und Ergebnis verifizieren.
+- Keine generierten Ordner (`dist`, `.astro`, `node_modules`) oder temporären Logs committen.
 - Rechtliche Seiten (`impressum`, `datenschutz`) nur mit besonderer Vorsicht ändern.
-- Kontaktinformationen nur aus `src/lib/site.ts` oder bestehendem öffentlichen Content übernehmen.
-
-## Nicht-Ziele
-
-- Kein Umbau zu SSR, Serverless Functions oder Wrangler, solange Cloudflare Pages static hosting ausreicht.
-- Kein Design-System- oder Framework-Wechsel ohne klare Anforderung.
-- Keine internationalen Sprachvarianten ohne Content-Strategie.
-- Keine künstliche Erweiterung der Navigation oder neue Marketing-Landingpages ohne konkreten Inhalt.
-- Keine erfundenen Case-Study-Details, Kundennamen oder Metriken.

@@ -9,7 +9,8 @@
     "stop:dev": "powershell -ExecutionPolicy Bypass -File ./scripts/stop-dev.ps1",
     "generate:og": "node scripts/generate-og-image.mjs",
     "check:og": "node scripts/generate-og-image.mjs --check",
-    "prebuild": "npm run generate:og",
+    "generate:icons": "node scripts/generate-icons.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs",
     "check": "astro check",
     "build": "astro build",
     "quality": "npm run check && npm run build && npm run check:og",
@@ -21,11 +22,8 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.2",
-    "@astrojs/rss": "^4.0.19",
-    "@tailwindcss/vite": "^4.3.2",
     "astro": "^7.0.6",
     "sharp": "^0.35.3",
-    "tailwindcss": "^4.3.2",
     "typescript": "^6.0.3"
   },
   "devDependencies": {

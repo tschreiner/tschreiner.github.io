@@ -1,15 +1,24 @@
 # teddschreiner.de
 
-Statische Personal-Brand-Website fuer Tedd Schreiner mit Schwerpunkt auf DevOps, Netzwerkautomatisierung, technischen Projekten und einem zurueckhaltend eingebundenen Mentoring-Nebenprojekt.
+Statische Personal-Brand-Website für Tedd Schreiner im Designsystem **Leitstand** (dunkle Leitwarte mit einem Amber-Akzent, helle Variante) mit Fokus auf AWS Cloud, Automatisierung, Netzwerkautomatisierung, Network Source of Truth und AI-assisted Software Engineering.
 
 ## Stack
 
-- Astro
-- TypeScript
-- Tailwind CSS ueber das Vite-Plugin
-- MDX
-- Astro Content Collections
-- Static Build fuer Cloudflare Pages
+- Astro 7 (statischer Build nach `dist` für Cloudflare Pages)
+- TypeScript, MDX, Astro Content Collections (`src/content/projects`, `src/content/experience`)
+- Cloudflare Pages Function `functions/api/contact.ts` (Resend-Versand, geteilter Handler `src/lib/contact-handler.ts` für Dev, Preview und Production)
+- Client-Runtime mit striktem Code-Splitting: leichtgewichtige Chrome-Schicht (`src/scripts/v6-chrome.ts`) auf allen Routen; Home-Logik (`src/scripts/v6-home.ts`, ohne Animationsbibliothek, Canvas-2D-Belegnetz) ausschließlich auf `/` und `/en/`; kein 3D, kein WebGL, kein GSAP, kein Lenis
+- Selbst gehostete Variable-WOFF2-Schriften unter `public/fonts/` (`Space Grotesk`, `IBM Plex Sans`, `JetBrains Mono`)
+- Consent-basiertes Google Analytics 4 (`G-W6T1TJ8W7N`, Consent Mode v2, Opt-in)
+
+## Routen & Weiterleitungen
+
+- `/` & `/en/`: Fünf Akte (Auftakt mit SSR-Hero und Lesemodus-Schalter, System mit Domänen-Tabs und Canvas-2D-Belegnetz, Praxis als Case Master–Detail Problem → Vorgehen → Lösung → Ergebnis, Werdegang als Gantt mit Domänen-/Technologie-Filter & A4-Druck-CV, Kontaktformular via Resend). `?reading=brief` öffnet direkt die 2-Min.-Kurzfassung; ohne JavaScript bleibt alles als Vollansicht lesbar.
+- `/projects/[slug]/` & `/en/projects/[slug]/`: Dedizierte Case-Study-Monografien mit serverseitig gerenderten Architektur-Schemata und `TechArticle`-JSON-LD
+- `/impressum/`, `/datenschutz/`, `/en/impressum/`, `/en/datenschutz/`: Rechtliche Pflichtseiten (`noindex`)
+- `/kontakt/gesendet/`, `/kontakt/fehler/`, `/en/contact/sent/`, `/en/contact/error/`: Statische Bestätigungs-/Fehlerseiten für den No-JS-Kontakt-Fallback (`noindex`)
+- `/404.html`, `/en/404/`, `/sitemap.xml` (mit `xhtml:link`-Alternates für DE/EN)
+- `public/_redirects`: 301-Weiterleitungen für Legacy-Pfade (`/about`, `/cv`, `/projects`, `/contact`, `/blog`, `/mentoring` in DE/EN). Domain-/HTTPS-Weiterleitungen (`www` / HTTP → `https://teddschreiner.de`) erfolgen auf Cloudflare-Zonenebene.
 
 ## Lokale Entwicklung
 
@@ -22,73 +31,29 @@ npm run quality
 npm run preview
 ```
 
-`npm run quality` ist das Quality Gate vor PR, Push oder Deployment-relevanten Aenderungen. Der GitHub-Actions-Workflow `.github/workflows/quality.yml` fuehrt denselben Check mit `npm ci` aus.
+`npm run quality` (`astro check && astro build && check:og`) ist das Quality Gate vor PR, Push oder Deployment-relevanten Änderungen. Der GitHub-Actions-Workflow `.github/workflows/quality.yml` führt denselben Check mit `npm ci` aus. Im Dev-Modus (`npm run dev`) stellt das Vite-Plugin in `astro.config.ts` `/api/contact` lokal bereit; für einen lokalen Test des fertigen Builds inkl. Pages Functions kann `npx wrangler pages dev dist` genutzt werden.
 
-GitHub Actions ist hier bewusst nur ein Qualitaetsgate. Cloudflare Pages baut weiter direkt aus Git und braucht dafuer keine Deployment-Secrets im Repository.
-
-## Cloudflare Pages
+## Cloudflare Pages & Kontaktformular (Resend)
 
 - Production Branch: `main`
 - Build Command: `npm run build`
 - Output Directory: `dist`
-- Node.js: `22.12.0` oder neuer, in Cloudflare Pages bei Bedarf `NODE_VERSION=22.12.0`
-- Kein Wrangler erforderlich; die Seite bleibt ein statischer Astro-Build.
+- Node.js: `22.12.0` oder neuer (`NODE_VERSION=22.12.0`)
+- Umgebungsvariablen in Cloudflare Pages (siehe `.env.example`):
+  - `RESEND_API_KEY` (erforderlich)
+  - `CONTACT_FROM_EMAIL` (erforderlich, z. B. `Website Kontakt <kontakt@teddschreiner.de>`)
+  - `CONTACT_TO_EMAIL` (optional, Standard `info@teddschreiner.de`)
+- Empfehlung für Cloudflare-Zonenebene: zusätzlich eine WAF-Rate-Limit-Regel für `POST /api/contact` aktivieren (ergänzend zu Origin-Prüfung, Honeypot, In-Memory-Rate-Limit und Magic-Byte-Anhangprüfung).
 
-Das Kontaktformular laeuft ueber eine Cloudflare Pages Function unter `functions/api/contact.ts` und versendet E-Mails per Resend. Dafuer muessen in Cloudflare Pages diese Umgebungsvariablen gesetzt sein:
-
-```text
-RESEND_API_KEY=...
-CONTACT_FROM_EMAIL=Website Kontakt <kontakt@teddschreiner.de>
-CONTACT_TO_EMAIL=info@teddschreiner.de
-```
-
-`CONTACT_FROM_EMAIL` muss bei Resend als Absender-Domain verifiziert sein. Ohne diese Variablen zeigt das Formular eine Fehlermeldung und verweist auf die direkte E-Mail.
-
-`public/CNAME` enthaelt die Custom Domain. `public/_headers` wird in den Build kopiert, setzt Security-Header und haelt `*.pages.dev`-URLs per `X-Robots-Tag` auf `noindex`. `src/pages/404.astro` erzeugt `dist/404.html`.
-
-Dieses Repository nutzt ein statisches `public/robots.txt` statt einer `src/pages/robots.txt.ts`-Route. Die Sitemap wird ueber `src/pages/sitemap.xml.ts` erzeugt.
+`public/CNAME` enthält die Custom Domain. `public/_headers` setzt Security-Header (HSTS, CSP, `X-Frame-Options: DENY`), langes Caching für `/_astro/*` und `/fonts/*` und hält `*.pages.dev`-Preview-URLs per `X-Robots-Tag` auf `noindex`.
 
 ## Inhalte
 
-- Blogposts: `src/content/blog`
-- Projekte: `src/content/projects`
-- Experience-Daten: `src/content/experience`
-- Site-Daten und Navigation: `src/lib/site.ts` und `src/content/site`
+- Case Studies: `src/content/projects/de/` und `src/content/projects/en/`
+- Experience-Daten: `src/content/experience/`
+- Blog-Entwürfe (Archiv, nicht veröffentlicht): `src/content/blog/`
+- Studio-Datenmodell & SVG-Schemata: `src/lib/v6-data.ts`, `src/lib/v6-ui.ts`, `src/lib/v6-case-visuals.ts`
 
-## Assets
+## Analytics & Datenschutz
 
-- Optimierbare UI-Bilder liegen unter `src/assets`, damit Astro sie fuer den Build responsiv verarbeiten kann.
-- `public` bleibt fuer unverarbeitete statische Dateien wie `CNAME`, `_headers`, `robots.txt`, Favicons und stabile OG-Bilder.
-
-## Analytics
-
-Google Analytics 4 ist mit der Mess-ID `G-W6T1TJ8W7N` integriert. Der Google-Tag wird erst nach aktiver Zustimmung im Cookie-Hinweis geladen; ohne Zustimmung bleiben Analytics Storage und ad-bezogene Consent-Flags auf `denied`.
-
-Erfasste Website-Events nach Zustimmung:
-
-- `page_view`
-- `select_content` fuer Projekt- und Blog-Karten
-- `contact_cta_click`
-- `view_cv`
-- `contact_email_click`
-- `email_copy`
-- `social_click`
-- `contact_form_submit`
-- `generate_lead` bei erfolgreichem Kontaktformularversand
-- `contact_form_error`
-
-In Google Analytics kann `generate_lead` optional als Key Event markiert werden.
-
-Draft-Blogposts bleiben aus statischen Blog-Routen, RSS und Sitemap heraus. RSS wird ueber `src/pages/rss.xml.ts` erzeugt, die Sitemap ueber `src/pages/sitemap.xml.ts`; `public/robots.txt` verweist auf die Production-Sitemap.
-
-## Production-Checkliste
-
-- `npm run quality` lokal ausfuehren.
-- Cloudflare Pages baut `main`.
-- Build Command ist `npm run build`, Output Directory ist `dist`.
-- Node-Version ist `22.12.0` oder `NODE_VERSION=22.12.0`.
-- Custom Domain `teddschreiner.de` ist aktiv.
-- `http://teddschreiner.de` sowie `www.teddschreiner.de` sind in Cloudflare Pages/DNS erreichbar und werden per `public/_redirects` dauerhaft auf `https://teddschreiner.de` weitergeleitet.
-- Preview- und `pages.dev`-URLs liefern weiter `noindex`; bei zusaetzlichen Branch-Domains ausserhalb des Repos dieselbe Regel mitpruefen.
-
-Die lokalen Migrationsquellen `repomix.txt` und `planung_audit.txt` bleiben unveroeffentlicht.
+Google Analytics 4 (`G-W6T1TJ8W7N`) ist per Opt-in über `src/components/AnalyticsConsent.astro` eingebunden. Ohne aktive Einwilligung bleibt `analytics_storage` auf `denied`, das Google-Skript wird nicht geladen und es werden keine Analytics-Cookies gesetzt. Die Auswahl lässt sich jederzeit über die Schaltfläche „Cookie-Einstellungen“ im Footer oder über die Befehlspalette (`Ctrl+K`) ändern oder widerrufen.

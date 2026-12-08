@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { withLocalePath, type Locale } from '@lib/i18n';
+import { getSite } from '@lib/site';
+import { iconSvg } from '@lib/v6-icons';
+import { V6_UI } from '@lib/v6-ui';
+
+interface Props {
+  locale: Locale;
+  eyebrow: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { locale, eyebrow, title, description, noindex = true } = Astro.props;
+const u = V6_UI[locale];
+const site = getSite(locale);
+const backHref = withLocalePath(locale, '/');
+---
+
+<BaseLayout title={`${title} · ${site.name}`} description={description} noindex={noindex} locale={locale} pageKind="subpage">
+  <div class="page-legal-main">
+    <div class="legal-wrap">
+      <a class="page-monograph-back" href={backHref}>
+        <Fragment set:html={iconSvg('arrow-left')} />
+        <span>{u.nav.back}</span>
+      </a>
+      <header class="page-head">
+        <p class="eyebrow"><span>{eyebrow}</span></p>
+        <h1 class="page-title">{title}</h1>
+        <p class="lede">{description}</p>
+      </header>
+      <div class="legal-prose">
+        <slot />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

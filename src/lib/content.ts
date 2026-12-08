@@ -3,11 +3,6 @@ import type { Locale } from '@lib/i18n';
 
 type ProjectEntry = CollectionEntry<'projects'> | CollectionEntry<'projectsEn'>;
 
-export const visiblePosts = (post: CollectionEntry<'blog'>) => !post.data.draft;
-
-export const byPubDateDesc = (a: CollectionEntry<'blog'>, b: CollectionEntry<'blog'>) =>
-  b.data.pubDate.getTime() - a.data.pubDate.getTime();
-
 export const byExperienceDateDesc = (
   a: CollectionEntry<'experience'>,
   b: CollectionEntry<'experience'>,
@@ -26,6 +21,3 @@ export const formatDate = (date: Date, locale: Locale = 'de') =>
     month: 'long',
     year: 'numeric',
   }).format(date);
-
-export const readingLabel = (post: CollectionEntry<'blog'>, locale: Locale = 'de') =>
-  `${formatDate(post.data.pubDate, locale)} · ${post.data.readingTime}`;

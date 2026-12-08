@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title>Tedd Schreiner Favicon</title>
-  <rect width="64" height="64" rx="16" fill="#24201d" />
-  <rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="#d6b083" stroke-opacity="0.72" stroke-width="2" />
+  <rect width="64" height="64" fill="#0a0d12" />
+  <rect x="5.5" y="5.5" width="53" height="53" fill="none" stroke="#f5b544" stroke-width="3" />
   <text
     x="32"
-    y="39"
-    fill="#fff7ed"
-    font-family="Aptos, Segoe UI, Arial, sans-serif"
-    font-size="22"
+    y="43"
+    fill="#f5b544"
+    font-family="Segoe UI, Helvetica Neue, Arial, Liberation Sans, DejaVu Sans, sans-serif"
+    font-size="31"
     font-weight="700"
-    letter-spacing="1"
     text-anchor="middle"
   >TS</text>
 </svg>

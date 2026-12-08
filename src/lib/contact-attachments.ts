@@ -2,7 +2,7 @@ import type { Locale } from '@lib/i18n';
 
 export const MAX_ATTACHMENT_COUNT = 10;
 export const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
-export const MAX_TOTAL_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+export const MAX_TOTAL_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_FILENAME_LENGTH = 120;
 
 const extensionMimeMap: Record<string, readonly string[]> = {
@@ -147,6 +147,38 @@ function getAttachmentFiles(formData: FormData) {
     .filter((entry): entry is File => entry instanceof File && entry.size > 0 && Boolean(entry.name));
 }
 
+function startsWithBytes(bytes: Uint8Array, signature: readonly number[]) {
+  if (bytes.length < signature.length) return false;
+  for (let i = 0; i < signature.length; i += 1) {
+    if (bytes[i] !== signature[i]) return false;
+  }
+  return true;
+}
+
+function hasValidMagicBytes(extension: string, buffer: ArrayBuffer) {
+  const head = new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength));
+  switch (extension) {
+    case 'pdf':
+      return startsWithBytes(head, [0x25, 0x50, 0x44, 0x46]); // %PDF
+    case 'png':
+      return startsWithBytes(head, [0x89, 0x50, 0x4e, 0x47]);
+    case 'jpg':
+    case 'jpeg':
+      return startsWithBytes(head, [0xff, 0xd8, 0xff]);
+    case 'zip':
+    case 'docx':
+      return (
+        startsWithBytes(head, [0x50, 0x4b, 0x03, 0x04]) ||
+        startsWithBytes(head, [0x50, 0x4b, 0x05, 0x06]) ||
+        startsWithBytes(head, [0x50, 0x4b, 0x07, 0x08])
+      );
+    case 'doc':
+      return startsWithBytes(head, [0xd0, 0xcf, 0x11, 0xe0]);
+    default:
+      return false;
+  }
+}
+
 export async function parseAndValidateAttachments(formData: FormData, locale: Locale = 'de') {
   const files = getAttachmentFiles(formData);
   const validationError = validateAttachmentFiles(files, locale);
@@ -155,10 +187,16 @@ export async function parseAndValidateAttachments(formData: FormData, locale: Lo
     return { attachments: [] as ResendAttachment[], error: validationError };
   }
 
+  const copy = getAttachmentCopy(locale);
   const attachments: ResendAttachment[] = [];
 
   for (const file of files) {
-    const content = arrayBufferToBase64(await file.arrayBuffer());
+    const buffer = await file.arrayBuffer();
+    const extension = getFileExtension(file.name);
+    if (!hasValidMagicBytes(extension, buffer)) {
+      return { attachments: [] as ResendAttachment[], error: copy.invalidType };
+    }
+    const content = arrayBufferToBase64(buffer);
     attachments.push({
       filename: sanitizeFilename(file.name, locale),
       content,

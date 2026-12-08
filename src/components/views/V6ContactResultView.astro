@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { withLocalePath, type Locale } from '@lib/i18n';
+import { getSite } from '@lib/site';
+import { iconSvg } from '@lib/v6-icons';
+
+interface Props {
+  locale: Locale;
+  status: 'sent' | 'error';
+}
+
+const { locale, status } = Astro.props;
+const site = getSite(locale);
+const contactHref = `${withLocalePath(locale, '/')}#contact`;
+const homeHref = withLocalePath(locale, '/');
+
+const copy =
+  locale === 'en'
+    ? status === 'sent'
+      ? {
+          eyebrow: 'Contact',
+          title: 'Inquiry sent.',
+          body: 'Thank you, your inquiry has been delivered. I will get back to you shortly.',
+          back: 'Back to home',
+        }
+      : {
+          eyebrow: 'Contact',
+          title: 'Inquiry could not be sent.',
+          body: 'Please check your details or write directly by email.',
+          back: 'Back to contact form',
+        }
+    : status === 'sent'
+      ? {
+          eyebrow: 'Kontakt',
+          title: 'Anfrage gesendet.',
+          body: 'Vielen Dank, Ihre Anfrage wurde übermittelt. Ich melde mich zeitnah zurück.',
+          back: 'Zur Startseite',
+        }
+      : {
+          eyebrow: 'Kontakt',
+          title: 'Anfrage konnte nicht gesendet werden.',
+          body: 'Bitte prüfen Sie Ihre Angaben oder schreiben Sie alternativ direkt per E-Mail.',
+          back: 'Zurück zum Kontaktformular',
+        };
+---
+
+<BaseLayout title={`${copy.title.replace(/\.$/, '')} · ${site.name}`} description={copy.body} noindex={true} locale={locale} pageKind="subpage">
+  <div class="page-legal-main">
+    <div class="legal-wrap">
+      <div class="notfound-card">
+        <p class="notfound-code">{copy.eyebrow}</p>
+        <h1 class="notfound-title">{copy.title}</h1>
+        <p class="notfound-body">{copy.body}</p>
+        {status === 'error' && (
+          <p class="notfound-body">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )}
+        <a class="btn btn-primary" href={status === 'sent' ? homeHref : contactHref}>
+          <Fragment set:html={iconSvg('arrow-left')} />
+          <span>{copy.back}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

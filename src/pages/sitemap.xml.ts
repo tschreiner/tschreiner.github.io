@@ -4,38 +4,38 @@ import { site } from '@lib/site';
 export async function GET() {
   const projects = await getCollection('projects');
   const projectsEn = await getCollection('projectsEn');
-  const posts = (await getCollection('blog')).filter((post) => !post.data.draft);
-  const staticPaths = [
-    '/',
-    '/about/',
-    '/cv/',
-    '/projects/',
-    '/blog/',
-    '/mentoring/',
-    '/contact/',
-    '/impressum/',
-    '/datenschutz/',
-    '/en/',
-    '/en/about/',
-    '/en/cv/',
-    '/en/projects/',
-    '/en/blog/',
-    '/en/mentoring/',
-    '/en/contact/',
-    '/en/impressum/',
-    '/en/datenschutz/',
+  const enSlugs = new Set(projectsEn.map((project) => project.data.slug));
+
+  const pairs: Array<{ de: string; en?: string }> = [
+    { de: '/', en: '/en/' },
+    ...projects.map((project) => {
+      const slug = project.data.slug;
+      return {
+        de: `/projects/${slug}/`,
+        en: enSlugs.has(slug) ? `/en/projects/${slug}/` : undefined,
+      };
+    }),
   ];
 
-  const urls = [
-    ...staticPaths,
-    ...projects.map((project) => `/projects/${project.data.slug}/`),
-    ...projectsEn.map((project) => `/en/projects/${project.data.slug}/`),
-    ...posts.map((post) => post.data.locale === 'en' ? `/en/blog/${post.data.slug}/` : `/blog/${post.data.slug}/`),
-  ];
+  const entries: string[] = [];
+  for (const pair of pairs) {
+    const deHref = new URL(pair.de, site.url).toString();
+    const enHref = pair.en ? new URL(pair.en, site.url).toString() : null;
+    const links = enHref
+      ? [
+          `    <xhtml:link rel="alternate" hreflang="de" href="${deHref}" />`,
+          `    <xhtml:link rel="alternate" hreflang="en" href="${enHref}" />`,
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${deHref}" />`,
+        ].join('\n')
+      : '';
 
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((path) => `  <url><loc>${new URL(path, site.url).toString()}</loc></url>`)
-    .join('\n')}\n</urlset>\n`;
+    entries.push(`  <url>\n    <loc>${deHref}</loc>${links ? `\n${links}` : ''}\n  </url>`);
+    if (enHref) {
+      entries.push(`  <url>\n    <loc>${enHref}</loc>\n${links}\n  </url>`);
+    }
+  }
+
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
 
   return new Response(body, {
     headers: {
