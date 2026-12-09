@@ -6,7 +6,7 @@ Dieses Repository enthält die Personal-Brand-Website `teddschreiner.de`. Die Se
 
 ## Stack Und Commands
 
-- Runtime: Node.js `>=22.12.0`, npm `>=10.0.0`; `.nvmrc` ist die lokale Referenz.
+- Runtime: Node.js `>=22.23.4`, npm `>=10.0.0`; `.nvmrc` ist die lokale Referenz.
 - Framework: Astro 7, TypeScript, MDX, Astro Content Collections (`projects`, `projectsEn`, `experience`).
 - Client-Interaktion:
   - `src/scripts/v6-chrome.ts`: schlanke gemeinsame Chrome-Schicht für alle Routen (in-place Hydration von SSR-Header/-Footer, `<dialog closedby="any">`, Command Palette, Theme/Cross-Tab-Sync, Sprachhinweis, Monograph-ToC-Spy).
