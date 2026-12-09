@@ -38,7 +38,7 @@ npm run preview
 - Production Branch: `main`
 - Build Command: `npm run build`
 - Output Directory: `dist`
-- Node.js: `22.12.0` oder neuer (`NODE_VERSION=22.12.0`)
+- Node.js: `22.23.4` oder neuer (`NODE_VERSION=22.23.4`)
 - Umgebungsvariablen in Cloudflare Pages (siehe `.env.example`):
   - `RESEND_API_KEY` (erforderlich)
   - `CONTACT_FROM_EMAIL` (erforderlich, z. B. `Website Kontakt <kontakt@teddschreiner.de>`)
