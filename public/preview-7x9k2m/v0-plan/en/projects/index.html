@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="color-scheme" content="light dark"><script>(function(){const colorSchemeStorageKey = "ts_color_scheme";
+const themeColorLight = "#f3f6f9";
+const themeColorDark = "#0b1f3a";
+
+      // Runs before first paint so a stored scheme never flashes the other one.
+      try {
+        const stored = window.localStorage.getItem(colorSchemeStorageKey);
+
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+          window.__themeColor = stored === 'dark' ? themeColorDark : themeColorLight;
+        }
+      } catch {
+      }
+    })();</script><script>(function(){const locale = "en";
+const alternatePath = "/preview-7x9k2m/v0-plan/projects/";
+const localeStorageKey = "ts_locale";
+
+      try {
+        const storedLocale = window.localStorage.getItem(localeStorageKey);
+        const browserLanguage = (window.navigator.languages?.[0] || window.navigator.language || '').toLowerCase();
+        const preferredLocale = storedLocale === 'de' || storedLocale === 'en'
+          ? storedLocale
+          : browserLanguage.startsWith('de')
+            ? 'de'
+            : 'en';
+
+        if (!storedLocale && preferredLocale !== locale && alternatePath) {
+          window.location.replace(`${alternatePath}${window.location.search}${window.location.hash}`);
+        }
+      } catch {
+      }
+    })();</script><script>(function(){const googleAnalyticsId = "G-W6T1TJ8W7N";
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+      });
+      window.googleAnalyticsId = googleAnalyticsId;
+    })();</script><title>Case studies across infrastructure, automation and labs | Tedd Schreiner</title><meta name="description" content="Anonymized project examples focused on context, contribution, approach and traceable outcomes."><meta name="application-name" content="Tedd Schreiner"><meta name="apple-mobile-web-app-title" content="Tedd Schreiner"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#f3f6f9" media="(prefers-color-scheme: light)" data-theme-color="light"><meta name="theme-color" content="#0b1f3a" media="(prefers-color-scheme: dark)" data-theme-color="dark"><meta name="msapplication-TileColor" content="#0b1f3a"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta property="og:locale" content="en_US"><meta property="og:type" content="website"><meta property="og:site_name" content="Tedd Schreiner"><meta property="og:title" content="Case studies across infrastructure, automation and labs | Tedd Schreiner"><meta property="og:description" content="Anonymized project examples focused on context, contribution, approach and traceable outcomes."><meta property="og:url" content="https://teddschreiner.de/en/projects/"><meta property="og:image" content="https://teddschreiner.de/images/social-preview.jpg"><meta property="og:image:secure_url" content="https://teddschreiner.de/images/social-preview.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Social Preview für Tedd Schreiner, DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:domain" content="teddschreiner.de"><meta name="twitter:url" content="https://teddschreiner.de/en/projects/"><meta name="twitter:title" content="Case studies across infrastructure, automation and labs | Tedd Schreiner"><meta name="twitter:description" content="Anonymized project examples focused on context, contribution, approach and traceable outcomes."><meta name="twitter:image" content="https://teddschreiner.de/images/social-preview.jpg"><meta name="twitter:image:alt" content="Social Preview für Tedd Schreiner, DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering."><script>
+      // The stored scheme overrides the media-matched browser UI colour as well.
+      if (window.__themeColor) {
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+          meta.content = window.__themeColor;
+        });
+      }
+    </script><link rel="stylesheet" href="/preview-7x9k2m/v0-plan/assets/BaseLayout.2A-7bY57.css"></head><body><header class="site-header"><a class="skip-link" href="#content">Skip to content</a><div class="wrap site-header-inner"><a class="brand" href="/preview-7x9k2m/v0-plan/en/" aria-label="Tedd Schreiner, homepage"><span class="brand-mark" aria-hidden="true">TS</span><span class="brand-name">Tedd Schreiner</span></a><nav class="main-nav" aria-label="Main navigation"><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/projects/" aria-current="page">Projects</a><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/about/">About</a><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/cv/">CV</a><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/contact/">Contact</a></nav><div class="header-tools"><button class="tool-button" type="button" data-palette-open aria-haspopup="dialog" aria-label="Search pages and commands" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z"></path><path d="m20 20-4.8-4.8"></path></svg><span class="palette-trigger-label">Search</span><kbd data-palette-kbd>Ctrl K</kbd></button><button class="tool-button desktop-only" type="button" data-theme-toggle hidden><span class="when-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2Z"></path></svg><span class="sr-only">Switch to dark colour scheme</span></span><span class="when-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg><span class="sr-only">Switch to light colour scheme</span></span></button><div class="locale-switch desktop-only" role="group" aria-label="Switch language" data-locale-switcher><span class="locale-thumb" aria-hidden="true" data-locale-thumb style="transform:translateX(100%);"></span><a href="/preview-7x9k2m/v0-plan/projects/" hreflang="de" lang="de" title="Deutsch" data-locale-switch data-locale-target="de" data-locale-storage-key="ts_locale" data-locale-thumb-x="translateX(0)">DE</a><a href="/preview-7x9k2m/v0-plan/en/projects/" hreflang="en" lang="en" title="English" data-locale-switch data-locale-target="en" data-locale-storage-key="ts_locale" data-locale-thumb-x="translateX(100%)" aria-current="true">EN</a></div><details class="mobile-menu" data-mobile-menu><summary class="tool-button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>Menu</summary><div class="mobile-menu-panel"><nav aria-label="Mobile navigation"><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/projects/" aria-current="page">Projects</a><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/about/">About</a><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/cv/">CV</a><a class="nav-link" href="/preview-7x9k2m/v0-plan/en/contact/">Contact</a></nav><div class="mobile-menu-tools"><div class="locale-switch" role="group" aria-label="Switch language" data-locale-switcher><span class="locale-thumb" aria-hidden="true" data-locale-thumb style="transform:translateX(100%);"></span><a href="/preview-7x9k2m/v0-plan/projects/" hreflang="de" lang="de" title="Deutsch" data-locale-switch data-locale-target="de" data-locale-storage-key="ts_locale" data-locale-thumb-x="translateX(0)">DE</a><a href="/preview-7x9k2m/v0-plan/en/projects/" hreflang="en" lang="en" title="English" data-locale-switch data-locale-target="en" data-locale-storage-key="ts_locale" data-locale-thumb-x="translateX(100%)" aria-current="true">EN</a></div><button class="tool-button" type="button" data-theme-toggle hidden><span class="when-light"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2Z"></path></svg><span class="sr-only">Switch to dark colour scheme</span></span><span class="when-dark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg><span class="sr-only">Switch to light colour scheme</span></span></button></div></div></details></div></div><span class="scroll-progress" data-scroll-progress></span></header><main id="content"><div class="sheet-head grid-bg"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/preview-7x9k2m/v0-plan/en/">Home</a></li><li aria-current="page">Projects</li></ol></nav><h1 class="h-page">Case studies across infrastructure, automation and labs</h1><p class="lede">Anonymized project examples focused on context, contribution, approach and traceable outcomes.</p><dl class="titleblock"><div class="titleblock-wide"><dt>Topic focus</dt><dd><ul class="tags"><li class="tag" data-tech="case studies">Case Studies</li><li class="tag" data-tech="infrastructure">Infrastructure</li><li class="tag" data-tech="automation">Automation</li><li class="tag" data-tech="labs">Labs</li></ul></dd></div></dl></div></div><section class="section section-after-header" aria-labelledby="projects-list-title"><div class="wrap" data-filter><h2 id="projects-list-title" class="sr-only">All case studies</h2><div class="filter"><div data-filter-controls hidden><p class="label" id="projects-filter-label">Highlight by technology</p><div class="filter-chips mt-2" role="group" aria-labelledby="projects-filter-label"><button class="chip" type="button" aria-pressed="false" data-filter-value="ansible" data-filter-label="Ansible">Ansible<span class="chip-count" aria-hidden="true">3</span><span class="sr-only">, 3 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="documentation" data-filter-label="Documentation">Documentation<span class="chip-count" aria-hidden="true">2</span><span class="sr-only">, 2 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="rest" data-filter-label="REST">REST<span class="chip-count" aria-hidden="true">2</span><span class="sr-only">, 2 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="aruba" data-filter-label="Aruba">Aruba<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="data modeling" data-filter-label="Data Modeling">Data Modeling<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="eve-ng" data-filter-label="EVE-NG">EVE-NG<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="git" data-filter-label="Git">Git<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="gns3" data-filter-label="GNS3">GNS3<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="hpe/h3c" data-filter-label="HPE/H3C">HPE/H3C<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="i-doit" data-filter-label="i-doit">i-doit<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="network design" data-filter-label="Network Design">Network Design<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="nsot" data-filter-label="NSoT">NSoT<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="virtualization" data-filter-label="Virtualization">Virtualization<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button><button class="chip" type="button" aria-pressed="false" data-filter-value="yaml" data-filter-label="YAML">YAML<span class="chip-count" aria-hidden="true">1</span><span class="sr-only">, 1 case studies</span></button></div></div><p class="filter-status" role="status" data-filter-status data-all="3 case studies" data-one="{count} of {total} case studies uses {label}" data-many="{count} of {total} case studies use {label}" data-total="3"></p></div><ul class="rule-list mt-6"><li data-filter-item data-filter-count data-filter-keys="ansible|rest|yaml|git|aruba|hpe/h3c"><article class="entry entry--linked"><div><p class="label">Automation</p><h3 class="entry-title mt-1"><a class="entry-link" href="/preview-7x9k2m/v0-plan/en/projects/network-automation-ansible/">Network Automation with Ansible</a></h3></div><div><p class="copy">Repeatable network changes and queries with Ansible, REST interfaces and structured inventory data.</p><p class="impact mt-4"><strong>Outcome:</strong> Recurring network queries and changes were moved into smaller, verifiable automation steps.</p><ul class="tags mt-4"><li class="tag" data-tech="ansible">Ansible</li><li class="tag" data-tech="rest">REST</li><li class="tag" data-tech="yaml">YAML</li><li class="tag" data-tech="git">Git</li><li class="tag" data-tech="aruba">Aruba</li><li class="tag" data-tech="hpe/h3c">HPE/H3C</li></ul></div></article></li><li data-filter-item data-filter-count data-filter-keys="i-doit|nsot|rest|ansible|data modeling|documentation"><article class="entry entry--linked"><div><p class="label">Network Automation</p><h3 class="entry-title mt-1"><a class="entry-link" href="/preview-7x9k2m/v0-plan/en/projects/network-source-of-truth-idoit/">Network Source of Truth with i-doit</a></h3></div><div><p class="copy">Structured network data as a reliable foundation for inventory, operations, synchronization and automation.</p><p class="impact mt-4"><strong>Outcome:</strong> Network data was modeled more clearly and became a more reliable foundation for operations, documentation and automation.</p><ul class="tags mt-4"><li class="tag" data-tech="i-doit">i-doit</li><li class="tag" data-tech="nsot">NSoT</li><li class="tag" data-tech="rest">REST APIs</li><li class="tag" data-tech="ansible">Ansible</li><li class="tag" data-tech="data modeling">Data Modeling</li><li class="tag" data-tech="documentation">Documentation</li></ul></div></article></li><li data-filter-item data-filter-count data-filter-keys="eve-ng|gns3|virtualization|ansible|network design|documentation"><article class="entry entry--linked"><div><p class="label">Infrastructure Lab</p><h3 class="entry-title mt-1"><a class="entry-link" href="/preview-7x9k2m/v0-plan/en/projects/virtual-network-lab/">Virtual Network Lab</a></h3></div><div><p class="copy">Virtual network environment for relevant scenarios, tests and reproducible automation workflows.</p><p class="impact mt-4"><strong>Outcome:</strong> Technical assumptions could be tested in a more controlled way and documented workflows could be prepared more effectively.</p><ul class="tags mt-4"><li class="tag" data-tech="eve-ng">EVE-NG</li><li class="tag" data-tech="gns3">GNS3</li><li class="tag" data-tech="virtualization">Virtualization</li><li class="tag" data-tech="ansible">Ansible</li><li class="tag" data-tech="network design">Network Design</li><li class="tag" data-tech="documentation">Documentation</li></ul></div></article></li></ul></div></section></main><footer class="site-footer grid-bg"><div class="wrap site-footer-grid"><div><p class="brand"><span class="brand-mark" aria-hidden="true">TS</span><span class="brand-name">Tedd Schreiner</span></p><p class="small mt-4 max-w-md">DevOps Engineer focused on AWS Cloud, CI/CD, automation, network operations and AI-assisted software engineering.</p></div><nav aria-label="Footer navigation"><h2 class="label">Navigation</h2><ul class="footer-list"><li><a class="footer-link" href="/preview-7x9k2m/v0-plan/en/projects/">Projects</a></li><li><a class="footer-link" href="/preview-7x9k2m/v0-plan/en/about/">About</a></li><li><a class="footer-link" href="/preview-7x9k2m/v0-plan/en/cv/">CV</a></li><li><a class="footer-link" href="/preview-7x9k2m/v0-plan/en/contact/">Contact</a></li></ul></nav><nav aria-label="Footer contact and legal"><h2 class="label">Contact &amp; Legal</h2><ul class="footer-list"><li><a class="footer-link" href="mailto:info@teddschreiner.de"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.5 5A2.5 2.5 0 0 0 2 7.5v9A2.5 2.5 0 0 0 4.5 19h15a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 19.5 5h-15Zm0 2h15c.2 0 .4.1.6.2L12 12.6 3.9 7.2c.2-.1.4-.2.6-.2ZM4 9.1l7.5 5a1 1 0 0 0 1.1 0l7.4-5v7.4c0 .3-.2.5-.5.5h-15a.5.5 0 0 1-.5-.5V9.1Z"></path></svg>info@teddschreiner.de</a></li><li><a class="footer-link" href="https://www.linkedin.com/in/teddschreiner/" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.5 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.7-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2ZM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2Zm1.8 13.1H3.5V9h3.6v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.8v20.4C0 23.2.8 24 1.8 24h20.4c1 0 1.8-.8 1.8-1.8V1.8c0-1-.8-1.8-1.8-1.8Z"></path></svg>LinkedIn</a></li><li><a class="footer-link" href="https://www.xing.com/profile/Tedd_Schreiner" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.2 2.6c-.3 0-.5.2-.7.5L9.8 16.6l4.9 8.9c.2.3.4.5.7.5h3.4c.2 0 .4-.1.5-.3.1-.2.1-.4 0-.6l-4.8-8.5 7.6-13.4c.1-.2.1-.4 0-.6a.6.6 0 0 0-.5-.3h-3.4ZM5.2 7.4c-.2 0-.4.1-.5.3-.1.2-.1.4 0 .6l2.3 4-3.6 6.4c-.1.2-.1.4 0 .6.1.2.3.3.5.3h3.4c.3 0 .5-.2.7-.5l3.6-6.8-2.3-4.4c-.2-.3-.4-.5-.7-.5H5.2Z"></path></svg>Xing</a></li><li><a class="footer-link" href="https://github.com/tschreiner" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"></path></svg>GitHub</a></li><li><a class="footer-link" href="/preview-7x9k2m/v0-plan/en/impressum/">Legal Notice</a></li><li><a class="footer-link" href="/preview-7x9k2m/v0-plan/en/datenschutz/">Privacy Policy</a></li></ul></nav></div><div class="site-footer-base"><div class="wrap"><p>© 2026 Tedd Schreiner. Statically built, with consent-based analytics and without external webfonts.</p></div></div></footer><dialog class="palette" data-palette closedby="any" aria-labelledby="palette-title"><h2 id="palette-title" class="sr-only">Pages and commands</h2><div class="palette-search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13Z"></path><path d="m20 20-4.8-4.8"></path></svg><input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-labelledby="palette-title" placeholder="Search for a page, case study or command" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" autofocus data-palette-input><form method="dialog"><button class="palette-close" type="submit">Close <kbd>Esc</kbd></button></form></div><div class="palette-list" id="palette-list" role="listbox" aria-labelledby="palette-title" data-palette-list><div role="group" aria-labelledby="palette-group-0" data-palette-group><p class="palette-group-title" id="palette-group-0" role="presentation">Pages</p><div class="palette-option" id="palette-option-0" role="option" aria-selected="false" data-search="homepage   pages" data-label="Homepage" data-href="/preview-7x9k2m/v0-plan/en/"><span class="palette-option-label">Homepage</span></div><div class="palette-option" id="palette-option-1" role="option" aria-selected="false" data-search="projects   pages" data-label="Projects" data-href="/preview-7x9k2m/v0-plan/en/projects/"><span class="palette-option-label">Projects</span></div><div class="palette-option" id="palette-option-2" role="option" aria-selected="false" data-search="about   pages" data-label="About" data-href="/preview-7x9k2m/v0-plan/en/about/"><span class="palette-option-label">About</span></div><div class="palette-option" id="palette-option-3" role="option" aria-selected="false" data-search="cv   pages" data-label="CV" data-href="/preview-7x9k2m/v0-plan/en/cv/"><span class="palette-option-label">CV</span></div><div class="palette-option" id="palette-option-4" role="option" aria-selected="false" data-search="contact   pages" data-label="Contact" data-href="/preview-7x9k2m/v0-plan/en/contact/"><span class="palette-option-label">Contact</span></div><div class="palette-option" id="palette-option-5" role="option" aria-selected="false" data-search="blog   pages" data-label="Blog" data-href="/preview-7x9k2m/v0-plan/en/blog/"><span class="palette-option-label">Blog</span></div><div class="palette-option" id="palette-option-6" role="option" aria-selected="false" data-search="legal notice   pages" data-label="Legal Notice" data-href="/preview-7x9k2m/v0-plan/en/impressum/"><span class="palette-option-label">Legal Notice</span></div><div class="palette-option" id="palette-option-7" role="option" aria-selected="false" data-search="privacy policy   pages" data-label="Privacy Policy" data-href="/preview-7x9k2m/v0-plan/en/datenschutz/"><span class="palette-option-label">Privacy Policy</span></div></div><div role="group" aria-labelledby="palette-group-1" data-palette-group><p class="palette-group-title" id="palette-group-1" role="presentation">Case studies</p><div class="palette-option" id="palette-option-8" role="option" aria-selected="false" data-search="network automation with ansible automation case study ansible rest yaml git aruba hpe/h3c case studies" data-label="Network Automation with Ansible" data-href="/preview-7x9k2m/v0-plan/en/projects/network-automation-ansible/"><span class="palette-option-label">Network Automation with Ansible</span><span class="palette-option-hint" data-palette-hint>Automation</span></div><div class="palette-option" id="palette-option-9" role="option" aria-selected="false" data-search="network source of truth with i-doit network automation case study i-doit nsot rest apis ansible data modeling documentation case studies" data-label="Network Source of Truth with i-doit" data-href="/preview-7x9k2m/v0-plan/en/projects/network-source-of-truth-idoit/"><span class="palette-option-label">Network Source of Truth with i-doit</span><span class="palette-option-hint" data-palette-hint>Network Automation</span></div><div class="palette-option" id="palette-option-10" role="option" aria-selected="false" data-search="virtual network lab infrastructure lab case study eve-ng gns3 virtualization ansible network design documentation case studies" data-label="Virtual Network Lab" data-href="/preview-7x9k2m/v0-plan/en/projects/virtual-network-lab/"><span class="palette-option-label">Virtual Network Lab</span><span class="palette-option-hint" data-palette-hint>Infrastructure Lab</span></div></div><div role="group" aria-labelledby="palette-group-2" data-palette-group><p class="palette-group-title" id="palette-group-2" role="presentation">Commands</p><div class="palette-option" id="palette-option-11" role="option" aria-selected="false" data-search="colour scheme: system active theme dark mode light mode color commands" data-label="Colour scheme: System" data-action="scheme" data-value="system"><span class="palette-option-label">Colour scheme: System</span><span class="palette-option-hint" data-palette-hint>active</span></div><div class="palette-option" id="palette-option-12" role="option" aria-selected="false" data-search="colour scheme: light active theme dark mode light mode color commands" data-label="Colour scheme: Light" data-action="scheme" data-value="light"><span class="palette-option-label">Colour scheme: Light</span><span class="palette-option-hint" data-palette-hint>active</span></div><div class="palette-option" id="palette-option-13" role="option" aria-selected="false" data-search="colour scheme: dark active theme dark mode light mode color commands" data-label="Colour scheme: Dark" data-action="scheme" data-value="dark"><span class="palette-option-label">Colour scheme: Dark</span><span class="palette-option-hint" data-palette-hint>active</span></div><div class="palette-option" id="palette-option-14" role="option" aria-selected="false" data-search="switch language: deutsch  language sprache english deutsch commands" data-label="Switch language: Deutsch" data-href="/preview-7x9k2m/v0-plan/projects/" data-locale="de" data-locale-storage-key="ts_locale"><span class="palette-option-label">Switch language: Deutsch</span></div><div class="palette-option" id="palette-option-15" role="option" aria-selected="false" data-search="copy email address info@teddschreiner.de mail kontakt contact commands" data-label="Copy email address" data-action="copy" data-value="info@teddschreiner.de" data-done="copied" data-failed="Copying is not available"><span class="palette-option-label">Copy email address</span><span class="palette-option-hint" data-palette-hint>info@teddschreiner.de</span></div></div><div role="group" aria-labelledby="palette-group-3" data-palette-group><p class="palette-group-title" id="palette-group-3" role="presentation">Profiles</p><div class="palette-option" id="palette-option-16" role="option" aria-selected="false" data-search="linkedin opens in a new tab  profiles" data-label="LinkedIn" data-href="https://www.linkedin.com/in/teddschreiner/" data-external="true"><span class="palette-option-label">LinkedIn</span><span class="palette-option-hint" data-palette-hint>opens in a new tab</span></div><div class="palette-option" id="palette-option-17" role="option" aria-selected="false" data-search="xing opens in a new tab  profiles" data-label="Xing" data-href="https://www.xing.com/profile/Tedd_Schreiner" data-external="true"><span class="palette-option-label">Xing</span><span class="palette-option-hint" data-palette-hint>opens in a new tab</span></div><div class="palette-option" id="palette-option-18" role="option" aria-selected="false" data-search="github opens in a new tab  profiles" data-label="GitHub" data-href="https://github.com/tschreiner" data-external="true"><span class="palette-option-label">GitHub</span><span class="palette-option-hint" data-palette-hint>opens in a new tab</span></div></div><p class="palette-empty" data-palette-empty hidden>No match. Search covers pages, case studies and commands.</p></div><div class="palette-foot"><p class="sr-only" role="status" data-palette-status data-one="{count} result" data-many="{count} results"></p><p aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> select<kbd>Enter</kbd> open<kbd>Esc</kbd> close</p></div></dialog><div class="cookie-consent" data-cookie-consent hidden><section class="cookie-consent-panel" aria-labelledby="cookie-consent-title"><div><p class="label">Privacy</p><h2 id="cookie-consent-title" class="h-item mt-1">Allow statistics cookies?</h2><p class="small mt-3 text-[color:var(--ink-2)]">I only use Google Analytics with your consent, to understand which content is helpful. Without consent, no analytics cookies are set and no analytics data is sent to Google.</p></div><label class="cookie-option"><input type="checkbox" data-cookie-statistics><span><strong>Statistics</strong><small>Enable Google Analytics for page views and interactions.</small></span></label><div class="cookie-actions"><button class="btn btn-primary" type="button" data-cookie-accept>Accept all</button><button class="btn btn-secondary" type="button" data-cookie-save>Save selection</button><button class="btn btn-secondary" type="button" data-cookie-reject>Decline</button><a class="link small" href="/preview-7x9k2m/v0-plan/en/datenschutz/">Privacy Policy</a></div></section></div><button class="cookie-settings-button" type="button" data-cookie-settings hidden aria-label="Cookie settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14M5 16h14M9 5v6M15 13v6"></path><circle cx="9" cy="8" r="2"></circle><circle cx="15" cy="16" r="2"></circle></svg><span>Cookie settings</span></button><script>(function(){const googleAnalyticsId = "G-W6T1TJ8W7N";
+
+  const consentKey = 'ts_cookie_consent_v1';
+  const gaCookieNames = ['_ga', `_ga_${googleAnalyticsId.replace('G-', '')}`];
+
+  const consentBanner = document.querySelector('[data-cookie-consent]');
+  const settingsButton = document.querySelector('[data-cookie-settings]');
+  const statisticsCheckbox = document.querySelector('[data-cookie-statistics]');
+  const acceptButton = document.querySelector('[data-cookie-accept]');
+  const rejectButton = document.querySelector('[data-cookie-reject]');
+  const saveButton = document.querySelector('[data-cookie-save]');
+
+  const trackingWindow = window;
+  let analyticsLoaded = false;
+
+  const readConsent = () => {
+    try {
+      const value = window.localStorage.getItem(consentKey);
+      const parsed = value ? JSON.parse(value) : null;
+      return parsed && typeof parsed.analytics === 'boolean' ? parsed : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeConsent = (analytics) => {
+    const state = {
+      analytics,
+      updatedAt: new Date().toISOString(),
+    };
+
+    window.localStorage.setItem(consentKey, JSON.stringify(state));
+    return state;
+  };
+
+  const deleteCookie = (name) => {
+    const hostParts = window.location.hostname.split('.');
+    const domains = [
+      window.location.hostname,
+      hostParts.length > 2 ? `.${hostParts.slice(-2).join('.')}` : `.${window.location.hostname}`,
+    ];
+
+    ['', ...domains].forEach((domain) => {
+      document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax${domain ? `; domain=${domain}` : ''}`;
+    });
+  };
+
+  const clearAnalyticsCookies = () => {
+    gaCookieNames.forEach(deleteCookie);
+  };
+
+  const updateConsentMode = (analytics) => {
+    trackingWindow.gtag?.('consent', 'update', {
+      analytics_storage: analytics ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+  };
+
+  const loadAnalytics = () => {
+    if (analyticsLoaded || document.querySelector(`[src*="googletagmanager.com/gtag/js?id=${googleAnalyticsId}"]`)) {
+      analyticsLoaded = true;
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`;
+    document.head.append(script);
+
+    trackingWindow.gtag?.('js', new Date());
+    trackingWindow.gtag?.('config', googleAnalyticsId, {
+      anonymize_ip: true,
+      send_page_view: true,
+    });
+    analyticsLoaded = true;
+  };
+
+  const applyConsent = (state) => {
+    const analytics = Boolean(state?.analytics);
+    updateConsentMode(analytics);
+
+    if (analytics) {
+      loadAnalytics();
+    } else {
+      clearAnalyticsCookies();
+    }
+
+    if (settingsButton) settingsButton.hidden = false;
+    if (consentBanner) consentBanner.hidden = state !== null;
+    if (statisticsCheckbox) statisticsCheckbox.checked = analytics;
+  };
+
+  const saveConsent = (analytics) => {
+    const state = writeConsent(analytics);
+    applyConsent(state);
+  };
+
+  trackingWindow['trackSiteEvent'] = (name, params = {}) => {
+    const state = readConsent();
+    if (!state?.analytics || !trackingWindow.gtag) return;
+
+    trackingWindow.gtag('event', name, params);
+  };
+
+  const eventParamsForLink = (link) => {
+    const href = link.getAttribute('href') || '';
+    // English routes live under /en/; events are keyed by the language-neutral path.
+    const path = href.replace(/^\/en(?=\/)/, '');
+    const label = link.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80) || href;
+
+    if (href.startsWith('mailto:')) {
+      return { eventName: 'contact_email_click', params: { link_text: label } };
+    }
+
+    if (href.includes('linkedin.com') || href.includes('github.com') || href.includes('xing.com')) {
+      return { eventName: 'social_click', params: { link_url: href, link_text: label } };
+    }
+
+    if (path.startsWith('/projects/')) {
+      return { eventName: 'select_content', params: { content_type: 'project_case_study', item_id: href } };
+    }
+
+    if (path.startsWith('/blog/')) {
+      return { eventName: 'select_content', params: { content_type: 'blog_article', item_id: href } };
+    }
+
+    if (path.startsWith('/cv/')) {
+      return { eventName: 'view_cv', params: { link_text: label } };
+    }
+
+    if (path.startsWith('/contact/')) {
+      return { eventName: 'contact_cta_click', params: { link_text: label } };
+    }
+
+    if (/^https?:\/\//.test(href)) {
+      return { eventName: 'click', params: { link_url: href, outbound: true } };
+    }
+
+    return null;
+  };
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const link = target.closest('a');
+    if (!(link instanceof HTMLAnchorElement)) return;
+
+    const eventData = eventParamsForLink(link);
+    if (!eventData) return;
+
+    trackingWindow['trackSiteEvent']?.(eventData.eventName, eventData.params);
+  });
+
+  acceptButton?.addEventListener('click', () => saveConsent(true));
+  rejectButton?.addEventListener('click', () => saveConsent(false));
+  saveButton?.addEventListener('click', () => saveConsent(Boolean(statisticsCheckbox?.checked)));
+  settingsButton?.addEventListener('click', () => {
+    const state = readConsent();
+
+    if (statisticsCheckbox) statisticsCheckbox.checked = Boolean(state?.analytics);
+    if (consentBanner) consentBanner.hidden = false;
+    settingsButton.hidden = true;
+  });
+
+  applyConsent(readConsent());
+})();</script><script type="module" src="/preview-7x9k2m/v0-plan/assets/BaseLayout.astro_astro_type_script_index_0_lang.xinfvWhN.js"></script></body></html>
