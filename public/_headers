@@ -26,3 +26,7 @@ https://:version.:project.pages.dev/*
 
 /favicon.ico
   Cache-Control: public, max-age=604800
+
+/preview-7x9k2m/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: public, max-age=0, must-revalidate

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de" data-lens="full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    /* Runs before first paint: stored scheme, language and reading lens. */
+    (function () {
+      var root = document.documentElement;
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var scheme = null, lang = null, lens = null;
+      try {
+        scheme = localStorage.getItem('v1-monograph:color-scheme');
+        lang = localStorage.getItem('v1-monograph:lang');
+        lens = localStorage.getItem('v1-monograph:lens');
+      } catch (error) {
+        /* Storage can be blocked; the monograph then follows the system defaults. */
+      }
+      if (scheme === 'light' || scheme === 'dark') { meta.content = scheme; }
+      if (lang !== 'de' && lang !== 'en') {
+        lang = /^en\b/i.test(navigator.language || '') ? 'en' : 'de';
+      }
+      root.lang = lang;
+      root.dataset.lens = lens === 'brief' ? 'brief' : 'full';
+      root.classList.add('is-first');
+    })();
+  </script>
+  <title>Tedd Schreiner | Monografie</title>
+  <meta name="description" content="Tedd Schreiner, DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering. Monografie in fünf Folios: Arbeitsweise, Fallstudien, Kompetenz, Werdegang und Kontakt.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" id="skip" href="#main">Zum Inhalt springen</a>
+
+  <header class="masthead" id="masthead"></header>
+
+  <div class="layout">
+    <div class="rail" id="rail"></div>
+    <main id="main" tabindex="-1">
+      <noscript>
+        <div class="noscript">
+          <p lang="de">Diese Monografie setzt Lese-Modus, Technologie-Ledger und Fallstudien mit JavaScript zusammen. Bitte JavaScript aktivieren oder direkt schreiben: <a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a></p>
+          <p lang="en">This monograph assembles the reading lens, technology ledger and case studies with JavaScript. Please enable JavaScript or write directly: <a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a></p>
+        </div>
+      </noscript>
+    </main>
+  </div>
+
+  <footer class="colophon" id="colophon"></footer>
+
+  <div class="selbar" id="selbar" role="region" hidden></div>
+
+  <dialog class="sheet" id="sheet" closedby="any" aria-labelledby="sheet-title"></dialog>
+  <dialog class="index-dialog" id="index" closedby="any" aria-labelledby="index-title"></dialog>
+
+  <!-- Filled only for the one-click CV print; never shown on screen. -->
+  <div class="print-root" id="print-root"></div>
+
+  <div class="vh" id="live" role="status" aria-live="polite"></div>
+</body>
+</html>
