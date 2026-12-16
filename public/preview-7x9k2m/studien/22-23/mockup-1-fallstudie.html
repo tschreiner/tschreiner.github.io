@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Source of Truth mit i-doit — Tedd Schreiner</title>
+<meta name="description" content="Fallstudie: Aufbau einer verlässlichen Datenbasis für Netzwerkbetrieb, Dokumentation und Automatisierung mit i-doit.">
+<meta name="theme-color" content="#f3efe7">
+<link rel="stylesheet" href="assets/css/monografie.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="head">
+  <div class="wrap">
+    <a class="mark" href="mockup-1.html" aria-label="Tedd Schreiner, zur Startseite">
+      <span class="mark__name">Tedd <i>Schreiner</i></span>
+      <span class="mark__role">DevOps Engineer</span>
+    </a>
+    <p class="runner" aria-hidden="true"><span class="runner__num"></span><span class="runner__text"></span></p>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="mockup-1.html#arbeitsweise">Arbeitsweise</a>
+      <a href="mockup-1.html#schwerpunkte">Schwerpunkte</a>
+      <a href="mockup-1.html#projekte" aria-current="true">Projekte</a>
+      <a href="mockup-1.html#werdegang">Werdegang</a>
+      <a href="mockup-1.html#ehrenamt">Ehrenamt</a>
+      <a href="mockup-1.html#kontakt">Kontakt</a>
+    </nav>
+    <button class="toc-btn" type="button" aria-expanded="false" aria-controls="toc">Inhalt</button>
+  </div>
+</header>
+
+<nav class="toc" id="toc" aria-label="Inhaltsverzeichnis">
+  <ol>
+    <li><a href="#ausgangslage"><span>1</span>Ausgangslage</a></li>
+    <li><a href="#leitfragen"><span>2</span>Leitfragen</a></li>
+    <li><a href="#vorgehen"><span>3</span>Vorgehen</a></li>
+    <li><a href="#folgen"><span>4</span>Was daraus folgt</a></li>
+    <li><a href="#mitnehmen"><span>5</span>Was ich mitnehme</a></li>
+    <li><a href="mockup-1.html"><span>←</span>Zur Startseite</a></li>
+  </ol>
+</nav>
+
+<main id="inhalt">
+  <article>
+    <header class="article-head" data-chapter="" data-num="">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Brotkrumen">
+          <a href="mockup-1.html">Startseite</a><span class="label" aria-hidden="true">/</span>
+          <a href="mockup-1.html#projekte">Projekte</a><span class="label" aria-hidden="true">/</span>
+          <span class="label">Fallstudie 2</span>
+        </nav>
+        <div class="grid">
+          <p class="label rv" style="grid-column: 1 / 13; margin-bottom: 22px">Fallstudie · Network Source of Truth mit i-doit</p>
+          <h1 class="article-title rv" style="--d:.08s">Eine Datenbasis, der man <em>vertrauen</em> kann.</h1>
+          <div class="article-meta rv" style="--d:.2s">
+            <dl>
+              <div><dt class="label">Thema</dt><dd>Network Source of Truth</dd></div>
+              <div><dt class="label">Werkzeug</dt><dd>i-doit</dd></div>
+              <div><dt class="label">Schwerpunkte</dt><dd>Datenmodell, Beziehungen, Verantwortlichkeiten</dd></div>
+              <div><dt class="label">Hinweis</dt><dd>Anonymisiertes Praxisbeispiel</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="essay wrap">
+
+      <section id="ausgangslage" data-chapter="Ausgangslage" data-num="1">
+        <h2><span>01</span>Ausgangslage</h2>
+        <div class="body">
+          <p>Wer Netzwerke automatisieren will, stößt früher oder später auf eine unbequeme Frage: Woher weiß ein Ablauf eigentlich, was richtig ist? Welche Geräte gibt es, wie sind sie verbunden, und welcher Zustand ist gewollt?</p>
+          <p>Ein Playbook kann nur so sorgfältig arbeiten wie die Daten, die es bekommt. Sind Informationen verstreut, unvollständig oder widersprüchlich, wird jede Automatisierung zu einer Wette. Deshalb stand am Anfang nicht das Skript, sondern die Datenbasis.</p>
+        </div>
+        <aside><b>Source of Truth</b>Eine zentrale, gepflegte Datenquelle, an der sich Betrieb, Dokumentation und Automatisierung gemeinsam orientieren.</aside>
+      </section>
+
+      <section id="leitfragen" data-chapter="Leitfragen" data-num="2">
+        <h2><span>02</span>Leitfragen</h2>
+        <div class="body">
+          <p>Bevor ein einziges Objekt angelegt wurde, ging es um ein paar einfache Fragen, die sich erstaunlich schwer beantworten lassen:</p>
+          <ol class="questions">
+            <li>Welche technischen Objekte wollen wir überhaupt abbilden, und wie genau?</li>
+            <li>Wie hängen diese Objekte zusammen, und welche Beziehungen sind wirklich relevant?</li>
+            <li>Wer ist für welche Information verantwortlich?</li>
+            <li>Wie bleibt der Bestand auch in einem Jahr noch aktuell?</li>
+          </ol>
+        </div>
+        <aside><b>Warum Fragen zuerst?</b>Ein Datenmodell legt fest, was später sichtbar und automatisierbar ist. Diese Entscheidung lässt sich nachträglich nur mühsam ändern.</aside>
+      </section>
+
+      <section id="vorgehen" data-chapter="Vorgehen" data-num="3">
+        <h2><span>03</span>Vorgehen</h2>
+        <div class="body">
+          <p>Im Mittelpunkt stand der Aufbau und die Strukturierung einer verlässlichen Datenbasis in i-doit. Drei Dinge waren dabei wichtiger als die reine Menge an Daten:</p>
+          <p><em>Datenqualität.</em> Lieber weniger Objekte, die stimmen, als viele, denen niemand traut.</p>
+          <p><em>Beziehungen.</em> Ein Gerät allein sagt wenig. Erst seine Verbindungen zu Standorten, Schnittstellen und anderen Geräten machen die Daten für Betrieb und Automatisierung nutzbar.</p>
+          <p><em>Verantwortlichkeiten und Pflege.</em> Daten veralten, sobald niemand für sie zuständig ist. Deshalb gehören klare Zuständigkeiten und Pflegeprozesse von Anfang an zum Modell.</p>
+          <blockquote class="pull">Eine Source of Truth ist weniger ein Werkzeug als eine Vereinbarung.</blockquote>
+        </div>
+        <aside><b>Werkzeuge</b>i-doit als Datenbasis. Mit NetBox arbeite ich ebenfalls, wenn es um strukturierte Netzwerkdaten geht.</aside>
+      </section>
+
+      <section aria-label="Abbildung">
+        <figure class="figure-wide plate">
+          <div class="drawing draw only-wide" aria-hidden="true">
+            <svg viewBox="0 0 960 420">
+              <g>
+                <rect class="s n" pathLength="1" x="30" y="60" width="150" height="64"/>
+                <rect class="s n" pathLength="1" x="250" y="60" width="150" height="64"/>
+                <rect class="a" pathLength="1" x="470" y="60" width="150" height="64"/>
+                <rect class="s n" pathLength="1" x="690" y="60" width="150" height="64"/>
+                <rect class="s n" pathLength="1" x="470" y="250" width="150" height="64"/>
+                <rect class="s n" pathLength="1" x="690" y="250" width="150" height="64"/>
+                <path class="s" pathLength="1" d="M180 92 H250 M400 92 H470 M620 92 H690 M765 124 V250 M545 124 V250 M620 282 H690"/>
+                <path class="s d" d="M30 250 H400 V314 H30 Z"/>
+              </g>
+              <text x="105" y="98" text-anchor="middle">Standort</text>
+              <text x="325" y="98" text-anchor="middle">Schrank</text>
+              <text x="545" y="98" text-anchor="middle">Gerät</text>
+              <text x="765" y="98" text-anchor="middle">Schnittstelle</text>
+              <text x="545" y="288" text-anchor="middle">Verantwortung</text>
+              <text x="765" y="288" text-anchor="middle">Verbindung</text>
+              <text x="215" y="288" text-anchor="middle">Pflegeprozess: wer, wann, wie</text>
+              <text class="k" x="30" y="40">Objekte</text>
+              <text class="k" x="30" y="230">Vereinbarungen</text>
+              <line class="s" pathLength="1" x1="30" y1="372" x2="930" y2="372"/>
+              <text x="30" y="400">Abb. 4 — Ein vereinfachtes Objektmodell. Schematisch, ohne Bezug zu einer realen Umgebung.</text>
+            </svg>
+          </div>
+          <div class="drawing draw only-narrow" aria-hidden="true">
+            <svg viewBox="0 0 360 600">
+              <text class="k" x="20" y="24">Objekte</text>
+              <rect class="s n" pathLength="1" x="20" y="40" width="190" height="52"/>
+              <rect class="s n" pathLength="1" x="20" y="132" width="190" height="52"/>
+              <rect class="a" pathLength="1" x="20" y="224" width="190" height="52"/>
+              <rect class="s n" pathLength="1" x="20" y="316" width="190" height="52"/>
+              <rect class="s n" pathLength="1" x="20" y="408" width="190" height="52"/>
+              <rect class="s n" pathLength="1" x="236" y="224" width="110" height="52"/>
+              <path class="s" pathLength="1" d="M115 92 V132 M115 184 V224 M115 276 V316 M115 368 V408 M210 250 H236"/>
+              <text x="115" y="71" text-anchor="middle">Standort</text>
+              <text x="115" y="163" text-anchor="middle">Schrank</text>
+              <text x="115" y="255" text-anchor="middle">Gerät</text>
+              <text x="115" y="347" text-anchor="middle">Schnittstelle</text>
+              <text x="115" y="439" text-anchor="middle">Verbindung</text>
+              <text x="291" y="255" text-anchor="middle">Verantwortung</text>
+              <text class="k" x="20" y="496">Vereinbarungen</text>
+              <rect class="s d" x="20" y="508" width="326" height="40"/>
+              <text x="183" y="533" text-anchor="middle">Pflegeprozess: wer, wann, wie</text>
+              <text x="20" y="584">Abb. 4 — Vereinfachtes Objektmodell, schematisch.</text>
+            </svg>
+          </div>
+        </figure>
+      </section>
+
+      <section id="folgen" data-chapter="Was daraus folgt" data-num="4">
+        <h2><span>04</span>Was daraus folgt</h2>
+        <div class="body">
+          <p>Eine verlässliche Datenbasis verändert die Art, wie man über Änderungen spricht. Statt zu fragen, wie es gerade aussieht, kann man nachsehen. Statt Wissen in einzelnen Köpfen zu verteilen, liegt es an einem Ort, an dem es geprüft und verbessert werden kann.</p>
+          <p>Für die Automatisierung ist das die eigentliche Voraussetzung: Abläufe, die auf strukturierten Inventardaten aufbauen, werden reproduzierbar und nachvollziehbar, weil sie von denselben Informationen ausgehen.</p>
+        </div>
+        <aside><b>Weiterlesen</b><a class="link" href="mockup-1.html#projekte">Netzwerkautomatisierung mit Ansible</a></aside>
+      </section>
+
+      <section id="mitnehmen" data-chapter="Was ich mitnehme" data-num="5">
+        <h2><span>05</span>Was ich mitnehme</h2>
+        <div class="body">
+          <p>Datenqualität ist keine Aufgabe, die man einmal erledigt. Sie ist ein Prozess, der nur funktioniert, wenn er in den Alltag passt. Die beste Struktur nützt wenig, wenn ihre Pflege mühsamer ist als das Problem, das sie lösen soll.</p>
+          <p>Deshalb lohnt es sich, Automatisierungsvorhaben mit der Frage nach den Daten zu beginnen und erst danach mit der Frage nach dem Werkzeug.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="wrap">
+      <nav class="next" aria-label="Weitere Seiten">
+        <a href="mockup-1.html#projekte"><span class="label">Zurück</span><b>Alle Projekte</b></a>
+        <a href="mockup-1.html#kontakt" style="text-align:right"><span class="label">Gespräch</span><b>Kontakt aufnehmen →</b></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="colophon">
+  <div class="wrap grid">
+    <p><span class="label">Kolophon</span><br>Gesetzt aus Newsreader und Instrument Sans. Ohne Cookies, ohne Tracking, ohne externe Abhängigkeiten.</p>
+    <p>© 2026 Tedd Schreiner<br>teddschreiner.de</p>
+    <p class="r"><a class="link" href="#inhalt">Zurück zum Anfang ↑</a></p>
+  </div>
+</footer>
+
+<script src="assets/js/monografie.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tedd Schreiner | DevOps Engineer für AWS Cloud, Automation &amp; AI-assisted Software Engineering</title>
+  <meta
+    name="description"
+    content="Tedd Schreiner ist DevOps Engineer mit Fokus auf AWS Cloud, CI/CD, Kubernetes, Infrastruktur- und Netzwerkautomatisierung (NSoT, Ansible, i-doit/NetBox), ITSM-Prozesse und AI-assisted Software Engineering."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2311161a'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23f6f7f5' font-family='ui-monospace,Consolas,monospace' font-size='13' font-weight='700'%3ETS%3C/text%3E%3C/svg%3E"
+  />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('ts_neon_extra_theme');
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+        var l = localStorage.getItem('ts_neon_extra_lang');
+        if (l === 'en' || l === 'de') {
+          document.documentElement.lang = l;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main-content" data-i18n="skip_content">Zum Hauptinhalt springen</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html" aria-label="Tedd Schreiner — Startseite">
+        <span class="brand-mark" aria-hidden="true">TS</span>
+        <span class="brand-text">
+          <span class="brand-name">Tedd Schreiner</span>
+          <span class="brand-sub" data-i18n="brand_sub">DevOps · AWS Cloud · Automation</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" data-i18n-attr="aria-label:nav_label" aria-label="Hauptnavigation">
+        <a href="./index.html" aria-current="page" data-i18n="nav_home">Startseite</a>
+        <a href="#kompetenzen" data-i18n="nav_skills">Kompetenzen</a>
+        <a href="#case-studies" data-i18n="nav_cases">Case Studies</a>
+        <a href="./detail.html" data-i18n="nav_cv">Profil &amp; CV</a>
+        <a href="#kontakt" data-i18n="nav_contact">Kontakt</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switch" role="group" data-i18n-attr="aria-label:lang_group_label" aria-label="Sprache wählen">
+          <button class="lang-btn" type="button" data-lang-btn="de" aria-pressed="true">DE</button>
+          <button class="lang-btn" type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button
+          class="icon-btn"
+          type="button"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="Auf dunkles Farbschema umschalten"
+        >
+          <svg data-icon="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg data-icon="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <span class="theme-label">Dunkel</span>
+        </button>
+
+        <button
+          class="icon-btn menu-toggle"
+          type="button"
+          data-menu-toggle
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Menü öffnen"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" data-i18n-attr="aria-label:nav_label" aria-label="Hauptnavigation" hidden>
+      <div class="container">
+        <ul class="mobile-nav-list">
+          <li><a href="./index.html" aria-current="page" data-i18n="nav_home">Startseite</a></li>
+          <li><a href="#kompetenzen" data-i18n="nav_skills">Kompetenzen</a></li>
+          <li><a href="#case-studies" data-i18n="nav_cases">Case Studies</a></li>
+          <li><a href="./detail.html" data-i18n="nav_cv">Profil &amp; CV</a></li>
+          <li><a href="#kontakt" data-i18n="nav_contact">Kontakt</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-spec-bar">
+          <span data-i18n="hero_spec_left">DEVOPS ENGINEER · AWS CLOUD · CI/CD · KUBERNETES · NSOT · ITSM · AI ENGINEERING</span>
+          <span data-i18n="hero_spec_right">KARRIERE &amp; BERATUNG · DE / EN</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div>
+              <p class="hero-eyebrow" data-i18n="hero_eyebrow">Tedd Schreiner — Technisches Profil</p>
+              <h1 class="hero-title" data-i18n="hero_title">
+                DevOps Engineer für AWS Cloud, Automatisierung und AI-assisted Software Engineering.
+              </h1>
+              <p class="hero-lead" data-i18n="hero_lead">
+                Ich entwickle und betreibe Cloud-Infrastruktur, CI/CD-Workflows und Automatisierungen, die
+                Software-Deployments, ITSM-Prozesse und Netzwerkbetrieb verlässlicher machen.
+              </p>
+              <p class="hero-sub" data-i18n="hero_sub">
+                Erfahrung mit AWS, GitHub/GitLab Workflows, Kubernetes, Linux, Netzwerkautomatisierung (NSoT, Ansible,
+                i-doit/NetBox) und AI-gestützten Engineering-Prozessen — für Festanstellungen ebenso wie für fokussierte
+                Projekt- und Beratungsmandate.
+              </p>
+
+              <div class="hero-actions">
+                <a class="btn btn--primary" href="./detail.html" data-i18n="hero_cta_cv">Profil &amp; CV ansehen</a>
+                <a class="btn btn--secondary" href="#kontakt" data-i18n="hero_cta_contact">Rolle oder Projekt anfragen</a>
+                <a class="btn btn--ghost" href="#case-studies" data-i18n="hero_cta_cases">Case Studies</a>
+              </div>
+            </div>
+
+            <dl class="spec-strip">
+              <div class="spec-cell">
+                <dt data-i18n="hero_spec_1_k">Aktuelle Rolle</dt>
+                <dd data-i18n="hero_spec_1_v">DevOps Engineer · EOS Technology Solutions GmbH (seit 09/2022)</dd>
+              </div>
+              <div class="spec-cell">
+                <dt data-i18n="hero_spec_2_k">Kernstack</dt>
+                <dd data-i18n="hero_spec_2_v">AWS · CI/CD · Kubernetes · Ansible · NSoT (i-doit / NetBox) · ITSM</dd>
+              </div>
+              <div class="spec-cell">
+                <dt data-i18n="hero_spec_3_k">Einsatzkontext</dt>
+                <dd data-i18n="hero_spec_3_v">Festanstellung (DevOps / Cloud / Platform) &amp; Freelance / Beratung</dd>
+              </div>
+            </dl>
+          </div>
+
+          <figure class="portrait-frame">
+            <div class="portrait-media">
+              <img
+                src="../../../images/tedd-schreiner-hero.jpg"
+                alt="Portrait von Tedd Schreiner auf einer Treppe"
+                data-i18n-attr="alt:hero_img_alt"
+                width="1200"
+                height="1200"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="portrait-caption">
+              <span><strong>Tedd Schreiner</strong> · <span data-i18n="hero_cap_role">DevOps · Cloud · Automation</span></span>
+              <span data-i18n="hero_cap_loc">Brilon / Hamburg</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 01: Equal Dual Entry Paths -->
+    <section id="einstieg" class="section section--alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-index" data-i18n="s1_idx">01 / Einstiegspfade</p>
+          <h2 class="section-title" data-i18n="s1_title">
+            Zwei Wege der Zusammenarbeit — ein klares technisches Profil.
+          </h2>
+          <p class="section-lead" data-i18n="s1_lead">
+            Ob dauerhafte Verstärkung im Engineering-Team oder gezielte Unterstützung bei Infrastruktur, Automatisierung
+            und Betrieb: Beide Einstiege setzen auf sachliche Einordnung, transparente Rahmenbedingungen und wartbare
+            Ergebnisse.
+          </p>
+        </div>
+
+        <div class="dual-grid">
+          <article class="track-panel track-panel--career">
+            <div class="track-kicker">
+              <span data-i18n="career_kicker">Pfad A · Karriere &amp; Festanstellung</span>
+              <span class="track-audience" data-i18n="career_audience">Für Recruiter, Hiring Manager &amp; Engineering Leads</span>
+            </div>
+            <h3 class="track-title" data-i18n="career_title">
+              Rollen an der Schnittstelle von Cloud, Automation und Betrieb.
+            </h3>
+            <p class="track-copy" data-i18n="career_copy">
+              Passend für Positionen, in denen Infrastruktur, Deployments und technische Prozesse zuverlässiger,
+              nachvollziehbarer und stärker automatisiert werden sollen.
+            </p>
+            <ul class="track-list">
+              <li data-i18n="career_b1">
+                Passende Rollen: DevOps Engineer, AWS Cloud Engineer, Platform Engineer, Infrastructure oder Network
+                Automation Engineer, CI/CD Engineer, AI Software Engineer mit Automatisierungsfokus.
+              </li>
+              <li data-i18n="career_b2">
+                Kombination aus Softwareentwicklung, Systemadministration, Cloud-/Linux-Betrieb, NSoT-Datenmodellierung
+                und AI-gestützten Engineering-Workflows.
+              </li>
+              <li data-i18n="career_b3">
+                Dokumentierte Erfahrung mit Produktivbetrieb, ITSM-Automatisierung (Jira Service Management, PowerShell)
+                und IHK-Ausbildereignung (2022).
+              </li>
+            </ul>
+            <p class="track-meta">
+              <strong data-i18n="career_meta_label">Hilfreich für eine schnelle Einschätzung:</strong>
+              <span data-i18n="career_meta_text">Rollenprofil, Tech Stack, Remote-/Hybrid-Regelung, Standort, Startzeitpunkt und Gehaltsrahmen.</span>
+            </p>
+            <div class="track-actions">
+              <a class="btn btn--primary" href="./detail.html" data-i18n="career_cta_cv">Vollständigen CV öffnen</a>
+              <a class="btn btn--secondary" href="#kontakt" data-select-track="career" data-i18n="career_cta_inquire">Rolle anfragen</a>
+            </div>
+          </article>
+
+          <article class="track-panel track-panel--freelance">
+            <div class="track-kicker">
+              <span data-i18n="freelance_kicker">Pfad B · Freelance &amp; Beratung</span>
+              <span class="track-audience" data-i18n="freelance_audience">Für Entscheider &amp; Teams mit konkretem Bedarf</span>
+            </div>
+            <h3 class="track-title" data-i18n="freelance_title">
+              Pragmatische Automatisierung und robuste Abläufe im Betrieb.
+            </h3>
+            <p class="track-copy" data-i18n="freelance_copy">
+              Gezielte technische Mitarbeit und Beratung dort, wo gewachsene Abläufe, unklare Inventardaten oder
+              manuelle Deployments den Betrieb ausbremsen.
+            </p>
+            <ul class="track-list">
+              <li data-i18n="freelance_b1">
+                AWS Cloud &amp; Platform Engineering: Linux, Container (Docker, Kubernetes), Betriebsfähigkeit und
+                wiederholbare Plattformgrundlagen.
+              </li>
+              <li data-i18n="freelance_b2">
+                CI/CD &amp; ITSM-Automation: GitHub Actions, GitLab CI, Jenkins, Python, PowerShell, Jira Service
+                Management und REST-APIs.
+              </li>
+              <li data-i18n="freelance_b3">
+                Network Automation &amp; NSoT: Strukturierte Netzwerkdaten mit i-doit oder NetBox, vorsichtige
+                Ansible-Workflows mit Guardrails sowie testbare EVE-NG/GNS3-Labs.
+              </li>
+            </ul>
+            <p class="track-meta">
+              <strong data-i18n="freelance_meta_label">Hilfreich für die Projekteinordnung:</strong>
+              <span data-i18n="freelance_meta_text">Aufgabenstellung, Tech Stack, Vertragsart, Remote-/Hybrid-Anteil, Standort, Startzeitpunkt und Budgetrahmen.</span>
+            </p>
+            <div class="track-actions">
+              <a class="btn btn--secondary" href="#case-studies" data-i18n="freelance_cta_cases">Case Studies prüfen</a>
+              <a class="btn btn--oxide" href="#kontakt" data-select-track="freelance" data-i18n="freelance_cta_inquire">Projekt anfragen</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 02: Technical Competencies -->
+    <section id="kompetenzen" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-index" data-i18n="s2_idx">02 / Technische Schwerpunkte</p>
+          <h2 class="section-title" data-i18n="s2_title">
+            Cloud-Infrastruktur, Deployment-Automation und Betrieb zusammen gedacht.
+          </h2>
+          <p class="section-lead" data-i18n="s2_lead">
+            Der gemeinsame Nenner aller Schwerpunkte: Systeme sollen verständlicher, zuverlässiger und besser
+            automatisierbar werden — ohne unnötige Komplexität.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Kompetenzen filtern">
+          <button class="filter-btn" type="button" data-skill-filter data-filter="all" aria-pressed="true" data-i18n="filter_all">Alle Bereiche (5)</button>
+          <button class="filter-btn" type="button" data-skill-filter data-filter="cloud" aria-pressed="false" data-i18n="filter_cloud">Cloud &amp; CI/CD</button>
+          <button class="filter-btn" type="button" data-skill-filter data-filter="automation" aria-pressed="false" data-i18n="filter_automation">Automation &amp; ITSM</button>
+          <button class="filter-btn" type="button" data-skill-filter data-filter="network" aria-pressed="false" data-i18n="filter_network">Netzwerk &amp; NSoT</button>
+          <button class="filter-btn" type="button" data-skill-filter data-filter="ai" aria-pressed="false" data-i18n="filter_ai">AI Engineering</button>
+        </div>
+
+        <div id="skill-grid" class="cluster-grid" data-filtered="all">
+          <article class="cluster-card" data-skill-card data-groups="cloud">
+            <span class="cluster-code" data-i18n="sk1_code">02.1 · CLOUD &amp; INFRASTRUKTUR</span>
+            <h3 class="cluster-title" data-i18n="sk1_title">AWS Cloud &amp; Infrastructure</h3>
+            <p class="cluster-desc" data-i18n="sk1_desc">
+              AWS-nahe Infrastruktur, Linux, Container, Betriebsfähigkeit und technische Plattformgrundlagen.
+            </p>
+            <ul class="tag-list">
+              <li class="tag">AWS</li>
+              <li class="tag">Linux</li>
+              <li class="tag">Docker</li>
+              <li class="tag">Kubernetes</li>
+              <li class="tag">Cloud Infrastructure</li>
+              <li class="tag">Infrastructure Operations</li>
+            </ul>
+          </article>
+
+          <article class="cluster-card" data-skill-card data-groups="cloud">
+            <span class="cluster-code" data-i18n="sk2_code">02.2 · DELIVERY</span>
+            <h3 class="cluster-title" data-i18n="sk2_title">CI/CD &amp; Deployment Automation</h3>
+            <p class="cluster-desc" data-i18n="sk2_desc">
+              Build-, Test- und Deployment-Abläufe mit nachvollziehbaren Workflows und klaren Übergängen in den Betrieb.
+            </p>
+            <ul class="tag-list">
+              <li class="tag">GitHub Actions</li>
+              <li class="tag">GitLab CI</li>
+              <li class="tag">Jenkins</li>
+              <li class="tag">Git</li>
+              <li class="tag">Deployment Automation</li>
+              <li class="tag">Release Workflows</li>
+            </ul>
+          </article>
+
+          <article class="cluster-card" data-skill-card data-groups="automation">
+            <span class="cluster-code" data-i18n="sk3_code">02.3 · BETRIEB &amp; PROZESSE</span>
+            <h3 class="cluster-title" data-i18n="sk3_title">Automation &amp; ITSM Workflows</h3>
+            <p class="cluster-desc" data-i18n="sk3_desc">
+              Automatisierung technischer Prozesse an der Schnittstelle von Betrieb, Service Management und Engineering.
+            </p>
+            <ul class="tag-list">
+              <li class="tag">Ansible</li>
+              <li class="tag">Python</li>
+              <li class="tag">PowerShell</li>
+              <li class="tag">Jira Service Management</li>
+              <li class="tag">REST APIs</li>
+              <li class="tag">Workflow Automation</li>
+            </ul>
+          </article>
+
+          <article class="cluster-card" data-skill-card data-groups="network automation">
+            <span class="cluster-code" data-i18n="sk4_code">02.4 · NETZWERKDATEN</span>
+            <h3 class="cluster-title" data-i18n="sk4_title">Network Automation &amp; Source of Truth</h3>
+            <p class="cluster-desc" data-i18n="sk4_desc">
+              Strukturierte Netzwerkdaten, Schnittstellen und Automatisierung für nachvollziehbare Netzwerkbetriebsabläufe.
+            </p>
+            <ul class="tag-list">
+              <li class="tag">Ansible</li>
+              <li class="tag">i-doit</li>
+              <li class="tag">NetBox</li>
+              <li class="tag">NSoT</li>
+              <li class="tag">REST APIs</li>
+              <li class="tag">Network Automation</li>
+            </ul>
+          </article>
+
+          <article class="cluster-card" data-skill-card data-groups="ai automation">
+            <span class="cluster-code" data-i18n="sk5_code">02.5 · ENGINEERING WORKFLOWS</span>
+            <h3 class="cluster-title" data-i18n="sk5_title">AI-assisted Software Engineering</h3>
+            <p class="cluster-desc" data-i18n="sk5_desc">
+              AI-unterstützte Entwicklung, technische Analyse und Automatisierung von Engineering-Prozessen.
+            </p>
+            <ul class="tag-list">
+              <li class="tag">AI-assisted Development</li>
+              <li class="tag">AI Workflows</li>
+              <li class="tag">Code Review</li>
+              <li class="tag">Automation</li>
+              <li class="tag">Developer Tooling</li>
+            </ul>
+          </article>
+
+          <aside class="cluster-card cluster-card--wide cluster-card--summary" data-skill-card data-groups="all cloud automation network ai">
+            <span class="cluster-code" data-i18n="sk6_code">02.6 · ARBEITSWEISE</span>
+            <h3 class="cluster-title" data-i18n="pr3_title">Verständlicher, wartbarer Betrieb</h3>
+            <p class="cluster-desc" data-i18n="pr3_text">
+              Entscheidend ist nicht das einzelne Tool, sondern ob daraus robuste, erklärbare und praktikable Lösungen entstehen.
+            </p>
+            <div class="track-actions">
+              <a class="btn btn--secondary btn--sm" href="./detail.html#arbeitsweise" data-i18n="detail_jump_about">Arbeitsweise &amp; Rollen</a>
+            </div>
+          </aside>
+        </div>
+
+        <div class="principles-grid">
+          <div class="principle-item">
+            <h3 data-i18n="pr1_title">Datenmodell vor Tooling</h3>
+            <p data-i18n="pr1_text">
+              Eine Source of Truth entsteht zuerst durch klare Objekte, Beziehungen und Pflegeverantwortung — Automatisierung setzt darauf auf.
+            </p>
+          </div>
+          <div class="principle-item">
+            <h3 data-i18n="pr2_title">Kleine Schritte mit Guardrails</h3>
+            <p data-i18n="pr2_text">
+              Vorabprüfung, lesbare Playbooks und klare Grenzen zwischen Abfrage und Änderung reduzieren Risiko im operativen Betrieb.
+            </p>
+          </div>
+          <div class="principle-item">
+            <h3 data-i18n="pr3_title">Verständlicher, wartbarer Betrieb</h3>
+            <p data-i18n="pr3_text">
+              Entscheidend ist nicht das einzelne Tool, sondern ob daraus robuste, erklärbare und praktikable Lösungen entstehen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Anonymized Case Studies -->
+    <section id="case-studies" class="section section--alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-index" data-i18n="s3_idx">03 / Ausgewählte Case Studies</p>
+          <h2 class="section-title" data-i18n="s3_title">
+            Projektbeispiele aus Infrastruktur, Automatisierung und Netzwerkbetrieb.
+          </h2>
+          <p class="section-lead" data-i18n="s3_lead">
+            Die Projektbeispiele sind bewusst anonymisiert. Sie zeigen Problem, Kontext, Rolle, Vorgehen, Lösung,
+            Ergebnis und Lessons Learned, ohne vertrauliche Betriebsdetails offenzulegen.
+          </p>
+        </div>
+
+        <div class="case-grid">
+          <article class="case-card">
+            <div class="case-card-head">
+              <span class="case-card-code">CS-01</span>
+              <span data-i18n="cs1_cat">Network Automation</span>
+            </div>
+            <div class="case-card-body">
+              <h3 class="case-card-title" data-i18n="cs1_title">Network Source of Truth mit i-doit</h3>
+              <p class="case-card-desc" data-i18n="cs1_desc">
+                Strukturierte Netzwerkdaten als belastbare Grundlage für Inventar, Betrieb, Synchronisation und Automatisierung.
+              </p>
+              <p class="case-impact">
+                <strong data-i18n="cs_impact_label">Wirkung</strong>
+                <span data-i18n="cs1_impact">Netzwerkdaten wurden klarer modelliert und als belastbarere Grundlage für Betrieb, Dokumentation und Automatisierung nutzbar.</span>
+              </p>
+            </div>
+            <div class="case-card-foot">
+              <ul class="tag-list">
+                <li class="tag">i-doit</li>
+                <li class="tag">NSoT</li>
+                <li class="tag">REST APIs</li>
+                <li class="tag">Ansible</li>
+              </ul>
+              <button class="btn btn--secondary btn--sm" type="button" data-open-case="nsot" data-i18n="cs_read_btn">
+                Dossier vollständig lesen
+              </button>
+            </div>
+          </article>
+
+          <article class="case-card">
+            <div class="case-card-head">
+              <span class="case-card-code">CS-02</span>
+              <span data-i18n="cs2_cat">Automation</span>
+            </div>
+            <div class="case-card-body">
+              <h3 class="case-card-title" data-i18n="cs2_title">Netzwerkautomatisierung mit Ansible</h3>
+              <p class="case-card-desc" data-i18n="cs2_desc">
+                Wiederholbare Netzwerkänderungen und Abfragen mit Ansible, REST-Schnittstellen und strukturierten Inventardaten.
+              </p>
+              <p class="case-impact">
+                <strong data-i18n="cs_impact_label">Wirkung</strong>
+                <span data-i18n="cs2_impact">Wiederkehrende Netzwerkabfragen und Änderungen wurden in kleinere, prüfbare Automatisierungsschritte überführt.</span>
+              </p>
+            </div>
+            <div class="case-card-foot">
+              <ul class="tag-list">
+                <li class="tag">Ansible</li>
+                <li class="tag">REST</li>
+                <li class="tag">YAML</li>
+                <li class="tag">Git</li>
+                <li class="tag">Aruba</li>
+                <li class="tag">HPE/H3C</li>
+              </ul>
+              <button class="btn btn--secondary btn--sm" type="button" data-open-case="ansible" data-i18n="cs_read_btn">
+                Dossier vollständig lesen
+              </button>
+            </div>
+          </article>
+
+          <article class="case-card">
+            <div class="case-card-head">
+              <span class="case-card-code">CS-03</span>
+              <span data-i18n="cs3_cat">Infrastructure Lab</span>
+            </div>
+            <div class="case-card-body">
+              <h3 class="case-card-title" data-i18n="cs3_title">Virtuelles Netzwerk-Lab</h3>
+              <p class="case-card-desc" data-i18n="cs3_desc">
+                Virtuelle Netzwerkumgebung zur Abbildung relevanter Szenarien, Tests und reproduzierbarer Automatisierungsabläufe.
+              </p>
+              <p class="case-impact">
+                <strong data-i18n="cs_impact_label">Wirkung</strong>
+                <span data-i18n="cs3_impact">Technische Annahmen konnten kontrollierter getestet und dokumentierte Abläufe besser vorbereitet werden.</span>
+              </p>
+            </div>
+            <div class="case-card-foot">
+              <ul class="tag-list">
+                <li class="tag">EVE-NG</li>
+                <li class="tag">GNS3</li>
+                <li class="tag">Ansible</li>
+                <li class="tag" data-i18n="tag_net_design">Netzwerkdesign</li>
+              </ul>
+              <button class="btn btn--secondary btn--sm" type="button" data-open-case="lab" data-i18n="cs_read_btn">
+                Dossier vollständig lesen
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <p class="case-note" data-i18n="cs_note">
+          Hinweis: Konkrete Gerätedetails, nicht öffentliche Namen, produktive Netzstrukturen und geschützte Betriebsinformationen sind bewusst abstrahiert.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 04: Career Excerpt -->
+    <section id="werdegang-auszug" class="section">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <p class="section-index" data-i18n="s4_idx">04 / Werdegang-Auszug</p>
+            <h2 class="section-title" data-i18n="s4_title">
+              Der rote Faden: Systeme verstehen, ordnen und automatisieren.
+            </h2>
+            <p class="section-lead" data-i18n="s4_lead">
+              Entwicklung, Infrastruktur, Automatisierung und Betrieb wachsen über die Stationen zu einem konsistenten
+              technischen Profil zusammen.
+            </p>
+          </div>
+          <a class="btn btn--secondary" href="./detail.html" data-i18n="s4_cta_all">Vollständigen CV öffnen</a>
+        </div>
+
+        <ol class="career-ledger" aria-label="Aktuelle berufliche Stationen">
+          <li class="career-row">
+            <div class="career-meta">
+              <p class="career-period">
+                <span data-i18n="exp_eos_period">09/2022 – heute</span>
+                <span class="badge-current" data-i18n="badge_current">Aktuell</span>
+              </p>
+              <p class="career-location">Hamburg</p>
+              <span class="logo-tile" title="EOS Technology Solutions GmbH">
+                <img
+                  src="../../../images/logos/eos-technology-solutions.svg"
+                  alt="Logo EOS Technology Solutions GmbH"
+                  width="120"
+                  height="45"
+                  decoding="async"
+                />
+              </span>
+            </div>
+            <div class="career-content">
+              <h3 class="career-role" data-i18n="exp_eos_role">DevOps Engineer</h3>
+              <p class="career-company">EOS Technology Solutions GmbH</p>
+              <p class="career-summary" data-i18n="exp_eos_summary">
+                Aktuelle Rolle mit Schwerpunkt auf Netzwerkautomatisierung, Source-of-Truth-Daten, Linux-Automation und
+                technischem Betrieb.
+              </p>
+              <ul class="career-highlights">
+                <li data-i18n="exp_eos_h1">Netzwerkautomatisierung mit Ansible, REST und herstellerspezifischen Netzwerkplattformen.</li>
+                <li data-i18n="exp_eos_h2">Aufbau und Pflege einer Network Source of Truth mit i-doit als Grundlage für Betrieb, Dokumentation und Automatisierung.</li>
+                <li data-i18n="exp_eos_h3">Linux-Systemadministration und Automatisierung mit AlmaLinux, Foreman und Ansible.</li>
+                <li data-i18n="exp_eos_h4">Virtual Network Lab für Topologieverständnis, Tests und reproduzierbare Szenarien.</li>
+              </ul>
+              <ul class="tag-list">
+                <li class="tag">Ansible</li>
+                <li class="tag">i-doit</li>
+                <li class="tag">REST APIs</li>
+                <li class="tag">AlmaLinux</li>
+                <li class="tag">Foreman</li>
+                <li class="tag">EVE-NG</li>
+                <li class="tag">GNS3</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="career-row">
+            <div class="career-meta">
+              <p class="career-period" data-i18n="exp_wg_period">01/2020 – 08/2022</p>
+              <p class="career-location">Brilon</p>
+              <span class="logo-tile logo-tile--square" title="Wunschgutschein GmbH">
+                <img
+                  src="../../../images/logos/wunschgutschein.png"
+                  alt="Logo Wunschgutschein GmbH"
+                  width="48"
+                  height="48"
+                  decoding="async"
+                />
+              </span>
+            </div>
+            <div class="career-content">
+              <h3 class="career-role" data-i18n="exp_wg_role">IT-Systemadministrator</h3>
+              <p class="career-company">Wunschgutschein GmbH</p>
+              <p class="career-summary" data-i18n="exp_wg_summary">
+                Breite Infrastrukturrolle in einem wachsenden Umfeld mit Fokus auf Modernisierung, ITSM, Monitoring und
+                Automatisierung.
+              </p>
+              <ul class="career-highlights">
+                <li data-i18n="exp_wg_h1">Modernisierung von Netzwerk-, Server-, Datenbank- und Monitoring-Systemen.</li>
+                <li data-i18n="exp_wg_h2">Einführung von Microsoft 365 und Endpoint-Management-Prozessen.</li>
+                <li data-i18n="exp_wg_h3">Automatisierung von ITSM-Abläufen mit Jira Service Management, PowerShell und CI-Workflows.</li>
+                <li data-i18n="exp_wg_h4">Aufbau von IPAM- und Automatisierungsgrundlagen mit NetBox, REST, Ansible und NAPALM.</li>
+              </ul>
+              <ul class="tag-list">
+                <li class="tag">Microsoft 365</li>
+                <li class="tag">PowerShell</li>
+                <li class="tag">Ansible</li>
+                <li class="tag">NetBox</li>
+                <li class="tag">Jira Service Management</li>
+                <li class="tag">PRTG</li>
+                <li class="tag">Graylog</li>
+                <li class="tag">Docker</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+
+        <div class="career-bridge">
+          <p data-i18n="career_bridge_text">
+            Weitere Stationen (HAMMELSPRUNG GmbH, maxconvert UG, MyBOOM Internet GmbH), IHK-Qualifikationen, Sprachen und
+            DRK-Ehrenamt finden sich im vollständigen Profil.
+          </p>
+          <a class="btn btn--primary" href="./detail.html" data-i18n="career_bridge_btn">Zum vollständigen CV &amp; Profil</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Contact Studio -->
+    <section id="kontakt" class="section section--alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-index" data-i18n="s5_idx">05 / Kontakt &amp; Anfrage</p>
+          <h2 class="section-title" data-i18n="s5_title">
+            Direkter Austausch zu Rollen, Projekten oder technischer Beratung.
+          </h2>
+          <p class="section-lead" data-i18n="s5_lead">
+            Relevant sind Anfragen zu AWS Cloud, CI/CD, Kubernetes, Infrastrukturautomatisierung, Software Deployments,
+            ITSM-Prozessen, Netzwerkautomatisierung und AI-gestütztem Software Engineering.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-aside">
+            <div class="info-panel">
+              <h3 data-i18n="contact_context_title">Hilfreiche Angaben für eine schnelle Einordnung</h3>
+              <ul id="contact-checklist" class="checklist">
+                <li>Rollenprofil und Teamkontext</li>
+                <li>Relevanter Tech Stack (z. B. AWS, CI/CD, Kubernetes, Ansible)</li>
+                <li>Vertragsart sowie Remote-/Hybrid-Regelung</li>
+                <li>Standort und gewünschter Startzeitpunkt</li>
+                <li>Gehaltsrahmen für eine realistische Einordnung</li>
+              </ul>
+            </div>
+
+            <div class="info-panel">
+              <h3 data-i18n="contact_direct_title">Direktkontakt &amp; Profile</h3>
+              <div class="direct-links">
+                <div class="email-row">
+                  <a class="email-address" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+                  <button class="btn btn--secondary btn--sm" type="button" data-copy-email data-i18n="contact_copy_email">
+                    E-Mail kopieren
+                  </button>
+                </div>
+
+                <div class="social-row">
+                  <a class="btn btn--secondary btn--sm" href="https://www.linkedin.com/in/teddschreiner/" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C21.65 8.65 22 11.2 22 14.5V21h-4v-5.7c0-1.36-.03-3.1-1.9-3.1-1.9 0-2.19 1.48-2.19 3V21h-4V9z"/></svg>
+                    LinkedIn
+                  </a>
+                  <a class="btn btn--secondary btn--sm" href="https://www.xing.com/profile/Tedd_Schreiner" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.19 2c-.4 0-.7.23-.87.55l-7.24 12.82 4.61 8.08c.18.32.5.55.9.55h2.9c.34 0 .54-.27.38-.58l-4.58-8.05L21.5 2.58c.16-.31-.04-.58-.38-.58h-2.93zM6.73 6.13c-.34 0-.54.27-.38.58l2.22 3.92-3.44 6.08c-.16.31.04.58.38.58h2.85c.4 0 .71-.23.89-.55l3.48-6.11-2.25-3.97a1 1 0 0 0-.89-.55H6.73z"/></svg>
+                    Xing
+                  </a>
+                  <a class="btn btn--secondary btn--sm" href="https://github.com/tschreiner" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+                    GitHub
+                  </a>
+                </div>
+              </div>
+              <p class="prototype-note" data-i18n="contact_proto_note">
+                Prototyp-Hinweis: Dieses Formular arbeitet rein lokal im Browser. Es erfolgt kein Server-Versand und kein
+                Tracking. Nach der Prüfung können Sie den strukturierten Entwurf direkt in Ihrem Mail-Programm öffnen
+                oder kopieren.
+              </p>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="track-switcher" role="group" aria-label="Anfragekontext wählen">
+              <button
+                class="track-tab"
+                type="button"
+                data-track-tab="career"
+                data-track="career"
+                aria-pressed="true"
+                data-i18n="track_btn_career"
+              >
+                Karriere / Festanstellung
+              </button>
+              <button
+                class="track-tab"
+                type="button"
+                data-track-tab="freelance"
+                data-track="freelance"
+                aria-pressed="false"
+                data-i18n="track_btn_freelance"
+              >
+                Freelance / Beratung
+              </button>
+            </div>
+
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="form-row">
+                <div class="field">
+                  <label for="contact-name" data-i18n="field_name">Name</label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    required
+                    placeholder="Vor- und Nachname"
+                    data-i18n-attr="placeholder:ph_name"
+                  />
+                </div>
+                <div class="field">
+                  <label for="contact-email" data-i18n="field_email">E-Mail</label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    placeholder="name@organisation.de"
+                    data-i18n-attr="placeholder:ph_email"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="field">
+                  <label for="contact-org" data-i18n="field_org">Organisation / Unternehmen (optional)</label>
+                  <input
+                    id="contact-org"
+                    name="organization"
+                    type="text"
+                    autocomplete="organization"
+                    placeholder="Unternehmen oder Team"
+                    data-i18n-attr="placeholder:ph_org"
+                  />
+                </div>
+                <div class="field">
+                  <label for="contact-area" data-i18n="field_area">Themenschwerpunkt</label>
+                  <select id="contact-area" name="area">
+                    <option value="area_1" data-i18n="area_1">DevOps &amp; AWS Cloud</option>
+                    <option value="area_2" data-i18n="area_2">CI/CD &amp; Software Deployment</option>
+                    <option value="area_3" data-i18n="area_3">Kubernetes &amp; Platform Engineering</option>
+                    <option value="area_4" data-i18n="area_4">Automation &amp; AI-assisted Software Engineering</option>
+                    <option value="area_5" data-i18n="area_5">Network Automation (NSoT / Ansible)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="contact-subject" data-i18n="field_subject">Betreff</label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  required
+                  placeholder="z. B. DevOps / AWS Cloud Engineer (Remote/Hybrid)"
+                />
+              </div>
+
+              <div class="field">
+                <label for="contact-message" data-i18n="field_message">Nachricht</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows="5"
+                  required
+                  placeholder="Kurzüberblick zu Rolle oder Aufgabe, Tech Stack, Remote-/Hybrid-Regelung, Standort, Startzeitpunkt und Gehalts- oder Budgetrahmen."
+                  data-i18n-attr="placeholder:ph_message"
+                ></textarea>
+              </div>
+
+              <label class="checkbox-field" for="contact-privacy">
+                <input id="contact-privacy" name="privacy" type="checkbox" required />
+                <span>
+                  <span data-i18n="field_privacy_prefix">Ich bin einverstanden, dass meine Angaben zur Vorbereitung einer Kontaktaufnahme lokal verarbeitet werden. Hinweise in der </span>
+                  <button class="inline-link-btn" type="button" data-open-legal="privacy" data-i18n="field_privacy_link">Datenschutzerklärung</button><span data-i18n="field_privacy_suffix">.</span>
+                </span>
+              </label>
+
+              <div class="btn-group">
+                <button class="btn btn--primary" type="submit" data-i18n="form_submit">Anfrage-Entwurf prüfen (lokal)</button>
+                <button class="btn btn--secondary" type="reset" data-i18n="form_reset">Zurücksetzen</button>
+              </div>
+
+              <div id="contact-feedback" class="form-feedback" role="status" aria-live="polite" tabindex="-1" hidden></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="./index.html">
+            <span class="brand-mark" aria-hidden="true">TS</span>
+            <span class="brand-text">
+              <span class="brand-name">Tedd Schreiner</span>
+              <span class="brand-sub">teddschreiner.de</span>
+            </span>
+          </a>
+          <p data-i18n="footer_intro">
+            DevOps Engineer mit Fokus auf AWS Cloud, CI/CD, Kubernetes, Infrastruktur- und Netzwerkautomatisierung,
+            ITSM-Prozesse und AI-assisted Software Engineering.
+          </p>
+        </div>
+
+        <nav aria-label="Footer Navigation">
+          <h2 class="footer-heading" data-i18n="footer_nav_h">Navigation</h2>
+          <ul class="footer-list">
+            <li><a href="./index.html" data-i18n="nav_home">Startseite</a></li>
+            <li><a href="./detail.html" data-i18n="nav_cv">Profil &amp; CV</a></li>
+            <li><a href="#kompetenzen" data-i18n="nav_skills">Kompetenzen</a></li>
+            <li><a href="#case-studies" data-i18n="nav_cases">Case Studies</a></li>
+            <li><a href="#kontakt" data-i18n="nav_contact">Kontakt</a></li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 class="footer-heading" data-i18n="footer_contact_h">Kontakt &amp; Profile</h2>
+          <ul class="footer-list">
+            <li><a href="mailto:info@teddschreiner.de">info@teddschreiner.de</a></li>
+            <li><a href="https://www.linkedin.com/in/teddschreiner/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="https://www.xing.com/profile/Tedd_Schreiner" target="_blank" rel="noopener noreferrer">Xing</a></li>
+            <li><a href="https://github.com/tschreiner" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer-heading" data-i18n="footer_legal_h">Rechtliches &amp; Privatsphäre</h2>
+          <ul class="footer-list">
+            <li><button type="button" data-open-legal="imprint" data-i18n="footer_imprint">Impressum</button></li>
+            <li><button type="button" data-open-legal="privacy" data-i18n="footer_privacy">Datenschutz</button></li>
+            <li><button type="button" data-open-consent data-i18n="footer_cookies">Cookie-Einstellungen</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer_copy">© 2026 Tedd Schreiner · Statischer Prototyp ohne externes Tracking, ohne externe Webfonts und ohne Versand.</span>
+        <span class="consent-pill" data-consent-status>Cookie-Auswahl: noch offen</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Opt-In Cookie Banner (Equal Weight Actions) -->
+  <aside id="consent-banner" class="consent-banner" aria-labelledby="consent-title" hidden>
+    <div class="consent-panel" role="dialog" aria-modal="false" aria-labelledby="consent-title">
+      <div class="consent-head">
+        <h2 id="consent-title" class="consent-title" data-i18n="cc_title">Datenschutz- und Cookie-Einstellungen</h2>
+        <button class="inline-link-btn" type="button" data-open-legal="privacy" data-i18n="cc_privacy_link">Datenschutzerklärung lesen</button>
+      </div>
+      <p class="consent-desc" data-i18n="cc_desc">
+        Diese Website nutzt lokal gespeicherte Einstellungen für Sprache, Farbschema und Ihre Auswahl. Statistik-Cookies
+        werden nur nach ausdrücklicher Einwilligung vorgemerkt. In diesem Prototyp werden keinerlei externe Skripte oder
+        Tracking-Dienste geladen.
+      </p>
+      <div class="consent-options">
+        <label class="consent-option">
+          <input type="checkbox" checked disabled />
+          <span>
+            <strong data-i18n="cc_nec_title">Technisch erforderlich (immer aktiv)</strong>
+            <span data-i18n="cc_nec_desc">Lokale Speicherung von Sprachwahl, Light/Dark Mode und Cookie-Präferenz im Browser.</span>
+          </span>
+        </label>
+        <label class="consent-option">
+          <input type="checkbox" data-consent-statistics />
+          <span>
+            <strong data-i18n="cc_stat_title">Statistik (optional, Opt-in)</strong>
+            <span data-i18n="cc_stat_desc">Zustimmungsbasierte Nutzungsstatistik (im Prototyp deaktiviert, ohne Datenübertragung).</span>
+          </span>
+        </label>
+      </div>
+      <div class="consent-actions">
+        <button class="btn--consent-equal" type="button" data-consent-accept data-i18n="cc_btn_accept">Akzeptieren</button>
+        <button class="btn--consent-equal" type="button" data-consent-save data-i18n="cc_btn_save">Auswahl speichern</button>
+        <button class="btn--consent-equal" type="button" data-consent-reject data-i18n="cc_btn_reject">Ablehnen</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Case Study Dossier Modal -->
+  <dialog id="case-dialog" class="modal" aria-labelledby="case-dialog-title">
+    <div class="modal-header">
+      <div>
+        <p class="modal-kicker" data-modal-kicker>Anonymisierte Case Study</p>
+        <h2 id="case-dialog-title" class="modal-title" data-modal-title>Case Study</h2>
+      </div>
+      <button class="btn btn--secondary btn--sm" type="button" data-modal-close data-i18n="modal_close">Schließen</button>
+    </div>
+    <div class="modal-body" data-modal-body></div>
+    <div class="modal-footer">
+      <button class="btn btn--primary btn--sm" type="button" data-dossier-discuss data-i18n="modal_dossier_discuss">
+        Über ähnliche Aufgaben sprechen
+      </button>
+      <button class="btn btn--secondary btn--sm" type="button" data-modal-close data-i18n="modal_close">Schließen</button>
+    </div>
+  </dialog>
+
+  <!-- Legal Modal (Impressum & Datenschutz) -->
+  <dialog id="legal-dialog" class="modal" aria-labelledby="legal-dialog-title">
+    <div class="modal-header">
+      <div>
+        <p class="modal-kicker" data-modal-kicker>Rechtliche Angaben</p>
+        <h2 id="legal-dialog-title" class="modal-title" data-modal-title>Impressum</h2>
+      </div>
+      <button class="btn btn--secondary btn--sm" type="button" data-modal-close data-i18n="modal_close">Schließen</button>
+    </div>
+    <div class="modal-body" data-modal-body></div>
+    <div class="modal-footer">
+      <span></span>
+      <button class="btn btn--secondary btn--sm" type="button" data-modal-close data-i18n="modal_close">Schließen</button>
+    </div>
+  </dialog>
+
+  <div id="live-toast" class="live-toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

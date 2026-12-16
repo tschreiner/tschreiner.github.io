@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netzwerkautomatisierung mit Ansible — Tedd Schreiner</title>
+<meta name="description" content="Fallstudie: Wiederkehrende Netzwerkänderungen und Abfragen, standardisiert mit Ansible, REST-Schnittstellen und strukturierten Inventardaten.">
+<meta name="theme-color" content="#2337e0">
+<link rel="stylesheet" href="assets/css/einmal-richtig.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ts" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="19" fill="#ffb23f"/>
+      <path d="M9 12.5h13v4.2h-4.3V30h-4.4V16.7H9z" fill="#10112a"/>
+      <path d="M31.4 15.2c-.9-1.2-2.3-1.9-3.8-1.9-1.4 0-2.2.6-2.2 1.4 0 2.6 7.3 1.4 7.3 7.4 0 3.4-2.7 5.8-6.6 5.8-2.6 0-4.8-1-6.2-2.8l2.7-2.6c.9 1.2 2.2 1.9 3.6 1.9 1.4 0 2.2-.6 2.2-1.6 0-2.8-7.2-1.5-7.2-7.3 0-3.1 2.6-5.5 6.2-5.5 2.4 0 4.4.9 5.7 2.5z" fill="#10112a"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top-bar">
+  <div class="wrap">
+    <a class="brand" href="mockup-2.html" aria-label="Tedd Schreiner, zur Startseite"><svg aria-hidden="true"><use href="#ts"/></svg><span>Tedd Schreiner</span></a>
+    <nav class="menu" id="menu" aria-label="Hauptnavigation">
+      <a href="mockup-2.html#ueber-mich">Über mich</a>
+      <a href="mockup-2.html#schwerpunkte">Schwerpunkte</a>
+      <a href="mockup-2.html#projekte" aria-current="page">Projekte</a>
+      <a href="mockup-2.html#werdegang">Werdegang</a>
+      <a class="pill pill--gold" href="#kontakt">Schreib mir <span class="ar" aria-hidden="true">→</span></a>
+    </nav>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü öffnen"><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="case-hero">
+    <div class="sun-mini rise" aria-hidden="true"></div>
+    <div class="wrap" style="position:relative">
+      <a class="back" href="mockup-2.html#projekte">← Alle Projekte</a>
+      <p class="kicker pop" style="color:var(--gold)">Fallstudie 01</p>
+      <h1 class="pop" style="--d:.06s;margin-top:18px">Netzwerk&shy;änderungen, die man nur <span>einmal richtig</span> beschreiben muss.</h1>
+      <div class="facts pop" style="--d:.14s">
+        <span class="chip">Ansible</span><span class="chip">REST-Schnittstellen</span><span class="chip">Strukturierte Inventardaten</span><span class="chip">Anonymisiertes Praxisbeispiel</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter2">
+    <div class="wrap chapter2__grid">
+      <span class="bignum pop" aria-hidden="true">01</span>
+      <div class="text">
+        <p class="kicker pop">Ausgangslage</p>
+        <h2 class="pop" style="margin-top:14px">Dieselben Handgriffe, immer wieder.</h2>
+        <p class="pop">Im Netzwerkbetrieb kehren viele Aufgaben regelmäßig wieder: Änderungen, die auf mehreren Geräten gleich aussehen sollen, und Abfragen, deren Ergebnis man für die nächste Entscheidung braucht.</p>
+        <p class="pop">Von Hand erledigt, kostet das nicht nur Zeit. Jede Wiederholung ist eine neue Gelegenheit für kleine Abweichungen, und im Nachhinein lässt sich schwer sagen, was genau wo verändert wurde.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter2">
+    <div class="wrap chapter2__grid">
+      <span class="bignum pop" aria-hidden="true">02</span>
+      <div class="text" style="max-width:none">
+        <p class="kicker pop">Vorgehen</p>
+        <h2 class="pop" style="margin-top:14px">Vom Handgriff zur Beschreibung.</h2>
+        <p class="pop" style="max-width:38rem">Die wiederkehrenden Abläufe wurden mit Ansible standardisiert. Statt jeden Schritt auszuführen, beschreibt man einmal, was passieren soll, und lässt diese Beschreibung auf die passenden Geräte los.</p>
+        <ol class="flow">
+          <li class="pop"><b>Inventardaten</b><span>Strukturierte Daten legen fest, welche Geräte betroffen sind und welche Eigenschaften sie haben.</span></li>
+          <li class="pop" style="--d:.06s"><b>Beschreibung</b><span>Ein Ansible-Ablauf beschreibt die Änderung oder Abfrage einmal, verständlich und wiederverwendbar.</span></li>
+          <li class="pop" style="--d:.12s"><b>Schnittstellen</b><span>Über REST-Schnittstellen und Ansible werden Informationen gelesen und Änderungen ausgeführt.</span></li>
+          <li class="pop" style="--d:.18s"><b>Ergebnis</b><span>Derselbe Ablauf liefert dasselbe Ergebnis und bleibt im Nachhinein nachvollziehbar.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter2">
+    <div class="wrap chapter2__grid">
+      <span class="bignum pop" aria-hidden="true">03</span>
+      <div class="text" style="max-width:none">
+        <p class="kicker pop">Worauf es ankam</p>
+        <h2 class="pop" style="margin-top:14px">Drei Dinge standen im Mittelpunkt.</h2>
+        <div class="principles">
+          <div class="pop"><b>Reproduzierbar</b><p>Ein Ablauf, der heute funktioniert, funktioniert morgen genauso. Unabhängig davon, wer ihn startet.</p></div>
+          <div class="pop" style="--d:.06s"><b>Nachvollziehbar</b><p>Was geändert wird, steht in der Beschreibung und nicht nur im Gedächtnis einzelner Personen.</p></div>
+          <div class="pop" style="--d:.12s"><b>Verantwortungsvoll</b><p>Produktive Netzwerke verzeihen wenig. Automatisierung muss deshalb besonders sorgfältig gebaut und eingesetzt werden.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter2">
+    <div class="wrap chapter2__grid">
+      <span class="bignum pop" aria-hidden="true">04</span>
+      <div class="text">
+        <p class="kicker pop">Nutzen</p>
+        <h2 class="pop" style="margin-top:14px">Weniger Handarbeit, mehr Verlässlichkeit.</h2>
+        <p class="pop">Aus einzelnen Handgriffen wurden standardisierte Abläufe: reproduzierbar, nachvollziehbar und mit dem nötigen Respekt vor produktiven Netzwerken umgesetzt.</p>
+        <p class="pop">Zwei Dinge machen solche Abläufe erst richtig stark: verlässliche Daten und ein Ort, an dem man sie gefahrlos ausprobieren kann. Genau darum geht es in den beiden anderen Projekten.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap nextcase">
+    <a class="pill pill--ink" href="mockup-2.html#projekte">← Alle Projekte</a>
+    <a class="pill pill--ghost" href="mockup-2.html#ueber-mich">Mehr über Tedd</a>
+  </div>
+
+  <section class="contact on-gold" id="kontakt">
+    <div class="wrap">
+      <div class="contact__grid">
+        <h2 class="h2 pop">Sag Hallo.</h2>
+        <p class="pop" style="--d:.08s">Du hast eine ähnliche Aufgabe auf dem Tisch oder willst dich über Netzwerkautomatisierung austauschen? Schreib mir.</p>
+      </div>
+      <a class="mailbig pop" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+      <div class="socials pop">
+        <button class="pill pill--ink copy-btn" type="button" data-copy="info@teddschreiner.de" aria-live="polite">Adresse kopieren</button>
+        <a class="pill pill--ghost" href="https://github.com/tschreiner" rel="me noopener">GitHub ↗</a>
+        <a class="pill pill--ghost" href="https://www.linkedin.com/in/teddschreiner/" rel="me noopener">LinkedIn ↗</a>
+        <a class="pill pill--ghost" href="https://www.xing.com/profile/Tedd_Schreiner" rel="me noopener">Xing ↗</a>
+      </div>
+      <footer class="foot">
+        <span>© 2026 Tedd Schreiner · teddschreiner.de</span>
+        <span>Ohne Cookies und ohne Tracking.</span>
+        <a href="#inhalt">Nach oben ↑</a>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/einmal-richtig.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+@font-face {
+  font-family: Newsreader; src: url("fonts/newsreader.woff2") format("woff2");
+  font-weight: 200 800; font-display: swap;
+}
+@font-face {
+  font-family: Newsreader; src: url("fonts/newsreader-italic.woff2") format("woff2");
+  font-weight: 200 800; font-style: italic; font-display: swap;
+}
+:root {
+  --paper: #f8f6ef;
+  --ink: #30211e;
+  --subtle: #605753;
+  --sepia: #83422e;
+  --hairline: #cec6bb;
+  --wine: #402821;
+  --focus: #c16b40;
+  --selection-bg: #83422e;
+  --selection-fg: #fff;
+  --gutter: clamp(24px, 7vw, 134px);
+  --serif: Newsreader, "Times New Roman", serif;
+  --space: clamp(85px, 10.1vw, 180px);
+}
+body { color: var(--ink); background: var(--paper); font: 400 clamp(16px,1.18vw,20px)/1.62 "DM Sans", sans-serif; letter-spacing: -.015em }
+.wrap { margin-inline: auto; width: min(calc(100% - var(--gutter)*2), 1550px) }
+header { position: relative; z-index: 4 }
+header nav, .nav-links, .contact-link, .foot, .foot nav, .foot a, .email, .read, .label { display: flex; align-items: center }
+header nav { height: clamp(90px, 8.5vw, 138px); justify-content: space-between; font-size: clamp(15px,1.13vw,18px); font-weight: 500 }
+.signature { display: block; color: var(--wine) }
+.signature svg { width: clamp(47px,4.2vw,68px); height: auto }
+.nav-links { gap: clamp(28px,3.8vw,75px); margin-left: 3vw }
+.nav-links a, .contact-link, .foot a { position: relative; width: fit-content }
+.nav-links a::after, .contact-link::after, .foot a::after {
+  content: ""; position: absolute; inset: auto 0 -3px; height: 1px; background: currentColor;
+  transform-origin: left center; transform: scaleX(0); transition: transform .33s ease;
+}
+:is(.nav-links a, .contact-link, .foot a):is(:hover, :focus-visible)::after { transform: scaleX(1) }
+.contact-link { gap: .55em }
+.contact-link .arrow, .foot .arrow, .email .arrow { transform: rotate(-45deg) }
+:is(.contact-link, .foot a, .email):hover .arrow { transform: translate(2px,-2px) rotate(-45deg) }
+.cover {
+  display: grid; grid-template-columns: 52.3% 47.7%; align-items: center;
+  padding: clamp(18px, 2.2vw, 42px) 0 clamp(80px, 8vw, 158px);
+}
+.lead { position: relative; z-index: 1; padding-block: 36px 25px; animation: settle .65s ease-out both }
+.label { gap: 16px; font-size: clamp(11px,.84vw,14px); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--sepia) }
+.label::before { content: ""; width: 40px; height: 1px; background: currentColor }
+h1, h2, h3, .case-name strong, .skills dt, .foot > span { font-family: var(--serif); font-weight: 380; letter-spacing: -.036em }
+em { font-weight: 360; color: var(--sepia); letter-spacing: -.043em }
+h1 { margin: .29em 0 .21em -.035em; font-size: clamp(94px, 10.7vw, 193px); line-height: .87 }
+h1 em { margin-left: -.014em; letter-spacing: -.042em }
+.intro { max-width: min(81%, 25em); font-size: clamp(18px,1.46vw,25px); line-height: 1.49; color: #4a403a; letter-spacing: -.022em }
+.read { gap: 16px; width: fit-content; margin-top: clamp(30px,3.2vw,55px); font-size: clamp(15px,1.15vw,19px); font-weight: 550 }
+.read span, .open-case {
+  display: grid; place-items: center; border-radius: 50%; width: clamp(46px, 3.8vw, 65px); aspect-ratio: 1;
+  transition: background .3s ease, color .3s ease, transform .3s ease;
+}
+.read span { background: var(--wine); color: var(--paper) }
+.read .arrow { transform: rotate(90deg); width: 43%; height: auto }
+.read:hover span, .read:focus-visible span { background: var(--sepia); transform: translateY(3px) }
+.title-photo { position: relative; margin-right: min(1.9vw,36px); isolation: isolate }
+.portrait { overflow: hidden; background: #e4d7c6; height: clamp(510px, min(48vw, 76svh), 865px) }
+.portrait img, .about img, .volunteer img { object-fit: cover; width: 100%; height: 100% }
+.portrait img { object-position: 54% 26%; animation: develop 1.1s cubic-bezier(.15,.55,.3,1) both }
+.seal {
+  position: absolute; right: -9.3%; bottom: 7%; width: clamp(100px,9vw,152px); aspect-ratio: 1;
+  display: grid; place-items: center; border-radius: 50%; overflow: clip; background: var(--paper); color: var(--wine);
+}
+.seal svg:first-child { width: 100%; fill: currentColor; letter-spacing: .098em; font-size: 10px; font-weight: 600; transition: transform .75s ease }
+.seal:is(:hover, :focus-visible) svg:first-child { transform: rotate(40deg) }
+.seal .arrow { position: absolute; width: 34%; height: auto; transform: rotate(45deg) }
+.seal:is(:hover, :focus-visible) .arrow { transform: rotate(90deg) }
+@keyframes settle { from { opacity: .8; transform: translateY(13px) } }
+@keyframes develop { from { transform: scale(1.035) } }
+.chapter { padding-block: var(--space) }
+.work { border-top: 1px solid var(--hairline) }
+.chapter-head { display: grid; grid-template-columns: 58% 42%; align-items: end; margin-bottom: clamp(38px, 4vw,65px) }
+h2 { font-size: clamp(55px,6.6vw,119px); line-height: .98; margin: .37em 0 0 -.03em }
+.chapter-head > p { max-width: 39ch; color: var(--subtle); padding-bottom: .6em }
+.case { border-top: 1px solid var(--hairline) }
+.case:last-child { border-bottom: 1px solid var(--hairline) }
+.case summary { display: grid; align-items: center; grid-template-columns: 24% 1fr auto; padding: 28px 1.2% 28px 0 }
+.plate { margin-right: 23%; display: grid; place-items: center }
+.plate img { width: min(100%, 213px); height: auto; transition: transform .55s cubic-bezier(.2,.6,.3,1) }
+.case summary:hover .plate img { transform: rotate(-4deg) scale(1.07) }
+.case-name { display: grid; gap: .35em; padding-right: 20px; color: var(--subtle) }
+.case-name strong { font-size: clamp(32px,3.45vw,65px); line-height: 1.08; letter-spacing: -.04em; color: var(--ink) }
+.ordinal { color: var(--sepia); font-size: .79em; font-weight: 500; letter-spacing: .11em; font-variant-numeric: tabular-nums; margin-bottom: .45em }
+.open-case { border: 1px solid var(--wine); position: relative }
+.open-case::before, .open-case::after { content: ""; width: 38%; height: 1.5px; background: currentColor; position: absolute; transition: transform .35s ease }
+.open-case::after { transform: rotate(90deg) }
+.case summary:hover .open-case, .case[open] .open-case { background: var(--wine); color: var(--paper) }
+.case[open] .open-case::after { transform: none }
+.essay { display: grid; grid-template-columns: 40% 1fr; gap: 5%; margin: 15px 7% 60px 0; animation: unfold .3s ease both }
+.essay h3 { font-style: italic; font-size: clamp(36px,3.45vw,65px); line-height: 1.04; color: var(--sepia); padding-top: .13em; max-width: 16ch }
+.essay h4, .education h3 { font: 600 1em/1.5 "DM Sans", sans-serif; letter-spacing: -.025em; margin-bottom: .35em }
+.essay p, .volunteer div > p:not(.label), .education p, .timeline p { color: var(--subtle) }
+.essay p + h4 { margin-top: 1.5em }
+.about { background: var(--wine); color: var(--paper); --sepia: #e7b492; --hairline: #735a50; --focus: #edb48a }
+.about-intro { display: grid; grid-template-columns: 36% 1fr; gap: 12%; align-items: center }
+.about figure { aspect-ratio: 4/5; overflow: hidden }
+.about img { filter: grayscale(100%) sepia(.24); object-position: center; transition: transform .6s ease }
+.about h2, .volunteer h2 { font-size: clamp(50px,5vw,92px); margin-bottom: .48em; max-width: 15ch }
+.about-copy > p:not(.label), .volunteer div > p:not(.label) { max-width: 48ch; margin-top: 1em }
+.about-copy > p:not(.label), .skills dd { color: #e6dcd5 }
+.skills-head { font-size: clamp(38px,4.2vw,70px); margin-top: 1.75em; margin-bottom: .5em }
+.skills { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8% }
+.skills div { border-top: 1px solid var(--hairline); padding-block: 26px }
+.skills dt { font-size: clamp(25px,2.1vw,40px); letter-spacing: -.035em; margin-bottom: .15em }
+.skills dd { max-width: 44ch }
+.career { display: grid; grid-template-columns: 43% 1fr; align-items: start }
+.section-title { position: sticky; top: 56px }
+.timeline li { border-top: 1px solid var(--hairline); display: grid; grid-template-columns: 28% 1fr; padding: 28px 0 }
+.timeline li span { font-size: .87em; color: var(--sepia); font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; padding-top: 4px }
+.timeline h3 { font-size: clamp(25px,2.25vw,40px); line-height: 1.18; letter-spacing: -.03em; margin-bottom: .18em }
+.education { padding-top: 32px; border-top: 1px solid var(--hairline) }
+.volunteer { display: grid; grid-template-columns: 47% 42%; justify-content: space-between; align-items: center; border-top: 1px solid var(--hairline); padding-block: var(--space) }
+.volunteer figure { aspect-ratio: 5/5.35; overflow: hidden }
+.volunteer img { object-position: center 27%; filter: saturate(.78) }
+footer { background: #ebe4d9; padding: clamp(72px,8vw,138px) 0 38px }
+footer h2 { font-size: clamp(76px,10vw,190px); margin-top: .29em }
+.email { width: fit-content; font-size: clamp(23px,2.6vw,46px); letter-spacing: -.045em; gap: .4em; line-height: 1.55; border-bottom: 1px solid }
+.foot { padding-top: 30px; border-top: 1px solid #c6baac; margin-top: clamp(80px,9vw,154px); justify-content: space-between; font-size: clamp(14px,1.12vw,18px) }
+.foot > span { font-size: 1.75em; line-height: 1; font-weight: 450; letter-spacing: -.04em }
+.foot nav { gap: 2em }
+.foot a { gap: .4em }
+.foot .arrow { width: 1em; height: 1em }
+.top-link .arrow, .foot .top-link:hover .arrow { transform: rotate(-90deg) }
+@media (max-width: 1100px) {
+  :root { --gutter: 5.3vw }
+  .cover { grid-template-columns: 52% 48% }
+  .intro { max-width: 86% }
+  .about-intro { grid-template-columns: 40% 1fr; gap: 8% }
+  .timeline li { grid-template-columns: 31% 1fr }
+  .title-photo { margin-right: 1.4vw }
+}
+@media (max-width: 900px) {
+  .portrait { height: clamp(430px,54vw,495px) }
+  h1 { font-size: 10.85vw }
+  .intro { font-size: 17px }
+  .seal { width: 86px }
+  .label { gap: 12px }
+  .read { margin-top: 24px }
+  .chapter-head { grid-template-columns: 50% 50% }
+  .timeline li { grid-template-columns: 1fr; gap: 8px; padding-block: 22px }
+  .about-intro { align-items: start; gap: 6% }
+  .volunteer { grid-template-columns: 48% 46% }
+  .volunteer figure { aspect-ratio: 4/5 }
+  .case summary { grid-template-columns: 22% 1fr auto }
+}
+@media (max-width: 760px) {
+  :root { --gutter: clamp(21px, 6.2vw, 44px); --space: 76px }
+  header nav { height: 76px }
+  .signature svg { width: 44px }
+  .contact-link { margin-left: auto; margin-right: 24px }
+  .nav-toggle { order: 4; font-weight: 500 }
+  .nav-links { margin-left: 0 }
+  .js .nav-links { border-color: var(--hairline) }
+  .js .nav-links a { font: 400 34px/1.1 var(--serif); letter-spacing: -.04em }
+  .cover { display: flex; flex-direction: column; padding: 28px 0 68px; align-items: stretch }
+  .lead { padding: 0 0 37px }
+  .lead .label { font-size: 11px }
+  h1 { font-size: clamp(76px,19.5vw,115px); margin-top: .28em; margin-bottom: .2em; line-height: .89 }
+  .intro { font-size: clamp(17px,4.1vw,21px); max-width: 25em; line-height: 1.45 }
+  .read { margin-top: 23px; gap: 12px }
+  .read span { width: 42px }
+  .title-photo { margin-right: 0 }
+  .portrait { height: clamp(320px,96vw,590px) }
+  .portrait img { object-position: center 20% }
+  .seal { width: clamp(84px,22vw,105px); right: -4% }
+  .chapter-head, .essay, .about-intro, .skills, .career, .volunteer { grid-template-columns: 1fr; gap: 0 }
+  .chapter-head { margin-bottom: 23px }
+  .chapter-head > p { margin-top: 18px }
+  h2 { font-size: clamp(48px,12.6vw,78px) }
+  .case summary { grid-template-columns: 1fr auto; gap: 22px 10px; padding: 26px 0 31px }
+  .case-name { padding-right: 0; grid-column: 1/-1; gap: .5em }
+  .plate { grid-area: 1/1; margin: 0; place-items: start }
+  .plate img { width: clamp(105px,32vw,150px) }
+  .open-case { grid-area: 1/2; width: 43px }
+  .case-name strong { font-size: clamp(26px,7vw,41px); hyphens: auto; overflow-wrap: anywhere }
+  .ordinal { margin-bottom: 0 }
+  .essay { margin: 10px 0 34px; gap: 25px }
+  .essay h3 { max-width: 22ch }
+  .about figure { width: 69%; margin-bottom: 40px; aspect-ratio: 1 }
+  .about h2, .volunteer h2 { font-size: clamp(45px,10.8vw,70px) }
+  .skills-head { margin-top: 1.45em }
+  .skills div { padding-block: 21px }
+  .skills div:last-child { padding-bottom: 0 }
+  .section-title { position: static; margin-bottom: 35px }
+  .section-title br { display: none }
+  .volunteer figure { aspect-ratio: 1; margin-top: 32px }
+  footer { padding-bottom: 26px }
+  footer h2 { font-size: clamp(56px,15vw,105px); margin-bottom: 9px }
+  .foot { display: grid; grid-template-columns: 1fr auto; row-gap: 25px }
+  .foot nav { grid-row: 2; grid-column: 1/-1; flex-wrap: wrap; gap: 12px 24px }
+  .email { font-size: min(6.6vw,34px) }
+}
+@media (max-width: 380px) {
+  h1 { font-size: 19vw }
+  .about h2, .volunteer h2 { font-size: 11.7vw }
+  .contact-link { margin-right: 16px }
+  header nav { font-size: 14px }
+}

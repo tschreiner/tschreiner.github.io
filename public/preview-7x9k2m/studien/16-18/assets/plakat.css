@@ -1,0 +1,268 @@
+@font-face {
+  font-family: Anton; src: url("fonts/anton.woff2") format("woff2");
+  font-display: swap; font-weight: 400;
+}
+:root {
+  --ink: #1b1916;
+  --paper: #fff9e9;
+  --sun: #ffd43f;
+  --red: #ff613e;
+  --violet: #c5b6fe;
+  --focus: #4936c4;
+  --selection-bg: var(--ink);
+  --selection-fg: var(--sun);
+  --gutter: 4.2vw;
+  --header: clamp(85px, 7.3vw, 130px);
+  --display: Anton, Impact, sans-serif;
+  --space: clamp(85px,9vw,162px);
+}
+body { font: 480 clamp(17px,1.31vw,23px)/1.47 "DM Sans", sans-serif; color: var(--ink); background: var(--paper); letter-spacing: -.025em }
+.frame { width: min(calc(100% - var(--gutter)*2),1650px); margin-inline: auto }
+.space { padding-block: var(--space) }
+header, .poster, footer { background-color: var(--sun) }
+header { position: relative; z-index: 4 }
+header nav, .nav-links, .button, .foot, .foot nav, .foot a, .book-nav, .book-nav button { display: flex; align-items: center }
+header nav { height: var(--header); justify-content: space-between; font-size: clamp(16px,1.25vw,22px); font-weight: 680 }
+.brand svg { width: clamp(58px,4.7vw,80px); height: auto }
+.nav-links { gap: clamp(26px,3vw,58px); margin-left: 5vw }
+.nav-links a, .foot nav a, .back { position: relative; width: fit-content }
+.nav-links a::after, .foot nav a::after, .back::after {
+  content: ""; position: absolute; bottom: -.14em; left: 0; width: 100%; height: .16em;
+  background: currentColor; transform: scaleX(0) rotate(-2deg); transform-origin: left center; transition: transform .25s ease;
+}
+:is(.nav-links a, .foot nav a, .back):is(:hover, :focus-visible)::after { transform: scaleX(1) rotate(-2deg) }
+.button {
+  gap: 1em; background: var(--ink); color: var(--paper); padding: .83em 1.38em;
+  width: fit-content; border: 2px solid var(--ink); border-radius: 999px;
+  font-weight: 650; letter-spacing: -.022em; font-size: clamp(15px,1.15vw,20px);
+  transition: background-color .22s ease, color .22s ease;
+}
+.button:hover, .button:focus-visible { background: var(--paper); color: var(--ink) }
+.book-aside .button:hover .arrow { transform: translateX(4px) }
+.write:hover .arrow { transform: translate(2px,-2px) rotate(-45deg) }
+.arrow { width: 1.24em; height: 1.24em }
+.write .arrow, .foot nav .arrow { transform: rotate(-45deg) }
+.write { padding: .65em 1.28em }
+.poster { overflow: hidden; border-bottom: 2px solid var(--ink) }
+.stage { height: clamp(min(50vw,904px),calc(100svh - var(--header)),min(62vw,1100px)); position: relative; isolation: isolate }
+h1, h2 { font: 400 min(16.08vw,289px)/1 var(--display); text-transform: uppercase; letter-spacing: -.02em }
+h1 { margin-left: -.018em; white-space: nowrap; padding-top: .046em; animation: press .55s cubic-bezier(.15,.82,.22,1) both }
+.photo { position: absolute; z-index: 1; bottom: -1px; left: 50%; height: 78%; aspect-ratio: 765/865; transform: translateX(-48%); pointer-events: none }
+.cutout { width: 100%; height: 100%; animation: slide .7s cubic-bezier(.25,.78,.28,1) both }
+.cutout image { filter: grayscale(1) contrast(1.09) brightness(1.08) }
+.cut-edge { stroke-width: 22; fill: var(--paper); stroke: var(--paper) }
+.rays { position: absolute; top: 21%; left: 9%; width: 14%; transform: rotate(1deg); color: var(--ink) }
+.hello {
+  position: absolute; z-index: 2; right: 4.7%; top: 45.5%; width: 22%;
+  animation: draw .65s .15s ease-out both; transform-origin: center;
+}
+.intro { position: absolute; left: .1%; top: 60%; transform: translateY(-36%); width: 26.5%; max-width: 23em; z-index: 2 }
+.role { margin-bottom: .35em; font-weight: 830; font-size: clamp(27px,2.4vw,47px); line-height: 1.09; letter-spacing: -.056em }
+.intro > p + p { font-size: clamp(18px,1.45vw,27px); line-height: 1.4; font-weight: 530; letter-spacing: -.032em; max-width: 18.5em }
+.dive { margin-top: clamp(23px,2.1vw,43px) }
+.dive .arrow { transform: rotate(90deg) }
+.dive:hover .arrow { transform: translateY(3px) rotate(90deg) }
+@keyframes press { from { transform: translateY(14px); opacity: .8 } }
+@keyframes slide { from { transform: translateY(5%); opacity: .94 } }
+@keyframes draw { from { transform: rotate(-7deg) scale(.92) } }
+h2 { font-size: clamp(68px,7.8vw,140px); line-height: 1.04; letter-spacing: -.022em }
+h2 span { position: relative; display: inline-block }
+.markline { width: 110%; height: .21em; max-width: none; position: absolute; top: 94%; left: -5%; color: var(--red) }
+.heading { display: grid; grid-template-columns: 58% 1fr; align-items: end; gap: 5%; margin-bottom: clamp(60px,6.9vw,120px) }
+.heading > p { font-size: clamp(19px,1.73vw,34px); letter-spacing: -.035em; max-width: 30ch; line-height: 1.35; padding: 0 0 .4em }
+.covers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(19px,2.2vw,40px) }
+.project { position: relative }
+.tone-1 { --field: var(--red) }
+.tone-2 { --field: var(--violet) }
+.tone-3 { --field: var(--sun) }
+.project-art { display: grid; position: relative; place-items: center; background: var(--field); aspect-ratio: 1.08; border: 2px solid; overflow: hidden }
+.project-art img { width: 96%; height: auto; margin-top: 6%; transition: transform .45s cubic-bezier(.21,.89,.38,1.18) }
+.index {
+  position: absolute; top: 6%; left: 6%; font: 400 clamp(22px,1.9vw,34px)/1 var(--display);
+  color: var(--ink); letter-spacing: 0;
+}
+h3 { font-weight: 780; font-size: clamp(24px,2.15vw,40px); line-height: 1.12; letter-spacing: -.049em }
+.project h3 { margin: .87em 0 .38em }
+.project h3 button { display: flex; width: 100%; text-align: left; align-items: center; justify-content: space-between; gap: .3em; letter-spacing: inherit }
+.project h3 button::after { content: ""; position: absolute; inset: 0 }
+.project h3 button span { display: grid; place-items: center; width: 1.38em; aspect-ratio: 1; flex: none; border: 2px solid; border-radius: 50%; transition: background .25s ease }
+.project .arrow { width: .84em; height: .84em; transform: rotate(-45deg) }
+.project p { max-width: 31ch; font-size: .99em }
+.project:is(:hover, :focus-within) img { transform: rotate(-6deg) scale(1.075) }
+.project:nth-child(2):is(:hover, :focus-within) img { transform: rotate(7deg) scale(1.075) }
+.project:is(:hover, :focus-within) button span { background: var(--field) }
+.project:is(:hover, :focus-within) .arrow { transform: rotate(0) }
+.about { background: var(--violet); border-block: 2px solid }
+.person, .service .frame { display: grid; grid-template-columns: 43% 46%; justify-content: space-between; align-items: center }
+.person figure { position: relative; width: 86%; margin: auto }
+.person img { width: 100%; height: auto; aspect-ratio: 1/1.125; object-fit: cover; border: 2px solid; border-radius: 50%; filter: grayscale(1) }
+.asterisk { width: 1em; height: 1em; flex: none }
+.person .asterisk { width: 28%; height: auto; position: absolute; right: -4%; top: 3%; color: var(--sun); transform: rotate(-9deg) }
+.person h2, .service h2 { margin-bottom: .52em }
+.person h2 .markline { color: var(--sun) }
+.person p, .service p { max-width: 38ch; font-size: clamp(18px,1.5vw,26px) }
+.person p + p, .service p + p { margin-top: .85em }
+.skills { display: grid; grid-template-columns: 41% 1fr; gap: 6%; margin-top: var(--space) }
+.skills h3 { font-size: clamp(36px,3.8vw,70px); letter-spacing: -.055em }
+.skills details { border-top: 2px solid; padding-block: 1.12em }
+.skills details:last-child { border-bottom: 2px solid }
+.skills summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: clamp(21px,1.7vw,32px); font-weight: 710; letter-spacing: -.035em }
+.skills summary span { display: grid; position: relative; place-items: center; width: 1.1em; aspect-ratio: 1; flex: none; transition: transform .25s ease }
+.skills summary span::before, .skills summary span::after { content: ""; position: absolute; width: 86%; height: 3px; background: currentColor }
+.skills summary span::after { transform: rotate(90deg) }
+.skills details[open] span { transform: rotate(45deg) }
+.skills details p { margin-top: .7em; max-width: 47ch; animation: unfold .26s ease both }
+.career h2 { display: flex; align-items: center; gap: .35em; margin-bottom: .63em }
+.career h2 svg { color: var(--red); transform: rotate(12deg) }
+.career li { display: grid; grid-template-columns: 17% 51% 1fr; align-items: center; padding: 1.65em 0; border-top: 2px solid }
+.career li:last-child { border-bottom: 2px solid }
+.career li span { font-weight: 670; font-variant-numeric: tabular-nums }
+.career li h3 { font-size: clamp(22px,2.15vw,40px) }
+.career li p { text-align: right }
+.background { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin: 3.2em 0 0 17% }
+.service { color: var(--paper); background: var(--ink); overflow: hidden }
+.service .frame { grid-template-columns: 42% 48% }
+.service h2 { font-size: clamp(65px,7.4vw,137px) }
+.service .markline { color: var(--sun) }
+.service figure { position: relative; width: 88%; margin: auto; transform: rotate(-4deg); border: clamp(10px,1.1vw,20px) solid var(--paper) }
+.service img { width: 100%; height: auto; aspect-ratio: .94; object-fit: cover; object-position: center 26% }
+.service .rays { width: 20%; top: -12%; left: -11%; color: var(--sun) }
+footer { padding: var(--space) 0 2em }
+footer h2 { display: flex; gap: .2em; align-items: center; font-size: min(14.8vw,265px) }
+footer h2 .arrow { width: 1.09em; height: 1.09em; transform: rotate(45deg) }
+.mail { display: inline-flex; width: fit-content; margin-top: .7em; border-bottom: .075em solid; font-size: min(4.5vw,88px); font-weight: 740; line-height: 1.22; letter-spacing: -.05em }
+.mail:hover { border-color: var(--red) }
+.foot { justify-content: space-between; font-weight: 660; padding-top: 1.8em; margin-top: var(--space); border-top: 2px solid }
+.foot nav { gap: 2em }
+.foot a { gap: .34em }
+.foot .arrow { width: 1.05em; height: 1.05em }
+.back .arrow { transform: rotate(-90deg) }
+html:has(dialog[open]) { overflow: hidden }
+dialog { width: min(1050px,92vw); max-width: none; padding: 0; color: var(--ink); border: 2px solid var(--ink); background: var(--paper); max-height: 92svh; overscroll-behavior: contain }
+dialog::backdrop { background: rgb(20 18 15 / .68) }
+dialog[open] { animation: book-open .31s cubic-bezier(.18,.79,.19,1) both }
+@keyframes book-open { from { opacity: .8; transform: translateY(32px) rotate(-1deg) } }
+.book-nav { position: sticky; top: 0; z-index: 2; background: var(--field); border-bottom: 2px solid; padding: 9px 30px; justify-content: space-between; font-weight: 700; font-size: 16px }
+.book-nav button { gap: 10px; height: 40px }
+.book-nav button span { font-size: 30px; line-height: 1 }
+.book-inner { display: grid; grid-template-columns: 36% 1fr; align-items: start; padding: 34px 4.5% 40px; gap: 5% }
+.book-aside { position: sticky; top: 94px; grid-column: 1; grid-row: 1 }
+.book-art { background: var(--field); border: 2px solid; padding-block: 9% }
+.book-art img { width: 100%; height: auto }
+.story { grid-row: 1; grid-column: 2; font-size: 17px; min-width: 0; line-height: 1.43 }
+.story h2 { font-size: clamp(30px,4.2vw,52px); line-height: 1.15; margin-bottom: .42em; hyphens: auto; overflow-wrap: anywhere }
+.story h3 { font-size: 24px; margin: .96em 0 .32em }
+.story p:first-of-type { font-size: 1.17em; font-weight: 620; line-height: 1.38 }
+.book-aside .button { margin-top: 21px; font-size: 16px }
+@media (max-width: 1080px) {
+  .stage { min-height: 540px }
+  .photo { height: min(78%,43vw) }
+  .intro { width: 30%; top: 57%; transform: translateY(-28%) }
+  .intro > p + p { font-size: clamp(16px,1.75vw,18px) }
+  .role { font-size: clamp(23px,2.68vw,30px) }
+  .hello { top: 49%; right: 3% }
+  .project h3 { font-size: 2.45vw }
+  .project p { font-size: 16px }
+  .project-art { aspect-ratio: 1 }
+  .skills { grid-template-columns: 36% 1fr }
+  .service h2 { font-size: 7.6vw }
+  .career li { grid-template-columns: 16% 50% 1fr }
+}
+@media (max-width: 850px) and (min-width: 761px) {
+  .stage { min-height: 475px }
+  .intro { width: 30%; top: 51% }
+  .project h3 { font-size: 2.3vw }
+  .career h3, .career li p { padding-right: 14px }
+}
+@media (max-width: 760px) {
+  :root { --header: 73px; --gutter: 5.4vw; --space: clamp(70px,13vw,96px) }
+  .brand svg { width: 52px }
+  .nav-links { margin: 0 }
+  .js .nav-links { border-width: 2px }
+  .js .nav-links a { font: 400 33px/1.16 var(--display); text-transform: uppercase; letter-spacing: -.014em }
+  .nav-toggle { order: 4 }
+  .write { margin: 0 21px 0 auto; padding: .55em 1.05em; gap: .65em; font-size: 14px }
+  /* The portrait can lose some torso on short screens. Type and copy stay at their natural height. */
+  .stage {
+    --unit: min(1vw, 5.4px);
+    display: grid; grid-template-rows: auto minmax(calc(36 * var(--unit)),1fr) auto;
+    justify-items: center; align-items: start; padding-top: 10px;
+    height: calc(100svh - var(--header) - 2px); min-height: min-content;
+    max-height: calc(132 * var(--unit) + 251px);
+  }
+  h1 { width: min(100%,calc(89 * var(--unit))); white-space: normal; font-size: calc(23.7 * var(--unit)); padding: 0; text-align: left; line-height: 1.026 }
+  h1 span { display: block; font-size: 1.3em }
+  .hello { width: calc(27 * var(--unit)); right: calc(50% - 41 * var(--unit)); top: calc(2 * var(--unit)); transform: rotate(8deg) }
+  .photo {
+    position: relative; width: calc(75 * var(--unit)); height: calc(100% + 10 * var(--unit));
+    left: auto; bottom: 0; margin-top: calc(-10 * var(--unit)); transform: translateX(1%);
+    overflow: hidden; aspect-ratio: auto;
+  }
+  .rays { left: 2%; width: 19%; top: calc(17 * var(--unit)) }
+  .intro {
+    position: relative; top: auto; left: auto; transform: none; width: calc(100% + var(--gutter)*2);
+    background: var(--sun); border-top: 2px solid var(--ink); max-width: none; text-align: center;
+    padding: 23px var(--gutter) 26px;
+  }
+  .role { font-size: clamp(28px,7.65vw,38px); margin-bottom: .3em }
+  .intro > p + p { font-size: clamp(17px,4.24vw,21px); margin-inline: auto; max-width: 24em }
+  .dive { margin: 19px auto 0 }
+  h2 { font-size: min(13.55vw,87px) }
+  .heading, .covers, .person, .skills, .background, .service .frame { grid-template-columns: 1fr; gap: 0 }
+  .heading { margin-bottom: 35px }
+  .heading > p { margin-top: 32px; font-size: 18px; max-width: 37ch }
+  .covers { row-gap: 48px }
+  .project h3 { font-size: clamp(25px,6.4vw,36px); margin-top: .65em }
+  .project p { font-size: 17px; max-width: 35ch }
+  .project-art { aspect-ratio: 1.34 }
+  .project-art img { width: 90%; margin-top: 0 }
+  .person { row-gap: 50px }
+  .person figure { width: 75%; max-width: 350px }
+  .person h2 br { display: none }
+  .person h2 { font-size: min(12.3vw,85px) }
+  .skills { margin-top: 48px; row-gap: 27px }
+  .skills h3 { font-size: clamp(31px,8.35vw,46px) }
+  .skills summary { font-size: clamp(19px,4.5vw,27px) }
+  .skills details { padding-block: 1em }
+  .career h2 { font-size: min(11.8vw,86px); gap: .25em; margin-bottom: .81em }
+  .career li { grid-template-columns: 1fr; gap: .38em; padding-block: 23px }
+  .career li span { font-size: 15px }
+  .career li p { text-align: left }
+  .career li h3 { font-size: clamp(23px,5vw,30px) }
+  .background { gap: .8em; margin: 2em 0 0 }
+  .service .frame { row-gap: 58px }
+  .service figure { margin-top: 15px; max-width: 430px; width: 84% }
+  .service h2 { font-size: min(14vw,85px) }
+  footer h2 { font-size: 14.5vw }
+  .mail { font-size: 7vw; margin-top: .94em }
+  .foot { display: grid; grid-template-columns: 1fr auto; row-gap: 28px; font-size: 16px; padding-top: 25px }
+  .foot nav { grid-row: 2; grid-column: 1/-1; gap: 1.2em; flex-wrap: wrap }
+  dialog { width: 95vw; max-height: 94svh }
+  .book-nav { padding: 9px 18px; font-size: 15px }
+  .book-inner { display: flex; flex-direction: column; gap: 0; padding: 20px 6% 32px }
+  .book-aside { display: contents }
+  .book-aside .button { margin-top: 2em }
+  .book-art { width: 100%; order: -1; padding: 0; margin-bottom: 26px }
+  .book-art img { width: 62%; margin-inline: auto; max-height: 195px }
+  .story h2 { font-size: clamp(26px,8.8vw,49px) }
+  .story { font-size: 16px; line-height: 1.47 }
+}
+@media (max-width: 760px) and (max-height: 740px) {
+  :root { --header: 65px }
+  .stage { padding-top: 2px }
+  .intro { padding: 17px var(--gutter) 20px }
+  .role { font-size: 26px }
+  .intro > p + p { font-size: 16px; line-height: 1.32 }
+  .dive { margin-top: 15px; padding-block: .66em }
+}
+@media (min-width: 500px) and (max-width: 760px) {
+  .stage { --unit: min(1vw,max(3.9px,.57svh),5.4px) }
+  .intro > p + p { max-width: 27em }
+}
+@media (max-width: 380px) {
+  .write { margin-right: 14px; padding: .48em .8em }
+  .nav-toggle { font-size: 14px }
+  .project h3 { font-size: 22px }
+  .foot { font-size: 15px }
+  .foot nav { gap: 1em }
+}

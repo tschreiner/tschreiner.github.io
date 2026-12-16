@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blindvergleich · Tedd Schreiner</title>
+
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="gallery.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="mast">
+      <h1><a href="../" aria-label="Zur Design-Auswahl">←</a> Blindvergleich</h1>
+      <button id="reveal">Modelle aufdecken</button>
+    </div>
+    <nav aria-label="Ansicht">
+      <div class="tabs">
+        <button id="all" aria-pressed="true">Alle <span>9</span></button>
+        <button id="favorites" aria-pressed="false">Favoriten <span>0</span></button>
+      </div>
+      <button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-3.5m4-5C15.5 7 16 6 19 6h2m-3-3 3 3-3 3"/></svg>Neu mischen</button>
+    </nav>
+  </header>
+  <main>
+    <noscript>Bitte aktivieren Sie JavaScript für den Blindvergleich.</noscript>
+    <p id="status" role="status"></p>
+    <div id="gallery"></div>
+  </main>
+  <template id="tile">
+    <article>
+      <a class="open" target="_blank" rel="noopener">
+        <img alt="" width="1440" height="900">
+        <div class="caption"><b></b><h3></h3><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
+      </a>
+      <p></p>
+      <div class="actions">
+        <button class="star" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 6 6.6.9-4.8 4.7 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.8-4.7 6.6-.9Z"/></svg>Favorit</button>
+        <button class="pick" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg>Vergleichen</button>
+        <button class="fullscreen" title="Vollbild · Esc zum Beenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+      </div>
+    </article>
+  </template>
+  <aside id="selection" hidden aria-label="Auswahl">
+    <span id="selected" role="status"></span>
+    <button id="compare" disabled>Vergleichen</button>
+    <button id="clear" aria-label="Auswahl löschen" title="Auswahl löschen">×</button>
+  </aside>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question">Modelle aufdecken?</h2>
+    <p>Wählen Sie die private Datei <code>key.json</code> aus dem lokalen Ordner <code>creative-showcase</code>. Ihr Browser liest die Datei nur auf diesem Gerät und gruppiert die neun Entwürfe nach Modell.</p>
+    <input id="key" type="file" accept=".json,application/json" aria-label="Zuordnung auswählen">
+    <p id="key-error" role="alert"></p>
+    <div class="buttons">
+      <button id="cancel" autofocus>Abbrechen</button>
+      <button id="accept" disabled>Jetzt aufdecken</button>
+    </div>
+  </dialog>
+  <dialog id="pair" aria-label="Direktvergleich">
+    <div class="tools">
+      <div class="modes" role="group" aria-label="Ansichtsgröße">
+        <button data-mode="fit" aria-pressed="true">Flexibel</button>
+        <button data-mode="desktop" aria-pressed="false">Desktop</button>
+        <button data-mode="mobile" aria-pressed="false">Mobil</button>
+      </div>
+      <button id="close" title="Schließen" aria-label="Vergleich schließen" autofocus>×</button>
+    </div>
+    <div id="panes"></div>
+  </dialog>
+  <template id="pane">
+    <section>
+      <div class="label">
+        <select aria-label="Entwurf wählen"></select>
+        <a target="_blank" rel="noopener" title="In voller Größe öffnen" aria-label="In voller Größe öffnen">↗</a>
+      </div>
+      <div class="viewport"><iframe allow="fullscreen"></iframe></div>
+    </section>
+  </template>
+</body>
+</html>

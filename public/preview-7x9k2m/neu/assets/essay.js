@@ -51,7 +51,12 @@ document.addEventListener('click', event => {
   if (target) {
     // Hashes are real permalinks. Avoid anchor scrolling the stage out of frame.
     event.preventDefault();
-    if (location.hash !== target.hash) history.pushState(null, '', target.hash);
+    if (location.hash !== target.hash) {
+      // In the comparison pane the asset base differs from the document URL.
+      const url = new URL(location.href);
+      url.hash = target.hash;
+      history.pushState(null, '', url);
+    }
     const refocus = dialog.open || target.closest('.passage');
     changeChapter();
     if (refocus) chapters[active].focus({preventScroll:true});

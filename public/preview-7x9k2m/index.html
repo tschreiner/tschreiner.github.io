@@ -149,6 +149,7 @@
     }
 
     .brand {
+      margin-right: auto;
       display: flex;
       align-items: baseline;
       flex-wrap: wrap;
@@ -947,7 +948,7 @@
         padding-bottom: 0.65rem;
       }
 
-      .brand-sub {
+      .home, .brand-sub {
         display: none;
       }
 
@@ -1065,6 +1066,10 @@
     }
 
     @media (max-width: 360px) {
+      .topbar { gap: .35rem; }
+      .topbar .live-link { padding-inline: .5rem; font-size: .79rem; }
+      .dock-left .seg button { font-size: .78rem; }
+
       .dock-right .ico, .v-mobile-toggles .ico {
         display: none;
       }
@@ -1092,9 +1097,10 @@
   <header class="topbar">
     <div class="brand">
       <h1>Design-Auswahl</h1>
-      <p class="brand-sub">18 Entwürfe für teddschreiner.de</p>
+      <p class="brand-sub">32 Entwürfe und ein Blindvergleich</p>
     </div>
-    <a class="live-link" href="/">
+    <a class="live-link" href="./blindvergleich/">Blindvergleich ↗</a>
+    <a class="live-link home" href="/">
       <span>Live-Seite</span>
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
     </a>
@@ -1104,8 +1110,9 @@
     <div class="dock" role="region" aria-label="Ansicht steuern">
       <div class="dock-left">
         <div class="seg" role="group" aria-label="Auswahl filtern">
-          <button type="button" data-view="all" aria-pressed="true">Alle <span class="pill-count">18</span></button>
-          <button type="button" data-view="new" aria-pressed="false">Neu <span class="pill-count">9</span></button>
+          <button type="button" data-view="all" aria-pressed="true">Alle <span class="pill-count">33</span></button>
+          <button type="button" data-view="list" aria-pressed="false">Liste <span class="pill-count">24</span></button>
+          <button type="button" data-view="new" aria-pressed="false" aria-label="Neun Entwürfe A bis I">A–I</button>
           <button type="button" data-view="fav" id="fav-tab" aria-pressed="false">
             <svg class="ico fav-tab-star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             <span>Favoriten</span>
@@ -1150,10 +1157,10 @@
     </div>
 
     <ul class="grid" id="design-grid">
-      <li class="card" data-new data-id="cd5be26915c0" data-badge="A" data-title="Die Betriebsinsel" data-href="./neu/cd5be26915c0/" data-tagline="Tedd führt als Pixelfigur über eine Insel. Fünf Orte erzählen von Projekten, Werdegang und Ehrenamt, wahlweise bei Tag oder Nacht.">
-        <button type="button" class="shot-btn" data-open="cd5be26915c0" aria-label="A Die Betriebsinsel vergrößern">
+      <li class="card" data-number="01" data-id="p01" data-badge="01" data-title="Neon Extra" data-href="./studien/01/" data-tagline="Systeme ordnen, Betrieb automatisieren. Die Startseite verbindet Systemlogik, Projekte und den vollständigen Lebenslauf.">
+        <button type="button" class="shot-btn" data-open="p01" aria-label="01 Neon Extra vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="cd5be26915c0" src="./thumbs/cd5be26915c0-desktop.webp" width="1280" height="800" alt="A Die Betriebsinsel" loading="eager" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="p01" src="./thumbs/p01-desktop-light.webp" width="1280" height="800" alt="01 Neon Extra" loading="eager" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1161,26 +1168,26 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">A</span>
-                <h2>Die Betriebsinsel</h2>
+                <span class="ver">01</span>
+                <h2>Neon Extra</h2>
               </div>
-              <p class="tagline">Tedd führt als Pixelfigur über eine Insel. Fünf Orte erzählen von Projekten, Werdegang und Ehrenamt, wahlweise bei Tag oder Nacht.</p>
+              <p class="tagline">Systeme ordnen, Betrieb automatisieren. Die Startseite verbindet Systemlogik, Projekte und den vollständigen Lebenslauf.</p>
             </div>
-            <button type="button" class="star-btn" data-star="cd5be26915c0" aria-pressed="false" aria-label="A als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="p01" aria-pressed="false" aria-label="01 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
           <div class="card-actions">
-            <a class="btn btn-primary" href="./neu/cd5be26915c0/" target="_blank" rel="noopener">Live ansehen ↗</a>
-            <button type="button" class="btn btn-ghost" data-open="cd5be26915c0" data-js-only hidden>Großansicht</button>
+            <a class="btn btn-primary" href="./studien/01/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p01" data-js-only hidden>Großansicht</button>
           </div>
         </div>
       </li>
 
-      <li class="card" data-new data-id="b75e071e7199" data-badge="B" data-title="Ein Satz" data-href="./neu/b75e071e7199/" data-tagline="Die Seite beginnt mit einem einzigen Satz. Seine Wörter lassen sich öffnen, bis aus wenigen Zeilen ein ausführliches Porträt wird.">
-        <button type="button" class="shot-btn" data-open="b75e071e7199" aria-label="B Ein Satz vergrößern">
+      <li class="card" data-number="02" data-id="p02" data-badge="02" data-title="Neon Extra Site Prototype" data-href="./studien/02/" data-tagline="Zwei Einstiege führen zur passenden Anfrage für eine Festanstellung oder ein Projekt. Der Lebenslauf öffnet sich auf einer eigenen Seite.">
+        <button type="button" class="shot-btn" data-open="p02" aria-label="02 Neon Extra Site Prototype vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="b75e071e7199" src="./thumbs/b75e071e7199-desktop.webp" width="1280" height="800" alt="B Ein Satz" loading="eager" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="p02" src="./thumbs/p02-desktop-light.webp" width="1280" height="800" alt="02 Neon Extra Site Prototype" loading="eager" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1188,26 +1195,26 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">B</span>
-                <h2>Ein Satz</h2>
+                <span class="ver">02</span>
+                <h2>Neon Extra Site Prototype</h2>
               </div>
-              <p class="tagline">Die Seite beginnt mit einem einzigen Satz. Seine Wörter lassen sich öffnen, bis aus wenigen Zeilen ein ausführliches Porträt wird.</p>
+              <p class="tagline">Zwei Einstiege führen zur passenden Anfrage für eine Festanstellung oder ein Projekt. Der Lebenslauf öffnet sich auf einer eigenen Seite.</p>
             </div>
-            <button type="button" class="star-btn" data-star="b75e071e7199" aria-pressed="false" aria-label="B als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="p02" aria-pressed="false" aria-label="02 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
           <div class="card-actions">
-            <a class="btn btn-primary" href="./neu/b75e071e7199/" target="_blank" rel="noopener">Live ansehen ↗</a>
-            <button type="button" class="btn btn-ghost" data-open="b75e071e7199" data-js-only hidden>Großansicht</button>
+            <a class="btn btn-primary" href="./studien/02/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p02" data-js-only hidden>Großansicht</button>
           </div>
         </div>
       </li>
 
-      <li class="card" data-new data-id="6257355c97c9" data-badge="C" data-title="Die stille Schicht" data-href="./neu/6257355c97c9/" data-tagline="Ein Porträt im Stil einer gedruckten Monografie. Der „Röntgenblick“ legt rote Anmerkungen zu Infrastruktur, Projekten und Ehrenamt über die Seiten.">
-        <button type="button" class="shot-btn" data-open="6257355c97c9" aria-label="C Die stille Schicht vergrößern">
+      <li class="card" data-number="03" data-id="p03" data-badge="03" data-title="Fable 5.2 High · Design Mockup" data-href="./studien/03/" data-tagline="Ein gestufter Schriftzug eröffnet die Seite. Praxisbeispiele und Stationen führen zum ausführlichen Profil.">
+        <button type="button" class="shot-btn" data-open="p03" aria-label="03 Fable 5.2 High · Design Mockup vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="6257355c97c9" src="./thumbs/6257355c97c9-desktop.webp" width="1280" height="800" alt="C Die stille Schicht" loading="eager" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="p03" src="./thumbs/p03-desktop-light.webp" width="1280" height="800" alt="03 Fable 5.2 High · Design Mockup" loading="lazy" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1215,12 +1222,120 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">C</span>
+                <span class="ver">03</span>
+                <h2>Fable 5.2 High · Design Mockup</h2>
+              </div>
+              <p class="tagline">Ein gestufter Schriftzug eröffnet die Seite. Praxisbeispiele und Stationen führen zum ausführlichen Profil.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p03" aria-pressed="false" aria-label="03 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/03/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p03" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="04" data-id="p04" data-badge="04" data-title="Fable 5.2 High · Portfolio" data-href="./studien/04/" data-tagline="Systeme verstehen, ordnen und automatisieren. Der Entwurf verbindet Fallstudien, Kompetenzen und Werdegang.">
+        <button type="button" class="shot-btn" data-open="p04" aria-label="04 Fable 5.2 High · Portfolio vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p04" src="./thumbs/p04-desktop-light.webp" width="1280" height="800" alt="04 Fable 5.2 High · Portfolio" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">04</span>
+                <h2>Fable 5.2 High · Portfolio</h2>
+              </div>
+              <p class="tagline">Systeme verstehen, ordnen und automatisieren. Der Entwurf verbindet Fallstudien, Kompetenzen und Werdegang.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p04" aria-pressed="false" aria-label="04 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/04/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p04" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="05" data-id="p05" data-badge="05" data-title="Astra 6.3 xHigh · Standalone Design Prototype" data-href="./studien/05/" data-tagline="Ein zweizeiliger Namenszug steht neben dem Porträt. Die Projekte und der separate Lebenslauf zeigen Tedds berufliche Schwerpunkte.">
+        <button type="button" class="shot-btn" data-open="p05" aria-label="05 Astra 6.3 xHigh · Standalone Design Prototype vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p05" src="./thumbs/p05-desktop-light.webp" width="1280" height="800" alt="05 Astra 6.3 xHigh · Standalone Design Prototype" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">05</span>
+                <h2>Astra 6.3 xHigh · Standalone Design Prototype</h2>
+              </div>
+              <p class="tagline">Ein zweizeiliger Namenszug steht neben dem Porträt. Die Projekte und der separate Lebenslauf zeigen Tedds berufliche Schwerpunkte.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p05" aria-pressed="false" aria-label="05 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/05/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p05" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="06" data-id="p06" data-badge="06" data-title="Astra 6.3 xHigh · Create Astra Design Mockup" data-href="./studien/06/" data-tagline="Profil, Arbeitsweise und Projekte mit eigener Lebenslaufseite, Sprachwechsel und zwei Farbschemata.">
+        <button type="button" class="shot-btn" data-open="p06" aria-label="06 Astra 6.3 xHigh · Create Astra Design Mockup vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p06" src="./thumbs/p06-desktop-light.webp" width="1280" height="800" alt="06 Astra 6.3 xHigh · Create Astra Design Mockup" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">06</span>
+                <h2>Astra 6.3 xHigh · Create Astra Design Mockup</h2>
+              </div>
+              <p class="tagline">Profil, Arbeitsweise und Projekte mit eigener Lebenslaufseite, Sprachwechsel und zwei Farbschemata.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p06" aria-pressed="false" aria-label="06 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/06/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p06" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-number="07" data-fixed data-id="6257355c97c9" data-badge="07" data-title="Die stille Schicht" data-href="./neu/6257355c97c9/" data-tagline="Ein Porträt im Stil einer gedruckten Monografie. Der „Röntgenblick“ legt rote Anmerkungen zu Infrastruktur, Projekten und Ehrenamt über die Seiten.">
+        <button type="button" class="shot-btn" data-open="6257355c97c9" aria-label="07 Die stille Schicht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="6257355c97c9" src="./thumbs/6257355c97c9-desktop.webp" width="1280" height="800" alt="07 Die stille Schicht" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">07</span>
                 <h2>Die stille Schicht</h2>
               </div>
               <p class="tagline">Ein Porträt im Stil einer gedruckten Monografie. Der „Röntgenblick“ legt rote Anmerkungen zu Infrastruktur, Projekten und Ehrenamt über die Seiten.</p>
             </div>
-            <button type="button" class="star-btn" data-star="6257355c97c9" aria-pressed="false" aria-label="C als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="6257355c97c9" aria-pressed="false" aria-label="07 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
@@ -1231,10 +1346,10 @@
         </div>
       </li>
 
-      <li class="card" data-new data-id="3824863cdd0e" data-badge="D" data-title="Im Passer" data-href="./neu/3824863cdd0e/" data-tagline="Drei Druckfarben stehen für Daten, Abläufe und Betrieb. Ein Regler verschiebt die Ebenen, bis Überschriften und Porträt wieder deckungsgleich sind.">
-        <button type="button" class="shot-btn" data-open="3824863cdd0e" aria-label="D Im Passer vergrößern">
+      <li class="card" data-new data-number="08" data-fixed data-id="d4141d5346e5" data-badge="08" data-title="Unterbau" data-href="./neu/d4141d5346e5/" data-tagline="Fünf Räume führen durch Tedds Arbeit. Ein verschiebbarer Schnitt durch die Fassade legt die technischen Schichten dahinter frei.">
+        <button type="button" class="shot-btn" data-open="d4141d5346e5" aria-label="08 Unterbau vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="3824863cdd0e" src="./thumbs/3824863cdd0e-desktop.webp" width="1280" height="800" alt="D Im Passer" loading="lazy" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="d4141d5346e5" src="./thumbs/d4141d5346e5-desktop.webp" width="1280" height="800" alt="08 Unterbau" loading="lazy" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1242,26 +1357,26 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">D</span>
-                <h2>Im Passer</h2>
+                <span class="ver">08</span>
+                <h2>Unterbau</h2>
               </div>
-              <p class="tagline">Drei Druckfarben stehen für Daten, Abläufe und Betrieb. Ein Regler verschiebt die Ebenen, bis Überschriften und Porträt wieder deckungsgleich sind.</p>
+              <p class="tagline">Fünf Räume führen durch Tedds Arbeit. Ein verschiebbarer Schnitt durch die Fassade legt die technischen Schichten dahinter frei.</p>
             </div>
-            <button type="button" class="star-btn" data-star="3824863cdd0e" aria-pressed="false" aria-label="D als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="d4141d5346e5" aria-pressed="false" aria-label="08 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
           <div class="card-actions">
-            <a class="btn btn-primary" href="./neu/3824863cdd0e/" target="_blank" rel="noopener">Live ansehen ↗</a>
-            <button type="button" class="btn btn-ghost" data-open="3824863cdd0e" data-js-only hidden>Großansicht</button>
+            <a class="btn btn-primary" href="./neu/d4141d5346e5/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="d4141d5346e5" data-js-only hidden>Großansicht</button>
           </div>
         </div>
       </li>
 
-      <li class="card" data-new data-id="68553bf52b74" data-badge="E" data-title="Die zweite Schicht" data-href="./neu/68553bf52b74/" data-tagline="Ein Wendeposter wechselt zwischen Tedds Beruf und seinem Ehrenamt. Drei Fragen führen zu Beispielen aus der Netzwerkautomatisierung.">
-        <button type="button" class="shot-btn" data-open="68553bf52b74" aria-label="E Die zweite Schicht vergrößern">
+      <li class="card" data-new data-number="09" data-fixed data-id="2677a615cc06" data-badge="09" data-title="Soll-Zustand" data-href="./neu/2677a615cc06/" data-tagline="Interaktive Source-of-Truth-Karte. Eine simulierte Störung bringt das Netz aus der Ordnung, ein Klick stellt sie wieder her.">
+        <button type="button" class="shot-btn" data-open="2677a615cc06" aria-label="09 Soll-Zustand vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="68553bf52b74" src="./thumbs/68553bf52b74-desktop.webp" width="1280" height="800" alt="E Die zweite Schicht" loading="lazy" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="2677a615cc06" src="./thumbs/2677a615cc06-desktop.webp" width="1280" height="800" alt="09 Soll-Zustand" loading="lazy" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1269,66 +1384,12 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">E</span>
-                <h2>Die zweite Schicht</h2>
-              </div>
-              <p class="tagline">Ein Wendeposter wechselt zwischen Tedds Beruf und seinem Ehrenamt. Drei Fragen führen zu Beispielen aus der Netzwerkautomatisierung.</p>
-            </div>
-            <button type="button" class="star-btn" data-star="68553bf52b74" aria-pressed="false" aria-label="E als Favorit merken" data-js-only hidden>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
-            </button>
-          </div>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="./neu/68553bf52b74/" target="_blank" rel="noopener">Live ansehen ↗</a>
-            <button type="button" class="btn btn-ghost" data-open="68553bf52b74" data-js-only hidden>Großansicht</button>
-          </div>
-        </div>
-      </li>
-
-      <li class="card" data-new data-id="06d5c9c32b18" data-badge="F" data-title="Eine ruhige Nacht" data-href="./neu/06d5c9c32b18/" data-tagline="Beim Scrollen vergeht eine Nacht über der Stadt. Von Feierabend bis Sonnenaufgang erzählen die Kapitel, welche Arbeit den Betrieb ruhig hält.">
-        <button type="button" class="shot-btn" data-open="06d5c9c32b18" aria-label="F Eine ruhige Nacht vergrößern">
-          <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="06d5c9c32b18" src="./thumbs/06d5c9c32b18-desktop.webp" width="1280" height="800" alt="F Eine ruhige Nacht" loading="lazy" /></span>
-            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
-          </div>
-        </button>
-        <div class="card-body">
-          <div class="card-head">
-            <div class="card-meta">
-              <div class="card-title-row">
-                <span class="ver">F</span>
-                <h2>Eine ruhige Nacht</h2>
-              </div>
-              <p class="tagline">Beim Scrollen vergeht eine Nacht über der Stadt. Von Feierabend bis Sonnenaufgang erzählen die Kapitel, welche Arbeit den Betrieb ruhig hält.</p>
-            </div>
-            <button type="button" class="star-btn" data-star="06d5c9c32b18" aria-pressed="false" aria-label="F als Favorit merken" data-js-only hidden>
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
-            </button>
-          </div>
-          <div class="card-actions">
-            <a class="btn btn-primary" href="./neu/06d5c9c32b18/" target="_blank" rel="noopener">Live ansehen ↗</a>
-            <button type="button" class="btn btn-ghost" data-open="06d5c9c32b18" data-js-only hidden>Großansicht</button>
-          </div>
-        </div>
-      </li>
-
-      <li class="card" data-new data-id="2677a615cc06" data-badge="G" data-title="Soll-Zustand" data-href="./neu/2677a615cc06/" data-tagline="Neun miteinander verbundene Karten zeigen Projekte, Person und Werdegang. Eine simulierte Störung bringt das Netz aus der Ordnung, ein Klick stellt sie wieder her.">
-        <button type="button" class="shot-btn" data-open="2677a615cc06" aria-label="G Soll-Zustand vergrößern">
-          <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="2677a615cc06" src="./thumbs/2677a615cc06-desktop.webp" width="1280" height="800" alt="G Soll-Zustand" loading="lazy" /></span>
-            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
-          </div>
-        </button>
-        <div class="card-body">
-          <div class="card-head">
-            <div class="card-meta">
-              <div class="card-title-row">
-                <span class="ver">G</span>
+                <span class="ver">09</span>
                 <h2>Soll-Zustand</h2>
               </div>
-              <p class="tagline">Neun miteinander verbundene Karten zeigen Projekte, Person und Werdegang. Eine simulierte Störung bringt das Netz aus der Ordnung, ein Klick stellt sie wieder her.</p>
+              <p class="tagline">Interaktive Source-of-Truth-Karte. Eine simulierte Störung bringt das Netz aus der Ordnung, ein Klick stellt sie wieder her.</p>
             </div>
-            <button type="button" class="star-btn" data-star="2677a615cc06" aria-pressed="false" aria-label="G als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="2677a615cc06" aria-pressed="false" aria-label="09 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
@@ -1339,10 +1400,10 @@
         </div>
       </li>
 
-      <li class="card" data-new data-id="c0809f4870da" data-badge="H" data-title="Ruhe im System" data-href="./neu/c0809f4870da/" data-tagline="Vier drehbare Skulpturen aus Lichtfäden begleiten einen Essay über Daten, Tests und Automatisierung. Mit jedem Kapitel verändert sich die Form.">
-        <button type="button" class="shot-btn" data-open="c0809f4870da" aria-label="H Ruhe im System vergrößern">
+      <li class="card" data-new data-number="10" data-fixed data-id="3824863cdd0e" data-badge="10" data-title="Im Passer" data-href="./neu/3824863cdd0e/" data-tagline="Drei Druckfarben stehen für Daten, Abläufe und Betrieb. Ein Regler verschiebt die Ebenen, bis Überschriften und Porträt wieder deckungsgleich sind.">
+        <button type="button" class="shot-btn" data-open="3824863cdd0e" aria-label="10 Im Passer vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="c0809f4870da" src="./thumbs/c0809f4870da-desktop.webp" width="1280" height="800" alt="H Ruhe im System" loading="lazy" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="3824863cdd0e" src="./thumbs/3824863cdd0e-desktop.webp" width="1280" height="800" alt="10 Im Passer" loading="lazy" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1350,12 +1411,120 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">H</span>
+                <span class="ver">10</span>
+                <h2>Im Passer</h2>
+              </div>
+              <p class="tagline">Drei Druckfarben stehen für Daten, Abläufe und Betrieb. Ein Regler verschiebt die Ebenen, bis Überschriften und Porträt wieder deckungsgleich sind.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="3824863cdd0e" aria-pressed="false" aria-label="10 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/3824863cdd0e/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="3824863cdd0e" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-number="11" data-fixed data-id="06d5c9c32b18" data-badge="11" data-title="Eine ruhige Nacht" data-href="./neu/06d5c9c32b18/" data-tagline="Beim Scrollen vergeht eine Nacht über der Stadt. Von Feierabend bis Sonnenaufgang erzählen die Kapitel, welche Arbeit den Betrieb ruhig hält.">
+        <button type="button" class="shot-btn" data-open="06d5c9c32b18" aria-label="11 Eine ruhige Nacht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="06d5c9c32b18" src="./thumbs/06d5c9c32b18-desktop.webp" width="1280" height="800" alt="11 Eine ruhige Nacht" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">11</span>
+                <h2>Eine ruhige Nacht</h2>
+              </div>
+              <p class="tagline">Beim Scrollen vergeht eine Nacht über der Stadt. Von Feierabend bis Sonnenaufgang erzählen die Kapitel, welche Arbeit den Betrieb ruhig hält.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="06d5c9c32b18" aria-pressed="false" aria-label="11 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/06d5c9c32b18/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="06d5c9c32b18" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-number="12" data-fixed data-id="b75e071e7199" data-badge="12" data-title="Ein Satz" data-href="./neu/b75e071e7199/" data-tagline="Die Seite beginnt mit einem einzigen Satz. Seine Wörter lassen sich öffnen, bis aus wenigen Zeilen ein ausführliches Porträt wird.">
+        <button type="button" class="shot-btn" data-open="b75e071e7199" aria-label="12 Ein Satz vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="b75e071e7199" src="./thumbs/b75e071e7199-desktop.webp" width="1280" height="800" alt="12 Ein Satz" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">12</span>
+                <h2>Ein Satz</h2>
+              </div>
+              <p class="tagline">Die Seite beginnt mit einem einzigen Satz. Seine Wörter lassen sich öffnen, bis aus wenigen Zeilen ein ausführliches Porträt wird.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="b75e071e7199" aria-pressed="false" aria-label="12 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/b75e071e7199/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="b75e071e7199" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-number="13" data-fixed data-id="68553bf52b74" data-badge="13" data-title="Die zweite Schicht" data-href="./neu/68553bf52b74/" data-tagline="DevOps Engineer und Sanitätshelfer. Das Wendeposter wechselt zwischen Tedds Beruf und seinem Ehrenamt.">
+        <button type="button" class="shot-btn" data-open="68553bf52b74" aria-label="13 Die zweite Schicht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="68553bf52b74" src="./thumbs/68553bf52b74-desktop.webp" width="1280" height="800" alt="13 Die zweite Schicht" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">13</span>
+                <h2>Die zweite Schicht</h2>
+              </div>
+              <p class="tagline">DevOps Engineer und Sanitätshelfer. Das Wendeposter wechselt zwischen Tedds Beruf und seinem Ehrenamt.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="68553bf52b74" aria-pressed="false" aria-label="13 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/68553bf52b74/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="68553bf52b74" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-number="14" data-fixed data-id="c0809f4870da" data-badge="14" data-title="Ruhe im System" data-href="./neu/c0809f4870da/" data-tagline="Vier drehbare Skulpturen aus Lichtfäden begleiten einen Essay über Daten, Tests und Automatisierung. Mit jedem Kapitel verändert sich die Form.">
+        <button type="button" class="shot-btn" data-open="c0809f4870da" aria-label="14 Ruhe im System vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="c0809f4870da" src="./thumbs/c0809f4870da-desktop.webp" width="1280" height="800" alt="14 Ruhe im System" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">14</span>
                 <h2>Ruhe im System</h2>
               </div>
               <p class="tagline">Vier drehbare Skulpturen aus Lichtfäden begleiten einen Essay über Daten, Tests und Automatisierung. Mit jedem Kapitel verändert sich die Form.</p>
             </div>
-            <button type="button" class="star-btn" data-star="c0809f4870da" aria-pressed="false" aria-label="H als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="c0809f4870da" aria-pressed="false" aria-label="14 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
@@ -1366,10 +1535,10 @@
         </div>
       </li>
 
-      <li class="card" data-new data-id="d4141d5346e5" data-badge="I" data-title="Unterbau" data-href="./neu/d4141d5346e5/" data-tagline="Fünf Räume führen durch Tedds Arbeit. Ein verschiebbarer Schnitt durch die Fassade legt die technischen Schichten dahinter frei.">
-        <button type="button" class="shot-btn" data-open="d4141d5346e5" aria-label="I Unterbau vergrößern">
+      <li class="card" data-new data-number="15" data-fixed data-id="cd5be26915c0" data-badge="15" data-title="Die Betriebsinsel" data-href="./neu/cd5be26915c0/" data-tagline="Tedd führt als Pixelfigur über eine Insel. Fünf Orte erzählen von Projekten, Werdegang und Ehrenamt, wahlweise bei Tag oder Nacht.">
+        <button type="button" class="shot-btn" data-open="cd5be26915c0" aria-label="15 Die Betriebsinsel vergrößern">
           <div class="shot-stage">
-            <span class="shot-media"><img class="shot-img" data-slug="d4141d5346e5" src="./thumbs/d4141d5346e5-desktop.webp" width="1280" height="800" alt="I Unterbau" loading="lazy" /></span>
+            <span class="shot-media"><img class="shot-img" data-slug="cd5be26915c0" src="./thumbs/cd5be26915c0-desktop.webp" width="1280" height="800" alt="15 Die Betriebsinsel" loading="lazy" /></span>
             <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
           </div>
         </button>
@@ -1377,18 +1546,261 @@
           <div class="card-head">
             <div class="card-meta">
               <div class="card-title-row">
-                <span class="ver">I</span>
-                <h2>Unterbau</h2>
+                <span class="ver">15</span>
+                <h2>Die Betriebsinsel</h2>
               </div>
-              <p class="tagline">Fünf Räume führen durch Tedds Arbeit. Ein verschiebbarer Schnitt durch die Fassade legt die technischen Schichten dahinter frei.</p>
+              <p class="tagline">Tedd führt als Pixelfigur über eine Insel. Fünf Orte erzählen von Projekten, Werdegang und Ehrenamt, wahlweise bei Tag oder Nacht.</p>
             </div>
-            <button type="button" class="star-btn" data-star="d4141d5346e5" aria-pressed="false" aria-label="I als Favorit merken" data-js-only hidden>
+            <button type="button" class="star-btn" data-star="cd5be26915c0" aria-pressed="false" aria-label="15 als Favorit merken" data-js-only hidden>
               <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             </button>
           </div>
           <div class="card-actions">
-            <a class="btn btn-primary" href="./neu/d4141d5346e5/" target="_blank" rel="noopener">Live ansehen ↗</a>
-            <button type="button" class="btn btn-ghost" data-open="d4141d5346e5" data-js-only hidden>Großansicht</button>
+            <a class="btn btn-primary" href="./neu/cd5be26915c0/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="cd5be26915c0" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="16" data-fixed data-id="p16" data-badge="16" data-title="Abendlicht" data-href="./studien/16-18/mockup-1.html" data-tagline="DevOps Engineer für Cloud und Automatisierung. Kursive Schrift und Linienzeichnungen begleiten drei aufklappbare Projektgeschichten.">
+        <button type="button" class="shot-btn" data-open="p16" aria-label="16 Abendlicht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p16" src="./thumbs/p16-desktop.webp" width="1280" height="800" alt="16 Abendlicht" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">16</span>
+                <h2>Abendlicht</h2>
+              </div>
+              <p class="tagline">DevOps Engineer für Cloud und Automatisierung. Kursive Schrift und Linienzeichnungen begleiten drei aufklappbare Projektgeschichten.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p16" aria-pressed="false" aria-label="16 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/16-18/mockup-1.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p16" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="17" data-fixed data-id="p17" data-badge="17" data-title="Kopf und Kante" data-href="./studien/16-18/mockup-2.html" data-tagline="DevOps, AWS und Automatisierung. Ein gelbes Plakat führt zu einem Projektbuch zum Durchblättern.">
+        <button type="button" class="shot-btn" data-open="p17" aria-label="17 Kopf und Kante vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p17" src="./thumbs/p17-desktop.webp" width="1280" height="800" alt="17 Kopf und Kante" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">17</span>
+                <h2>Kopf und Kante</h2>
+              </div>
+              <p class="tagline">DevOps, AWS und Automatisierung. Ein gelbes Plakat führt zu einem Projektbuch zum Durchblättern.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p17" aria-pressed="false" aria-label="17 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/16-18/mockup-2.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p17" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="18" data-fixed data-id="p18" data-badge="18" data-title="Punkt für Punkt" data-href="./studien/16-18/mockup-3.html" data-tagline="DevOps Engineer | AWS, Automation und KI. Ein Punktraster gibt das Porträt frei und veranschaulicht die Projekte.">
+        <button type="button" class="shot-btn" data-open="p18" aria-label="18 Punkt für Punkt vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p18" src="./thumbs/p18-desktop.webp" width="1280" height="800" alt="18 Punkt für Punkt" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">18</span>
+                <h2>Punkt für Punkt</h2>
+              </div>
+              <p class="tagline">DevOps Engineer | AWS, Automation und KI. Ein Punktraster gibt das Porträt frei und veranschaulicht die Projekte.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p18" aria-pressed="false" aria-label="18 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/16-18/mockup-3.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p18" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="19" data-fixed data-id="p19" data-badge="19" data-title="Ruhe &amp; Präzision" data-href="./studien/19-21/mockup-1.html" data-tagline="DevOps Engineer · AWS Cloud &amp; Automation. Skizzen und aufklappbare Fallstudien ergänzen das Porträt.">
+        <button type="button" class="shot-btn" data-open="p19" aria-label="19 Ruhe &amp; Präzision vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p19" src="./thumbs/p19-desktop.webp" width="1280" height="800" alt="19 Ruhe &amp; Präzision" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">19</span>
+                <h2>Ruhe &amp; Präzision</h2>
+              </div>
+              <p class="tagline">DevOps Engineer · AWS Cloud &amp; Automation. Skizzen und aufklappbare Fallstudien ergänzen das Porträt.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p19" aria-pressed="false" aria-label="19 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/19-21/mockup-1.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p19" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="20" data-fixed data-id="p20" data-badge="20" data-title="Klartext &amp; Präsenz" data-href="./studien/19-21/mockup-2.html" data-tagline="DevOps Engineer · Persönliche Website. Ein roter Faden verbindet die interaktive Projektauswahl mit dem Engagement beim DRK.">
+        <button type="button" class="shot-btn" data-open="p20" aria-label="20 Klartext &amp; Präsenz vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p20" src="./thumbs/p20-desktop.webp" width="1280" height="800" alt="20 Klartext &amp; Präsenz" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">20</span>
+                <h2>Klartext &amp; Präsenz</h2>
+              </div>
+              <p class="tagline">DevOps Engineer · Persönliche Website. Ein roter Faden verbindet die interaktive Projektauswahl mit dem Engagement beim DRK.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p20" aria-pressed="false" aria-label="20 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/19-21/mockup-2.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p20" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="21" data-fixed data-id="p21" data-badge="21" data-title="System &amp; Signatur" data-href="./studien/19-21/mockup-3.html" data-tagline="DevOps Engineer · AWS, Automation &amp; AI Engineering. Diagramme, ein filterbarer Werdegang und eine eigene Fallstudienseite.">
+        <button type="button" class="shot-btn" data-open="p21" aria-label="21 System &amp; Signatur vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p21" src="./thumbs/p21-desktop.webp" width="1280" height="800" alt="21 System &amp; Signatur" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">21</span>
+                <h2>System &amp; Signatur</h2>
+              </div>
+              <p class="tagline">DevOps Engineer · AWS, Automation &amp; AI Engineering. Diagramme, ein filterbarer Werdegang und eine eigene Fallstudienseite.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p21" aria-pressed="false" aria-label="21 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/19-21/mockup-3.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p21" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="22" data-fixed data-id="p22" data-badge="22" data-title="Monografie" data-href="./studien/22-23/mockup-1.html" data-tagline="Personal Portfolio Design Concepts · Entwurf 1. Nummerierte Kapitel und eine vertiefende Fallstudie zur Netzwerkdokumentation mit i-doit.">
+        <button type="button" class="shot-btn" data-open="p22" aria-label="22 Monografie vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p22" src="./thumbs/p22-desktop.webp" width="1280" height="800" alt="22 Monografie" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">22</span>
+                <h2>Monografie</h2>
+              </div>
+              <p class="tagline">Personal Portfolio Design Concepts · Entwurf 1. Nummerierte Kapitel und eine vertiefende Fallstudie zur Netzwerkdokumentation mit i-doit.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p22" aria-pressed="false" aria-label="22 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/22-23/mockup-1.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p22" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="23" data-fixed data-id="p23" data-badge="23" data-title="Einmal richtig. Dann automatisch." data-href="./studien/22-23/mockup-2.html" data-tagline="Eine interaktive Demo vergleicht Handarbeit und Automatisierung. Eine eigene Fallstudie zeigt den Einsatz von Ansible.">
+        <button type="button" class="shot-btn" data-open="p23" aria-label="23 Einmal richtig. Dann automatisch. vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p23" src="./thumbs/p23-desktop.webp" width="1280" height="800" alt="23 Einmal richtig. Dann automatisch." loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">23</span>
+                <h2>Einmal richtig. Dann automatisch.</h2>
+              </div>
+              <p class="tagline">Eine interaktive Demo vergleicht Handarbeit und Automatisierung. Eine eigene Fallstudie zeigt den Einsatz von Ansible.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p23" aria-pressed="false" aria-label="23 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./studien/22-23/mockup-2.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p23" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-number="24" data-fixed data-id="p24" data-badge="24" data-title="Blindvergleich" data-href="./blindvergleich/" data-tagline="Neun Entwürfe in zufälliger Reihenfolge. Markieren Sie Favoriten und vergleichen Sie zwei Seiten direkt miteinander.">
+        <button type="button" class="shot-btn" data-open="p24" aria-label="24 Blindvergleich vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="p24" src="./thumbs/p24-desktop.webp" width="1280" height="800" alt="24 Blindvergleich" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">24</span>
+                <h2>Blindvergleich</h2>
+              </div>
+              <p class="tagline">Neun Entwürfe in zufälliger Reihenfolge. Markieren Sie Favoriten und vergleichen Sie zwei Seiten direkt miteinander.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="p24" aria-pressed="false" aria-label="24 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./blindvergleich/" target="_blank" rel="noopener">Öffnen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="p24" data-js-only hidden>Großansicht</button>
           </div>
         </div>
       </li>
@@ -1641,7 +2053,7 @@
     <div class="empty-state" id="empty-favs" hidden>
       <h2>Noch keine Favoriten gemerkt</h2>
       <p>Tippe bei einem Design auf den Stern, um deine Favoriten hier direkt nebeneinander zu vergleichen.</p>
-      <button type="button" class="btn btn-primary" data-view="all">Alle 18 Designs zeigen</button>
+      <button type="button" class="btn btn-primary" data-view="all">Alle 33 Einträge zeigen</button>
     </div>
   </main>
 
@@ -1734,22 +2146,9 @@
         writeStored(orderKey, order.join(','));
       }
 
-      // Letters belong to the local draw. Favorites and shared URLs use stable IDs.
-      var draw = document.createDocumentFragment();
-      order.forEach(function (id, index) {
-        var card = newCards[newIds.indexOf(id)];
-        var letter = String.fromCharCode(65 + index);
-        var label = letter + ' ' + card.dataset.title;
-        card.dataset.badge = letter;
-        card.querySelector('.ver').textContent = letter;
-        card.querySelector('.shot-btn').setAttribute('aria-label', label + ' vergrößern');
-        var image = card.querySelector('.shot-img');
-        image.alt = label;
-        image.loading = index < 3 ? 'eager' : 'lazy';
-        draw.appendChild(card);
-      });
-      grid.prepend(draw);
       var cards = Array.from(grid.querySelectorAll('.card'));
+      var byNumber = cards.slice();
+      var fixedIds = new Set(cards.filter(function (c) { return c.hasAttribute('data-fixed'); }).map(function (c) { return c.dataset.id; }));
       var emptyFavs = document.getElementById('empty-favs');
       var favTab = document.getElementById('fav-tab');
       var favCountEl = document.getElementById('fav-count');
@@ -1792,6 +2191,7 @@
       var initialFavs = loadFavs();
       var urlHasFav = new URLSearchParams(window.location.search).has('fav') && initialFavs.length > 0;
 
+      var requestedView = new URLSearchParams(location.search).get('view');
       var state = {
         theme: (function () {
           var s = readStored(THEME_KEY);
@@ -1799,7 +2199,7 @@
           return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         })(),
         device: readStored(DEVICE_KEY) === 'mobile' ? 'mobile' : 'desktop',
-        view: urlHasFav ? 'fav' : (new URLSearchParams(location.search).get('view') === 'new' ? 'new' : 'all'),
+        view: urlHasFav ? 'fav' : (['new', 'list'].includes(requestedView) ? requestedView : 'all'),
         favs: initialFavs,
         activeId: null
       };
@@ -1817,8 +2217,7 @@
       }
 
       function thumbSrc(slug) {
-        // The nine new concepts each have one fixed art direction.
-        var themeSuffix = newIds.includes(slug) ? '' : '-' + state.theme;
+        var themeSuffix = fixedIds.has(slug) ? '' : '-' + state.theme;
         return './thumbs/' + slug + '-' + state.device + themeSuffix + '.webp';
       }
 
@@ -1877,10 +2276,29 @@
         vStar.setAttribute('aria-pressed', String(isFav(state.activeId)));
         vStar.setAttribute('aria-label', isFav(state.activeId) ? badge + ' aus Favoriten entfernen' : badge + ' als Favorit merken');
         vImg.setAttribute('src', thumbSrc(state.activeId));
-        var themeLabel = card.hasAttribute('data-new') ? '' : ', ' + (state.theme === 'dark' ? 'Dunkel' : 'Hell');
+        var themeLabel = fixedIds.has(state.activeId) ? '' : ', ' + (state.theme === 'dark' ? 'Dunkel' : 'Hell');
         vImg.setAttribute('alt', badge + ' ' + title + ' (' + (state.device === 'desktop' ? 'Desktop' : 'Mobil') + themeLabel + ')');
         vImg.setAttribute('data-device', state.device);
         renderStrip();
+      }
+
+      // Table numbers are stable. Only the A–I filter uses the local blind draw.
+      function arrangeCards() {
+        var blind = state.view === 'new';
+        var index = 0;
+        cards = byNumber.map(function (card) {
+          if (!blind || !card.hasAttribute('data-new')) return card;
+          return newCards[newIds.indexOf(order[index++])];
+        });
+        newCards.forEach(function (card) {
+          var badge = blind ? String.fromCharCode(65 + order.indexOf(card.dataset.id)) : card.dataset.number;
+          var label = badge + ' ' + card.dataset.title;
+          card.dataset.badge = badge;
+          card.querySelector('.ver').textContent = badge;
+          card.querySelector('.shot-btn').setAttribute('aria-label', label + ' vergrößern');
+          card.querySelector('.shot-img').alt = label;
+        });
+        grid.replaceChildren(...cards);
       }
 
       function syncUI() {
@@ -1920,7 +2338,10 @@
             starBtn.setAttribute('aria-pressed', String(starred));
             starBtn.setAttribute('aria-label', starred ? card.getAttribute('data-badge') + ' aus Favoriten entfernen' : card.getAttribute('data-badge') + ' als Favorit merken');
           }
-          var show = state.view === 'all' || (state.view === 'new' ? card.hasAttribute('data-new') : starred);
+          var show = state.view === 'all' ||
+            (state.view === 'list' && card.hasAttribute('data-number')) ||
+            (state.view === 'new' && card.hasAttribute('data-new')) ||
+            (state.view === 'fav' && starred);
           card.hidden = !show;
           if (show) shown++;
 
@@ -1976,6 +2397,12 @@
         var vw = ev.target.closest('[data-view]');
         if (vw) {
           state.view = vw.getAttribute('data-view');
+          arrangeCards();
+          var url = new URL(location.href);
+          url.searchParams.delete('fav');
+          if (state.view === 'list' || state.view === 'new') url.searchParams.set('view', state.view);
+          else url.searchParams.delete('view');
+          history.replaceState(null, '', url);
           syncUI();
           return;
         }
@@ -2049,6 +2476,7 @@
         }
       }, { passive: true });
 
+      arrangeCards();
       syncUI();
     })();
   </script>
