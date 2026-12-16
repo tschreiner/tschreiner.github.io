@@ -5,59 +5,97 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Tedd Schreiner — Prototypen-Übersicht</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1f3a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' font-weight='700' fill='%23ffffff'%3ETS%3C/text%3E%3C/svg%3E" />
+  <title>Design-Auswahl · Tedd Schreiner</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141518'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' font-weight='700' fill='%23ffffff'%3ETS%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ts_hub_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f6f7f9;
+      --bg: #f5f5f3;
       --surface: #ffffff;
-      --surface-2: #eef1f5;
-      --ink: #10141c;
-      --ink-2: #475166;
-      --ink-3: #667085;
-      --line: #dce2ec;
-      --line-strong: #bcc6d6;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --on-accent: #ffffff;
-      --accent-soft: #e8effe;
-      --radius: 12px;
+      --surface-2: #ecece8;
+      --stage: #e9e9e4;
+      --ink: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #6c707a;
+      --line: rgba(20, 21, 24, 0.1);
+      --line-strong: rgba(20, 21, 24, 0.2);
+      --btn-bg: #141518;
+      --btn-hover: #2c2f36;
+      --btn-ink: #ffffff;
+      --star: #c27803;
+      --star-bg: #fef3c7;
+      --live-bg: #dcfce7;
+      --live-ink: #166534;
+      --phone-bezel: #181a1f;
+      --focus: #2563eb;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.045);
+      --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.07), 0 16px 36px rgba(0, 0, 0, 0.09);
+      --shadow-phone: 0 16px 36px rgba(0, 0, 0, 0.22);
+      --radius: 16px;
+      --radius-sm: 10px;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0b0e14;
-        --surface: #121722;
-        --surface-2: #192030;
-        --ink: #eef2f8;
-        --ink-2: #b4bfd1;
-        --ink-3: #8a96ab;
-        --line: #232c3d;
-        --line-strong: #344159;
-        --accent: #6ea0ff;
-        --accent-hover: #8cb4ff;
-        --on-accent: #09101d;
-        --accent-soft: #17243d;
+        --bg: #0b0c0f;
+        --surface: #14161b;
+        --surface-2: #1d2028;
+        --stage: #0e1015;
+        --ink: #f3f4f6;
+        --ink-2: #b4b9c4;
+        --ink-3: #8a909e;
+        --line: rgba(255, 255, 255, 0.09);
+        --line-strong: rgba(255, 255, 255, 0.19);
+        --btn-bg: #f3f4f6;
+        --btn-hover: #dce0e8;
+        --btn-ink: #0b0c0f;
+        --star: #fbbf24;
+        --star-bg: rgba(251, 191, 36, 0.16);
+        --live-bg: rgba(74, 222, 128, 0.14);
+        --live-ink: #6ee7a8;
+        --phone-bezel: #2b303c;
+        --focus: #60a5fa;
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+        --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.45), 0 20px 44px rgba(0, 0, 0, 0.45);
+        --shadow-phone: 0 18px 40px rgba(0, 0, 0, 0.6);
       }
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #0b0e14;
-      --surface: #121722;
-      --surface-2: #192030;
-      --ink: #eef2f8;
-      --ink-2: #b4bfd1;
-      --ink-3: #8a96ab;
-      --line: #232c3d;
-      --line-strong: #344159;
-      --accent: #6ea0ff;
-      --accent-hover: #8cb4ff;
-      --on-accent: #09101d;
-      --accent-soft: #17243d;
+      --bg: #0b0c0f;
+      --surface: #14161b;
+      --surface-2: #1d2028;
+      --stage: #0e1015;
+      --ink: #f3f4f6;
+      --ink-2: #b4b9c4;
+      --ink-3: #8a909e;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.19);
+      --btn-bg: #f3f4f6;
+      --btn-hover: #dce0e8;
+      --btn-ink: #0b0c0f;
+      --star: #fbbf24;
+      --star-bg: rgba(251, 191, 36, 0.16);
+      --live-bg: rgba(74, 222, 128, 0.14);
+      --live-ink: #6ee7a8;
+      --phone-bezel: #2b303c;
+      --focus: #60a5fa;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.45), 0 20px 44px rgba(0, 0, 0, 0.45);
+      --shadow-phone: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
 
     :root[data-theme="light"] {
@@ -68,272 +106,800 @@
       box-sizing: border-box;
     }
 
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
-      line-height: 1.5;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
 
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 2.5rem 1.25rem 4rem;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem 1.5rem;
-      padding-bottom: 1.75rem;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .eyebrow {
-      margin: 0 0 0.4rem;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -100px;
+      z-index: 100;
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
       font-weight: 600;
+      text-decoration: none;
     }
 
-    h1 {
-      margin: 0;
-      font-size: clamp(1.7rem, 1.2rem + 2vw, 2.5rem);
-      line-height: 1.1;
-      letter-spacing: -0.025em;
+    .skip-link:focus {
+      top: 1rem;
     }
 
-    .lead {
-      margin: 0.65rem 0 0;
-      color: var(--ink-2);
-      max-width: 62ch;
-      font-size: 1rem;
-    }
-
-    .theme-btn {
-      font: 500 0.85rem/1 var(--font-sans);
-      color: var(--ink);
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      border-radius: 999px;
-      padding: 0.6rem 0.95rem;
-      cursor: pointer;
-    }
-
-    .theme-btn:hover {
-      background: var(--surface-2);
-    }
-
-    main {
-      margin-top: 2.25rem;
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem 1rem;
-      margin: 0 0 1.15rem;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      letter-spacing: -0.015em;
-    }
-
-    .section-note {
-      margin: 0;
-      font-size: 0.875rem;
-      color: var(--ink-3);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-      gap: 1rem;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .card {
-      display: flex;
-      flex-direction: column;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      transition: border-color 140ms ease, transform 140ms ease;
-    }
-
-    .card:hover {
-      border-color: var(--line-strong);
-    }
-
-    .card-top {
+    /* Top header — whisper-quiet & compact */
+    .topbar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1rem clamp(0.9rem, 2.5vw, 2rem) 0.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      margin-bottom: 0.6rem;
     }
 
-    .badge {
+    .brand {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.65rem;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.88rem;
+      color: var(--ink-3);
+      margin: 0;
+    }
+
+    .live-link {
       display: inline-flex;
       align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      padding: 0.25rem 0.55rem;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--ink-3);
-    }
-
-    .card h3 {
-      margin: 0;
-      font-size: 1.12rem;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-
-    .desc {
-      margin: 0.5rem 0 0;
-      font-size: 0.92rem;
-      color: var(--ink-2);
-    }
-
-    .feature {
-      margin: 0.65rem 0 1.15rem;
-      padding-top: 0.65rem;
-      border-top: 1px solid var(--line);
+      gap: 0.35rem;
+      min-height: 38px;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
       font-size: 0.84rem;
-      color: var(--ink-3);
-      flex: 1;
-    }
-
-    .feature strong {
-      color: var(--ink-2);
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease;
     }
 
-    .actions {
+    .live-link:hover {
+      background: var(--surface-2);
+    }
+
+    /* Sticky frosted toolbar */
+    .dock-shell {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dock {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.55rem clamp(0.9rem, 2.5vw, 2rem);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.55rem;
+      justify-content: space-between;
+      gap: 0.5rem 0.9rem;
     }
 
-    .btn {
+    .dock-left {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .dock-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Segmented controls */
+    .seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+
+    .seg button {
+      appearance: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.35rem;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 600;
+      gap: 0.36rem;
+      min-height: 34px;
+      padding: 0.3rem 0.72rem;
+      border: 0;
       border-radius: 8px;
-      padding: 0.55rem 0.9rem;
+      background: transparent;
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .seg button:hover {
+      color: var(--ink);
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .pill-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      opacity: 0.78;
+    }
+
+    .share-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 38px;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease;
+    }
+
+    .share-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .fav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.1rem;
+      border-radius: 12px;
+      border: 1px solid color-mix(in srgb, var(--star) 38%, var(--line));
+      background: var(--surface);
+    }
+
+    .fav-bar p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-2);
+    }
+
+    .fav-bar strong {
+      color: var(--ink);
+    }
+
+    .fav-has-items .fav-tab-star {
+      color: var(--star);
+      fill: currentColor;
+    }
+
+    svg.ico {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    svg.ico-star-fill {
+      fill: currentColor;
+    }
+
+    /* Main gallery container */
+    main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: clamp(1rem, 2.2vw, 1.65rem) clamp(0.9rem, 2.5vw, 2rem) 3.5rem;
+    }
+
+    /* Editorial 2-column grid on desktop = huge readable screenshots */
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1rem, 2vw, 1.65rem);
+    }
+
+    @media (max-width: 859px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.15rem;
+      }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card[data-starred="true"] {
+      border-color: color-mix(in srgb, var(--star) 55%, var(--line));
+    }
+
+    /* Clean screenshot stage — no fake browser clutter */
+    .shot-btn {
+      appearance: none;
+      position: relative;
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--stage);
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .shot-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--stage);
+    }
+
+    .shot-media {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: hidden;
+    }
+
+    .shot-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+
+    .shot-btn:hover .shot-img {
+      transform: scale(1.015);
+    }
+
+    /* Mobile preview mode inside cards */
+    body[data-device="mobile"] .shot-stage {
+      aspect-ratio: 16 / 11.5;
+      padding: 1rem 1rem 0.8rem;
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--ink) 6%, transparent), transparent 72%),
+        var(--stage);
+    }
+
+    body[data-device="mobile"] .shot-media {
+      height: 100%;
+      width: auto;
+      aspect-ratio: 1 / 2;
+      border-radius: 22px;
+      border: 5px solid var(--phone-bezel);
+      box-shadow: var(--shadow-phone);
+      background: var(--surface);
+      overflow: hidden;
+      flex: none;
+    }
+
+    .shot-pill {
+      position: absolute;
+      right: 0.7rem;
+      bottom: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      background: rgba(15, 17, 22, 0.78);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0.92;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    @media (hover: hover) {
+      .shot-pill {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      .shot-btn:hover .shot-pill,
+      .shot-btn:focus-visible .shot-pill {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Clean, scannable card footer */
+    .card-body {
+      padding: 0.95rem 1.1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ver {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.16rem 0.48rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 999px;
+      background: var(--live-bg);
+      color: var(--live-ink);
+    }
+
+    .live-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .tagline {
+      margin: 0.35rem 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-2);
+    }
+
+    .star-btn {
+      appearance: none;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-3);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+
+    .star-btn:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+
+    .star-btn[aria-pressed="true"] {
+      background: var(--star-bg);
+      border-color: color-mix(in srgb, var(--star) 45%, transparent);
+      color: var(--star);
+    }
+
+    .star-btn[aria-pressed="true"] svg {
+      fill: currentColor;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-top: auto;
+    }
+
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
       border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--on-accent);
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      flex: 1;
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      background: var(--btn-hover);
     }
 
-    .btn-secondary {
+    .btn-ghost {
       background: transparent;
       color: var(--ink);
       border-color: var(--line-strong);
     }
 
-    .btn-secondary:hover {
+    .btn-ghost:hover {
       background: var(--surface-2);
     }
 
-    .secondary-section {
-      margin-top: 2.75rem;
-      padding-top: 2rem;
-      border-top: 1px solid var(--line);
+    /* Empty favorites state */
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1.25rem;
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      max-width: 520px;
+      margin: 1.5rem auto;
     }
 
-    .list {
-      list-style: none;
-      margin: 0;
+    .empty-state h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.1rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 1.15rem;
+      color: var(--ink-2);
+      font-size: 0.92rem;
+    }
+
+    /* Fullscreen Swipe Lightbox */
+    dialog.viewer {
+      width: min(96vw, 1220px);
+      max-width: none;
+      max-height: 95dvh;
+      margin: auto;
       padding: 0;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-      gap: 0.75rem;
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
     }
 
-    .row-link {
+    dialog.viewer[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    dialog.viewer::backdrop {
+      background: rgba(8, 10, 14, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .v-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 0.85rem 1rem;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      text-decoration: none;
-      color: var(--ink);
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--line);
     }
 
-    .row-link:hover {
-      border-color: var(--line-strong);
+    .v-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .v-title-group h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .v-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex: none;
+    }
+
+    .v-head-toggles {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .icon-btn {
+      appearance: none;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
       background: var(--surface-2);
     }
 
-    .row-title {
+    .v-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: var(--stage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.65rem, 2vw, 1.35rem) clamp(0.65rem, 4.5vw, 3.75rem);
+      overflow: auto;
+      touch-action: pan-y;
+    }
+
+    .v-img {
       display: block;
-      font-weight: 600;
-      font-size: 0.93rem;
+      max-width: 100%;
+      max-height: 64dvh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+      background: var(--surface);
     }
 
-    .row-sub {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--ink-3);
-      margin-top: 0.15rem;
+    .v-img[data-device="mobile"] {
+      max-height: 66dvh;
+      border-radius: 28px;
+      border: 6px solid var(--phone-bezel);
     }
 
-    .arrow {
-      font-family: var(--font-mono);
-      color: var(--accent);
-      font-size: 0.95rem;
-      flex-shrink: 0;
+    .v-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
     }
 
-    a:focus-visible, button:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+    .v-arrow:hover {
+      background: var(--surface);
     }
 
-    footer {
-      margin-top: 3rem;
-      padding-top: 1.25rem;
+    .v-prev { left: 0.75rem; }
+    .v-next { right: 0.75rem; }
+
+    /* Bottom dock in viewer: instant version strip + CTA */
+    .v-foot {
+      padding: 0.75rem 1rem 0.85rem;
       border-top: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .v-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .v-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .v-jump {
+      appearance: none;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      min-width: 44px;
+      min-height: 36px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .v-jump:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .v-jump[aria-current="true"] {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-color: var(--btn-bg);
+    }
+
+    .v-jump .mini-star {
+      color: var(--star);
+      font-size: 0.72rem;
+    }
+
+    .v-jump[aria-current="true"] .mini-star {
+      color: var(--star);
+    }
+
+    .v-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      flex-wrap: wrap;
+    }
+
+    .v-caption {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-2);
+      flex: 1 1 260px;
+      min-width: 0;
+    }
+
+    .v-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .v-foot-actions .btn {
+      flex: none;
+      min-height: 42px;
+      padding: 0.48rem 1rem;
+    }
+
+    .v-mobile-toggles {
+      display: none;
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 clamp(0.9rem, 2.5vw, 2rem) 2.25rem;
       font-size: 0.82rem;
       color: var(--ink-3);
       display: flex;
@@ -342,196 +908,852 @@
       gap: 0.5rem 1rem;
     }
 
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.82em;
-      background: var(--surface-2);
-      padding: 0.12rem 0.35rem;
-      border-radius: 4px;
+    footer a {
+      color: var(--ink-2);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Toast for copied shortlist */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+    }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Mobile ergonomics */
+    @media (max-width: 720px) {
+      .topbar {
+        padding-top: 0.8rem;
+        padding-bottom: 0.65rem;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .dock {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.45rem;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+
+      .dock-left {
+        justify-content: space-between;
+      }
+
+      .dock-left .seg {
+        flex: 1;
+      }
+
+      .dock-left .seg button {
+        flex: 1;
+      }
+
+      .dock-right {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+      }
+
+      .dock-right .seg {
+        width: 100%;
+      }
+
+      .dock-right .seg button {
+        flex: 1;
+        padding-inline: 0.4rem;
+      }
+
+      /* Fullscreen mobile sheet viewer */
+      dialog.viewer {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: 0;
+      }
+
+      .v-head {
+        padding: 0.65rem 0.85rem;
+      }
+
+      .v-head-toggles {
+        display: none;
+      }
+
+      .v-mobile-toggles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.45rem;
+        padding: 0.55rem 0.85rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .v-mobile-toggles .seg {
+        width: 100%;
+      }
+
+      .v-mobile-toggles .seg button {
+        flex: 1;
+      }
+
+      .v-stage {
+        padding: 0.75rem 0.85rem;
+      }
+
+      .v-arrow {
+        display: none;
+      }
+
+      .v-img {
+        max-height: 52dvh;
+      }
+
+      .v-img[data-device="mobile"] {
+        max-height: 54dvh;
+      }
+
+      .v-strip {
+        justify-content: flex-start;
+      }
+
+      .v-foot {
+        padding: 0.65rem 0.85rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        gap: 0.55rem;
+      }
+
+      .v-caption {
+        font-size: 0.84rem;
+      }
+
+      .v-foot-actions {
+        width: 100%;
+      }
+
+      .v-foot-actions .btn-primary {
+        flex: 1;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .card { transition: none; }
+      .card, .shot-img, .shot-pill, .seg button, .btn, .star-btn, .v-jump {
+        transition: none;
+      }
+
+      .card:hover, .shot-btn:hover .shot-img {
+        transform: none;
+      }
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <p class="eyebrow">teddschreiner.de · Versteckte Vorschau</p>
-        <h1>Prototypen-Vorschau</h1>
-        <p class="lead">
-          Interne Vorschau der neun aktiven DevOps-Webseiten-Prototypen (DE/EN, Hell/Dunkel). Diese Unterseite ist nicht verlinkt und per <code>noindex</code> von Suchmaschinen ausgeschlossen.
-        </p>
-      </div>
-      <button type="button" class="theme-btn" id="theme-toggle" hidden>Theme wechseln</button>
-    </header>
+<body data-device="desktop">
+  <a class="skip-link" href="#gallery">Direkt zu den Designs springen</a>
 
-    <main>
-      <section aria-labelledby="active-title">
-        <div class="section-head">
-          <h2 id="active-title">Aktive Prototypen (V0–V6, V8, V9)</h2>
-          <p class="section-note">Jeder Link öffnet in einem neuen Tab</p>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Design-Auswahl</h1>
+      <p class="brand-sub">9 Entwürfe für teddschreiner.de</p>
+    </div>
+    <a class="live-link" href="/">
+      <span>Live-Seite</span>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+    </a>
+  </header>
+
+  <div class="dock-shell" data-js-only hidden>
+    <div class="dock" role="region" aria-label="Ansicht steuern">
+      <div class="dock-left">
+        <div class="seg" role="group" aria-label="Auswahl filtern">
+          <button type="button" data-view="all" aria-pressed="true">Alle <span class="pill-count">9</span></button>
+          <button type="button" data-view="fav" id="fav-tab" aria-pressed="false">
+            <svg class="ico fav-tab-star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            <span>Favoriten</span>
+            <span class="pill-count" id="fav-count">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dock-right">
+        <div class="seg" role="group" aria-label="Geräteansicht">
+          <button type="button" data-set-device="desktop" aria-pressed="true">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span>Desktop</span>
+          </button>
+          <button type="button" data-set-device="mobile" aria-pressed="false">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
+            <span>Mobil</span>
+          </button>
         </div>
 
-        <ul class="grid">
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V0</span>
-              <span class="tag">Designsystem „Plan“</span>
-            </div>
-            <h3>Weißpause &amp; Blaupause</h3>
-            <p class="desc">Mehrseitige Astro-Architektur mit hellem Weißpause- und dunklem Blaupause-Modus, roten Akzentlinien, Case Studies, CV, Über-mich und Blog.</p>
-            <p class="feature"><strong>Spielerei:</strong> Interaktiver Systemplan auf der Startseite, <code>Strg+K</code>-Command-Palette &amp; Lesetiefe-Umschalter.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v0-plan/" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-            </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V1</span>
-              <span class="tag">5-Folio Monograph</span>
-            </div>
-            <h3>Editorial Monograph</h3>
-            <p class="desc">Ruhige Schweizer Buch-Typografie in fünf Folios: These, drei Arbeitsprinzipien, Praxis, Kompetenz-Ledger &amp; Werdegang, Gespräch.</p>
-            <p class="feature"><strong>Spielerei:</strong> Lesemodus (60s-Kurzfassung / Volle Tiefe) &amp; interaktives Technologie-Ledger.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v1-editorial-monograph/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-              </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V2</span>
-              <span class="tag">4-View Control Plane</span>
-            </div>
-            <h3>Control Plane Atlas</h3>
-            <p class="desc">Präzises Systems-Cockpit mit vier fokussierten Ansichten (Übersicht, Case Studies, Werdegang, Kontakt) und linker Navigationsleiste.</p>
-            <p class="feature"><strong>Spielerei:</strong> Interaktiver 5-Ebenen-SVG-Atlas mit Beleg-Inspektor &amp; <code>Ctrl+K</code>-Konsole.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v2-control-plane-atlas/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-              </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V3</span>
-              <span class="tag">Single-Page Bento</span>
-            </div>
-            <h3>Mineral Studio Spatial</h3>
-            <p class="desc">Architektonisches Bento-Layout mit fünf Materialflächen, symmetrischer Kachelgeometrie und ruhigen Slide-over-Sheets.</p>
-            <p class="feature"><strong>Spielerei:</strong> 2+3-Mineral-Bento mit aufklappbarem Nachweisstreifen &amp; Schnellnavigation.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v3-mineral-studio-spatial/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-              </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V4</span>
-              <span class="tag">Executive Briefing</span>
-            </div>
-            <h3>Executive Authority</h3>
-            <p class="desc">Quiet-Luxury-Dossier in fünf nummerierten Hairline-Bändern (01 Profil bis 05 Kontakt) mit Kobalt-Akzent und klaren Nachweisen.</p>
-            <p class="feature"><strong>Spielerei:</strong> Situation/Entscheidung/Ergebnis-Komparator &amp; 1-Seite-A4-Briefing-Drawer.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v4-executive-authority/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-              </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V5</span>
-              <span class="tag">Live DevOps Studio</span>
-            </div>
-            <h3>Showcase Live Engine</h3>
-            <p class="desc">Einseitiges Engineering-Studio ohne externe Bibliotheken — direkter Wechsel zwischen interaktiven Tools, Fallstudien und Werdegang.</p>
-            <p class="feature"><strong>Spielerei:</strong> 3D-Canvas-Mesh, 7-Stufen-Automation-Sandbox &amp; interaktives CLI-Terminal.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v5-showcase-engine/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-              </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V6</span>
-              <span class="tag">5-Act WebGL Studio</span>
-            </div>
-            <h3>Flagship WebGL Studio</h3>
-            <p class="desc">Filmische 5-Akt-Monografie mit Cinema Obsidian / Daylight Gallery, Space Grotesk Display-Typografie und synchronisierter 3D-Bühne.</p>
-            <p class="feature"><strong>Spielerei:</strong> Lokales Three.js-Architekturmodell (5 Kamerastopps), Eco-Modus &amp; <code>Strg+K</code>-Palette.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v6-flagship-webgl-studio/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-              </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V8</span>
-              <span class="tag">Delivery &amp; Telemetry</span>
-            </div>
-            <h3>Release-Trace-Lab</h3>
-            <p class="desc">Persönliche DevOps-Webseite in sechs Abschnitten mit Schibsted Grotesk, Martian Mono, Case Studies, vollständigem Werdegang und Print-CV.</p>
-            <p class="feature"><strong>Spielerei:</strong> Interaktives Delivery- &amp; Rollout-Referenzlab mit 4 lokalen <code>uPlot</code>-Diagrammen.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v8-devops-pipeline-studio/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-            </div>
-          </li>
-
-          <li class="card">
-            <div class="card-top">
-              <span class="badge">V9</span>
-              <span class="tag">Packet-to-Pod Cutaway</span>
-            </div>
-            <h3>Schnittbild</h3>
-            <p class="desc">Persönliche DevOps-Webseite mit Atkinson Hyperlegible, klaren Leistungen, drei Fallstudien, Werdegang, DRK und Druck-CV.</p>
-            <p class="feature"><strong>Spielerei:</strong> Axonometrisches Packet-to-Pod-Schnittbild mit Szenarien, Linsen, Inspektor &amp; Prism-Belegen.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="./v9-devops-infra-craft/index.html" target="_blank" rel="noopener">Prototyp öffnen ↗</a>
-            </div>
-          </li>
-        </ul>
-      </section>
-
-      
-    </main>
-
-    <footer>
-      <span>Interne Vorschau · noindex, nofollow</span>
-      <span><a href="/" style="color:inherit">Zur Live-Website teddschreiner.de</a></span>
-    </footer>
+        <div class="seg" role="group" aria-label="Farbmodus">
+          <button type="button" data-set-theme="light" aria-pressed="true">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <span>Hell</span>
+          </button>
+          <button type="button" data-set-theme="dark" aria-pressed="false">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <span>Dunkel</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <main id="gallery">
+    <div class="fav-bar" id="fav-bar" hidden>
+      <p id="fav-summary"><strong>0 Favoriten</strong> im Vergleich</p>
+      <button type="button" class="share-btn" id="share-favs">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Auswahl kopieren</span>
+      </button>
+    </div>
+
+    <ul class="grid" id="design-grid">
+      <li class="card" data-id="v0" data-badge="V0" data-title="Weißpause &amp; Blaupause" data-href="./v0-plan/" data-tagline="Klare mehrseitige Blaupause mit interaktivem Systemplan und Schnellsuche.">
+        <button type="button" class="shot-btn" data-open="v0" aria-label="V0 Weißpause &amp; Blaupause vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v0" src="./thumbs/v0-desktop-light.webp" width="1280" height="800" alt="V0 Weißpause &amp; Blaupause" loading="eager" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V0</span>
+                <h2>Weißpause &amp; Blaupause</h2>
+              </div>
+              <p class="tagline">Klare mehrseitige Blaupause mit interaktivem Systemplan und Schnellsuche.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v0" aria-pressed="false" aria-label="V0 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v0-plan/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v0" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v1" data-badge="V1" data-title="Editorial Monograph" data-href="./v1-editorial-monograph/index.html" data-tagline="Ruhige Buch-Typografie mit umschaltbarer 60-Sekunden-Kurzfassung.">
+        <button type="button" class="shot-btn" data-open="v1" aria-label="V1 Editorial Monograph vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v1" src="./thumbs/v1-desktop-light.webp" width="1280" height="800" alt="V1 Editorial Monograph" loading="eager" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V1</span>
+                <h2>Editorial Monograph</h2>
+              </div>
+              <p class="tagline">Ruhige Buch-Typografie mit umschaltbarer 60-Sekunden-Kurzfassung.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v1" aria-pressed="false" aria-label="V1 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v1-editorial-monograph/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v1" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v2" data-badge="V2" data-title="Control Plane Atlas" data-href="./v2-control-plane-atlas/index.html" data-tagline="Cockpit mit Seitenleiste und klickbarem 5-Ebenen-Technologie-Atlas.">
+        <button type="button" class="shot-btn" data-open="v2" aria-label="V2 Control Plane Atlas vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v2" src="./thumbs/v2-desktop-light.webp" width="1280" height="800" alt="V2 Control Plane Atlas" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V2</span>
+                <h2>Control Plane Atlas</h2>
+              </div>
+              <p class="tagline">Cockpit mit Seitenleiste und klickbarem 5-Ebenen-Technologie-Atlas.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v2" aria-pressed="false" aria-label="V2 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v2-control-plane-atlas/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v2" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v3" data-badge="V3" data-title="Mineral Studio" data-href="./v3-mineral-studio-spatial/index.html" data-tagline="Warmes Mineralpapier mit viel Weißraum und ruhigem Lesefluss.">
+        <button type="button" class="shot-btn" data-open="v3" aria-label="V3 Mineral Studio vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v3" src="./thumbs/v3-desktop-light.webp" width="1280" height="800" alt="V3 Mineral Studio" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V3</span>
+                <h2>Mineral Studio</h2>
+              </div>
+              <p class="tagline">Warmes Mineralpapier mit viel Weißraum und ruhigem Lesefluss.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v3" aria-pressed="false" aria-label="V3 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v3-mineral-studio-spatial/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v3" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v4" data-badge="V4" data-title="Executive Authority" data-href="./v4-executive-authority/index.html" data-tagline="Aufgeräumte Recruiter-Ansicht mit 1-Seiten-Briefing zum Aufklappen.">
+        <button type="button" class="shot-btn" data-open="v4" aria-label="V4 Executive Authority vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v4" src="./thumbs/v4-desktop-light.webp" width="1280" height="800" alt="V4 Executive Authority" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V4</span>
+                <h2>Executive Authority</h2>
+              </div>
+              <p class="tagline">Aufgeräumte Recruiter-Ansicht mit 1-Seiten-Briefing zum Aufklappen.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v4" aria-pressed="false" aria-label="V4 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v4-executive-authority/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v4" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v5" data-badge="V5" data-title="Showcase Live Engine" data-href="./v5-showcase-engine/index.html" data-tagline="Interaktives Studio mit 3D-Mesh, Pipeline-Sandbox und CLI-Terminal.">
+        <button type="button" class="shot-btn" data-open="v5" aria-label="V5 Showcase Live Engine vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v5" src="./thumbs/v5-desktop-light.webp" width="1280" height="800" alt="V5 Showcase Live Engine" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V5</span>
+                <h2>Showcase Live Engine</h2>
+              </div>
+              <p class="tagline">Interaktives Studio mit 3D-Mesh, Pipeline-Sandbox und CLI-Terminal.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v5" aria-pressed="false" aria-label="V5 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v5-showcase-engine/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v5" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v6" data-badge="V6" data-title="Flagship WebGL Studio" data-href="./v6-flagship-webgl-studio/index.html" data-tagline="Filmische 5-Akt-Seite mit echter 3D-Architekturbühne.">
+        <button type="button" class="shot-btn" data-open="v6" aria-label="V6 Flagship WebGL Studio vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v6" src="./thumbs/v6-desktop-light.webp" width="1280" height="800" alt="V6 Flagship WebGL Studio" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V6</span>
+                <h2>Flagship WebGL Studio</h2>
+                <span class="live-badge">Aktuell live</span>
+              </div>
+              <p class="tagline">Filmische 5-Akt-Seite mit echter 3D-Architekturbühne.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v6" aria-pressed="false" aria-label="V6 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v6-flagship-webgl-studio/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v6" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v8" data-badge="V8" data-title="Release-Trace-Lab" data-href="./v8-devops-pipeline-studio/index.html" data-tagline="Klar gegliedert mit interaktivem Rollout- &amp; Telemetrie-Labor.">
+        <button type="button" class="shot-btn" data-open="v8" aria-label="V8 Release-Trace-Lab vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v8" src="./thumbs/v8-desktop-light.webp" width="1280" height="800" alt="V8 Release-Trace-Lab" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V8</span>
+                <h2>Release-Trace-Lab</h2>
+              </div>
+              <p class="tagline">Klar gegliedert mit interaktivem Rollout- &amp; Telemetrie-Labor.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v8" aria-pressed="false" aria-label="V8 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v8-devops-pipeline-studio/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v8" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-id="v9" data-badge="V9" data-title="Schnittbild" data-href="./v9-devops-infra-craft/index.html" data-tagline="Sehr gut lesbar mit interaktivem Schicht-Schnittbild vom Paket bis zum Pod.">
+        <button type="button" class="shot-btn" data-open="v9" aria-label="V9 Schnittbild vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="v9" src="./thumbs/v9-desktop-light.webp" width="1280" height="800" alt="V9 Schnittbild" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">V9</span>
+                <h2>Schnittbild</h2>
+              </div>
+              <p class="tagline">Sehr gut lesbar mit interaktivem Schicht-Schnittbild vom Paket bis zum Pod.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="v9" aria-pressed="false" aria-label="V9 als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./v9-devops-infra-craft/index.html" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="v9" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="empty-state" id="empty-favs" hidden>
+      <h2>Noch keine Favoriten gemerkt</h2>
+      <p>Tippe bei einem Design auf den Stern, um deine Favoriten hier direkt nebeneinander zu vergleichen.</p>
+      <button type="button" class="btn btn-primary" data-view="all">Alle 9 Designs zeigen</button>
+    </div>
+  </main>
+
+  <footer>
+    <span>Interne Design-Vorschau · nicht indexiert</span>
+    <a href="/">Zur Live-Website teddschreiner.de</a>
+  </footer>
+
+  <dialog class="viewer" id="viewer" aria-labelledby="v-title">
+    <div class="v-head">
+      <div class="v-title-group">
+        <span class="ver" id="v-badge">V0</span>
+        <h2 id="v-title">Weißpause &amp; Blaupause</h2>
+      </div>
+      <div class="v-head-actions">
+        <div class="v-head-toggles">
+          <div class="seg" role="group" aria-label="Gerät">
+            <button type="button" data-set-device="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" data-set-device="mobile" aria-pressed="false">Mobil</button>
+          </div>
+          <div class="seg" role="group" aria-label="Farbmodus">
+            <button type="button" data-set-theme="light" aria-pressed="true">Hell</button>
+            <button type="button" data-set-theme="dark" aria-pressed="false">Dunkel</button>
+          </div>
+        </div>
+        <button type="button" class="star-btn" id="v-star" aria-pressed="false" aria-label="Als Favorit merken">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="v-close" aria-label="Schließen">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="v-mobile-toggles">
+      <div class="seg" role="group" aria-label="Gerät">
+        <button type="button" data-set-device="desktop" aria-pressed="true">Desktop</button>
+        <button type="button" data-set-device="mobile" aria-pressed="false">Mobil</button>
+      </div>
+      <div class="seg" role="group" aria-label="Farbmodus">
+        <button type="button" data-set-theme="light" aria-pressed="true">Hell</button>
+        <button type="button" data-set-theme="dark" aria-pressed="false">Dunkel</button>
+      </div>
+    </div>
+
+    <div class="v-stage" id="v-stage">
+      <button type="button" class="v-arrow v-prev" id="v-prev" aria-label="Vorheriges Design">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <img class="v-img" id="v-img" src="./thumbs/v0-desktop-light.webp" alt="" data-device="desktop" />
+      <button type="button" class="v-arrow v-next" id="v-next" aria-label="Nächstes Design">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="v-foot">
+      <div class="v-strip" id="v-strip" role="tablist" aria-label="Direkt zu Entwurf springen"></div>
+      <div class="v-foot-row">
+        <p class="v-caption" id="v-caption"></p>
+        <div class="v-foot-actions">
+          <a class="btn btn-primary" id="v-open" href="./v0-plan/" target="_blank" rel="noopener">Live ansehen ↗</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script>
     (function () {
-      var btn = document.getElementById('theme-toggle');
-      if (!btn) return;
       var root = document.documentElement;
-      var key = 'ts_hub_theme';
-      var saved = null;
-      try { saved = localStorage.getItem(key); } catch (e) {}
-      if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+      var body = document.body;
+      var THEME_KEY = 'ts_hub_theme';
+      var DEVICE_KEY = 'ts_hub_device';
+      var FAV_KEY = 'ts_hub_favs';
 
-      function currentTheme() {
-        var attr = root.getAttribute('data-theme');
-        if (attr === 'light' || attr === 'dark') return attr;
-        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#design-grid > .card'));
+      var emptyFavs = document.getElementById('empty-favs');
+      var favTab = document.getElementById('fav-tab');
+      var favCountEl = document.getElementById('fav-count');
+      var favBar = document.getElementById('fav-bar');
+      var favSummary = document.getElementById('fav-summary');
+      var shareBtn = document.getElementById('share-favs');
+      var toast = document.getElementById('toast');
+
+      var viewer = document.getElementById('viewer');
+      var vBadge = document.getElementById('v-badge');
+      var vTitle = document.getElementById('v-title');
+      var vStar = document.getElementById('v-star');
+      var vImg = document.getElementById('v-img');
+      var vCaption = document.getElementById('v-caption');
+      var vOpen = document.getElementById('v-open');
+      var vStrip = document.getElementById('v-strip');
+      var vStage = document.getElementById('v-stage');
+
+      var validIds = cards.map(function (c) { return c.getAttribute('data-id'); });
+
+      function readStored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function writeStored(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function loadFavs() {
+        var params = new URLSearchParams(window.location.search);
+        var fromUrl = params.get('fav');
+        if (fromUrl) {
+          var parsed = fromUrl.split(',').filter(function (id) { return validIds.indexOf(id) !== -1; });
+          if (parsed.length) return parsed;
+        }
+        try {
+          var raw = JSON.parse(readStored(FAV_KEY) || '[]');
+          if (Array.isArray(raw)) {
+            return raw.filter(function (id) { return validIds.indexOf(id) !== -1; });
+          }
+        } catch (e) {}
+        return [];
       }
 
-      function updateLabel() {
-        btn.textContent = currentTheme() === 'dark' ? 'Hellmodus' : 'Dunkelmodus';
+      var initialFavs = loadFavs();
+      var urlHasFav = new URLSearchParams(window.location.search).has('fav') && initialFavs.length > 0;
+
+      var state = {
+        theme: (function () {
+          var s = readStored(THEME_KEY);
+          if (s === 'light' || s === 'dark') return s;
+          return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        })(),
+        device: readStored(DEVICE_KEY) === 'mobile' ? 'mobile' : 'desktop',
+        view: urlHasFav ? 'fav' : 'all',
+        favs: initialFavs,
+        activeId: null
+      };
+
+      function isFav(id) {
+        return state.favs.indexOf(id) !== -1;
       }
 
-      btn.hidden = false;
-      updateLabel();
-      btn.addEventListener('click', function () {
-        var next = currentTheme() === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        try { localStorage.setItem(key, next); } catch (e) {}
-        updateLabel();
+      function toggleFav(id) {
+        var idx = state.favs.indexOf(id);
+        if (idx === -1) state.favs.push(id);
+        else state.favs.splice(idx, 1);
+        writeStored(FAV_KEY, JSON.stringify(state.favs));
+        syncUI();
+      }
+
+      function thumbSrc(slug) {
+        return './thumbs/' + slug + '-' + state.device + '-' + state.theme + '.webp';
+      }
+
+      function visibleCards() {
+        return cards.filter(function (c) { return !c.hidden; });
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
+      }
+
+      function renderStrip() {
+        var list = visibleCards();
+        if (!list.length) list = cards;
+        vStrip.innerHTML = '';
+        for (var i = 0; i < list.length; i++) {
+          var id = list[i].getAttribute('data-id');
+          var badge = list[i].getAttribute('data-badge');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'v-jump';
+          btn.setAttribute('data-jump', id);
+          if (id === state.activeId) btn.setAttribute('aria-current', 'true');
+          btn.textContent = badge;
+          if (isFav(id)) {
+            var s = document.createElement('span');
+            s.className = 'mini-star';
+            s.textContent = '★';
+            btn.appendChild(s);
+          }
+          vStrip.appendChild(btn);
+        }
+        var cur = vStrip.querySelector('[aria-current="true"]');
+        if (cur && cur.scrollIntoView) {
+          cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+        }
+      }
+
+      function syncViewer() {
+        if (!state.activeId || !viewer.open) return;
+        var card = document.querySelector('.card[data-id="' + state.activeId + '"]');
+        if (!card) return;
+        var badge = card.getAttribute('data-badge');
+        var title = card.getAttribute('data-title');
+        var tagline = card.getAttribute('data-tagline');
+        var href = card.getAttribute('data-href');
+
+        vBadge.textContent = badge;
+        vTitle.textContent = title;
+        vCaption.textContent = tagline;
+        vOpen.setAttribute('href', href);
+        vStar.setAttribute('aria-pressed', String(isFav(state.activeId)));
+        vStar.setAttribute('aria-label', isFav(state.activeId) ? badge + ' aus Favoriten entfernen' : badge + ' als Favorit merken');
+        vImg.setAttribute('src', thumbSrc(state.activeId));
+        vImg.setAttribute('alt', badge + ' ' + title + ' (' + (state.device === 'desktop' ? 'Desktop' : 'Mobil') + ', ' + (state.theme === 'dark' ? 'Dunkel' : 'Hell') + ')');
+        vImg.setAttribute('data-device', state.device);
+        renderStrip();
+      }
+
+      function syncUI() {
+        root.setAttribute('data-theme', state.theme);
+        body.setAttribute('data-device', state.device);
+
+        var devBtns = document.querySelectorAll('[data-set-device]');
+        for (var i = 0; i < devBtns.length; i++) {
+          devBtns[i].setAttribute('aria-pressed', String(devBtns[i].getAttribute('data-set-device') === state.device));
+        }
+
+        var themeBtns = document.querySelectorAll('[data-set-theme]');
+        for (var j = 0; j < themeBtns.length; j++) {
+          themeBtns[j].setAttribute('aria-pressed', String(themeBtns[j].getAttribute('data-set-theme') === state.theme));
+        }
+
+        var viewBtns = document.querySelectorAll('[data-view]');
+        for (var k = 0; k < viewBtns.length; k++) {
+          viewBtns[k].setAttribute('aria-pressed', String(viewBtns[k].getAttribute('data-view') === state.view));
+        }
+
+        favCountEl.textContent = String(state.favs.length);
+        if (favTab) favTab.classList.toggle('fav-has-items', state.favs.length > 0);
+        if (favBar) {
+          favBar.hidden = !(state.view === 'fav' && state.favs.length > 0);
+          favSummary.innerHTML = '<strong>' + state.favs.length + (state.favs.length === 1 ? ' Favorit' : ' Favoriten') + '</strong> im Direktvergleich';
+        }
+
+        var shown = 0;
+        for (var c = 0; c < cards.length; c++) {
+          var card = cards[c];
+          var id = card.getAttribute('data-id');
+          var starred = isFav(id);
+          card.setAttribute('data-starred', String(starred));
+          var starBtn = card.querySelector('[data-star]');
+          if (starBtn) {
+            starBtn.setAttribute('aria-pressed', String(starred));
+            starBtn.setAttribute('aria-label', starred ? card.getAttribute('data-badge') + ' aus Favoriten entfernen' : card.getAttribute('data-badge') + ' als Favorit merken');
+          }
+          var show = state.view === 'all' || starred;
+          card.hidden = !show;
+          if (show) shown++;
+
+          var img = card.querySelector('.shot-img');
+          if (img) {
+            var nextSrc = thumbSrc(id);
+            if (img.getAttribute('src') !== nextSrc) img.setAttribute('src', nextSrc);
+            img.width = state.device === 'desktop' ? 1280 : 480;
+            img.height = state.device === 'desktop' ? 800 : 960;
+          }
+        }
+
+        emptyFavs.hidden = shown > 0;
+        syncViewer();
+      }
+
+      function openViewer(id) {
+        state.activeId = id;
+        if (!viewer.open) viewer.showModal();
+        syncViewer();
+      }
+
+      function stepViewer(delta) {
+        var list = visibleCards();
+        if (!list.length) list = cards;
+        var idx = 0;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].getAttribute('data-id') === state.activeId) { idx = i; break; }
+        }
+        var next = (idx + delta + list.length) % list.length;
+        state.activeId = list[next].getAttribute('data-id');
+        syncViewer();
+      }
+
+      var jsOnly = document.querySelectorAll('[data-js-only]');
+      for (var n = 0; n < jsOnly.length; n++) jsOnly[n].hidden = false;
+
+      document.addEventListener('click', function (ev) {
+        var dev = ev.target.closest('[data-set-device]');
+        if (dev) {
+          state.device = dev.getAttribute('data-set-device');
+          writeStored(DEVICE_KEY, state.device);
+          syncUI();
+          return;
+        }
+        var th = ev.target.closest('[data-set-theme]');
+        if (th) {
+          state.theme = th.getAttribute('data-set-theme');
+          writeStored(THEME_KEY, state.theme);
+          syncUI();
+          return;
+        }
+        var vw = ev.target.closest('[data-view]');
+        if (vw) {
+          state.view = vw.getAttribute('data-view');
+          syncUI();
+          return;
+        }
+        var st = ev.target.closest('[data-star]');
+        if (st) {
+          toggleFav(st.getAttribute('data-star'));
+          return;
+        }
+        var op = ev.target.closest('[data-open]');
+        if (op) {
+          openViewer(op.getAttribute('data-open'));
+          return;
+        }
+        var jp = ev.target.closest('[data-jump]');
+        if (jp) {
+          state.activeId = jp.getAttribute('data-jump');
+          syncViewer();
+          return;
+        }
       });
+
+      vStar.addEventListener('click', function () {
+        if (state.activeId) toggleFav(state.activeId);
+      });
+      document.getElementById('v-close').addEventListener('click', function () { viewer.close(); });
+      document.getElementById('v-prev').addEventListener('click', function () { stepViewer(-1); });
+      document.getElementById('v-next').addEventListener('click', function () { stepViewer(1); });
+
+      viewer.addEventListener('click', function (ev) {
+        if (ev.target === viewer) viewer.close();
+      });
+
+      viewer.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft') { ev.preventDefault(); stepViewer(-1); }
+        else if (ev.key === 'ArrowRight') { ev.preventDefault(); stepViewer(1); }
+      });
+
+      shareBtn.addEventListener('click', function () {
+        var labels = state.favs.map(function (id) {
+          var c = document.querySelector('.card[data-id="' + id + '"]');
+          return c ? c.getAttribute('data-badge') + ' (' + c.getAttribute('data-title') + ')' : id;
+        });
+        var url = window.location.origin + window.location.pathname + '?fav=' + state.favs.join(',');
+        var text = 'Favoriten: ' + labels.join(', ') + '\n' + url;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Favoriten-Link kopiert');
+          }, function () {
+            showToast(labels.join(', '));
+          });
+        } else {
+          showToast(labels.join(', '));
+        }
+      });
+
+      // Swipe left/right on viewer stage
+      var sx = null, sy = null;
+      vStage.addEventListener('touchstart', function (ev) {
+        if (ev.touches.length !== 1) return;
+        sx = ev.touches[0].clientX;
+        sy = ev.touches[0].clientY;
+      }, { passive: true });
+      vStage.addEventListener('touchend', function (ev) {
+        if (sx === null || ev.changedTouches.length !== 1) return;
+        var dx = ev.changedTouches[0].clientX - sx;
+        var dy = ev.changedTouches[0].clientY - sy;
+        sx = null; sy = null;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepViewer(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      syncUI();
     })();
   </script>
 </body>
