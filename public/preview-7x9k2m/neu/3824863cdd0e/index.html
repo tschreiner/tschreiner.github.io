@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tedd Schreiner – Im Passer</title>
+<meta name="description" content="Tedd Schreiner, DevOps Engineer für AWS Cloud, Automatisierung und KI-gestütztes Software Engineering. Gesetzt als Druckbogen in drei Farben.">
+<style>
+/* ------------------------------------------------------------------
+   Im Passer
+   Every headline is printed from three plates (cyan, magenta, yellow)
+   with mix-blend-mode: multiply. Black only appears where all three
+   align exactly. --r is the global misregistration in px (unitless).
+------------------------------------------------------------------- */
+:root{
+  --paper:#faf8f3;
+  --ink:#16151a;
+  --ink-2:#4a4852;
+  --c:#00a3e0;
+  --m:#e5007e;
+  --y:#ffe600;
+  --spot:#e4002b;
+  --rule:#16151a;
+  --r:0;
+  --display:"Bahnschrift Condensed","Bahnschrift","DIN Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --text:"Bahnschrift","DIN Alternate","Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 1.0625rem/1.55 var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--m);outline-offset:3px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-4rem;z-index:20;background:var(--ink);color:var(--paper);padding:.6rem 1rem;text-decoration:none}
+.skip:focus{top:1rem}
+
+/* ---------- plates ---------- */
+.pl{position:relative;display:block;margin:0;font-family:var(--display);font-weight:700;font-stretch:75%;font-variation-settings:"wdth" 75,"wght" 700;line-height:.86;letter-spacing:-.01em;text-transform:uppercase;isolation:isolate}
+.pl>span,.pl::before,.pl::after{mix-blend-mode:multiply;transition:opacity .25s}
+.pl>span{position:relative;display:block;color:var(--c);transform:translate(calc(var(--r)*var(--k,1)*-.9px),calc(var(--r)*var(--k,1)*.35px))}
+.pl::before,.pl::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none}
+.pl::before{color:var(--m);transform:translate(calc(var(--r)*var(--k,1)*.75px),calc(var(--r)*var(--k,1)*-.55px))}
+.pl::after{color:var(--y);transform:translate(calc(var(--r)*var(--k,1)*.2px),calc(var(--r)*var(--k,1)*.85px))}
+[data-show="c"] .pl::before,[data-show="c"] .pl::after,
+[data-show="m"] .pl::after,[data-show="y"] .pl::before{opacity:0}
+[data-show="m"] .pl>span,[data-show="y"] .pl>span{color:transparent}
+
+/* ---------- header / colour control strip as navigation ---------- */
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:1rem;justify-content:space-between;padding:.7rem var(--pad);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:700 .95rem/1 var(--text);letter-spacing:.06em;text-transform:uppercase}
+.brand svg{width:30px;height:30px;flex:none}
+.brand svg circle,.brand svg path{mix-blend-mode:multiply}
+.brand .c{transform:translate(calc(var(--r)*-.25px),calc(var(--r)*.1px))}
+.brand .m{transform:translate(calc(var(--r)*.2px),calc(var(--r)*-.15px))}
+.brand .y{transform:translate(calc(var(--r)*.05px),calc(var(--r)*.22px))}
+.strip{display:flex;list-style:none;margin:0;padding:0;border:1px solid var(--rule)}
+.strip li{display:flex}
+.strip a{position:relative;display:block;width:clamp(26px,4.2vw,44px);height:22px;background:var(--sw);text-decoration:none}
+.strip li+li a{border-left:1px solid var(--rule)}
+.strip a[aria-current="true"]::after{content:"";position:absolute;left:50%;bottom:-9px;width:7px;height:7px;background:var(--ink);transform:translateX(-50%) rotate(45deg)}
+.strip a .tip{position:absolute;top:calc(100% + 12px);right:0;white-space:nowrap;background:var(--ink);color:var(--paper);font:600 .72rem/1 var(--mono);padding:.4rem .5rem;opacity:0;transform:translateY(-3px);transition:.15s;pointer-events:none}
+.strip a:hover .tip,.strip a:focus-visible .tip{opacity:1;transform:none}
+
+/* ---------- sheets ---------- */
+.sheet{scroll-margin-top:56px;position:relative;padding:calc(var(--pad)*1.4) var(--pad);border-bottom:1px solid var(--rule)}
+.crop{position:absolute;width:22px;height:22px;pointer-events:none;transition:opacity .5s,transform .5s}
+.crop::before,.crop::after{content:"";position:absolute;background:var(--ink)}
+.crop::before{width:22px;height:1px;top:50%}
+.crop::after{width:1px;height:22px;left:50%}
+.crop.tl{top:10px;left:10px}.crop.tr{top:10px;right:10px}.crop.bl{bottom:10px;left:10px}.crop.br{bottom:10px;right:10px}
+.reg{position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;pointer-events:none;transition:opacity .5s}
+.reg.l{left:8px}.reg.r{right:8px}
+.slug{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;align-items:center;font:500 .72rem/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin-bottom:clamp(1.5rem,4vw,3rem)}
+.slug b{color:var(--ink);font-weight:700}
+.chip{display:inline-flex;gap:0}
+.chip i{display:block;width:11px;height:11px;border:1px solid var(--ink);margin-right:-1px}
+html.trimmed .crop,html.trimmed .reg,html.trimmed .slug .chip,html.trimmed .mark{opacity:0;transform:scale(.6)}
+
+h2.pl{font-size:clamp(2.6rem,9vw,7.5rem)}
+.lead{font-size:clamp(1.15rem,1.9vw,1.45rem);line-height:1.45;max-width:38ch;margin:1.4rem 0 0}
+p{max-width:62ch}
+
+/* ---------- 01 title ---------- */
+#titel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:clamp(1.2rem,3vw,3rem) clamp(1.5rem,4vw,4rem);align-content:start;align-items:end;min-height:calc(100svh - 50px)}
+#titel .slug{grid-column:1/-1;align-self:start;margin-bottom:0}
+.namewrap{grid-column:1/-1;min-width:0}
+.intro{align-self:end;min-width:0}
+.name{--k:1.5;font-size:clamp(4.2rem,12.4vw,13rem)}
+.role{margin:0;font:600 clamp(1rem,1.6vw,1.25rem)/1.35 var(--text);max-width:34ch}
+.portrait{position:relative;margin:0;width:100%;max-width:440px;justify-self:end;display:flex;flex-direction:column;justify-content:flex-end}
+.stack{position:relative;aspect-ratio:900/917;width:100%;isolation:isolate;background:#fff;overflow:hidden}
+.stack img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:multiply}
+.stack .c{transform:translate(calc(var(--r)*-1.2px),calc(var(--r)*.5px))}
+.stack .m{transform:translate(calc(var(--r)*1px),calc(var(--r)*-.7px))}
+.stack .y{transform:translate(calc(var(--r)*.3px),calc(var(--r)*1.1px))}
+.portrait figcaption{display:flex;justify-content:space-between;gap:1rem;font:500 .72rem/1.3 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);margin-top:.6rem}
+.press{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem 1.2rem;align-items:center;border-top:1px solid var(--rule);padding-top:1rem}
+.press label{font:700 .78rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.press input[type=range]{width:100%;accent-color:var(--m);height:28px}
+.press output{font:600 .85rem/1 var(--mono);min-width:12ch;text-align:right}
+.btn{appearance:none;font:700 .8rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:.75rem 1rem;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.press p{grid-column:1/-1;margin:0;font-size:.92rem;color:var(--ink-2);max-width:80ch}
+
+/* ---------- 02 plates ---------- */
+.plates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);margin-top:clamp(2rem,5vw,4rem)}
+.plate{padding:1.4rem 1.2rem 1.6rem;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.plate:last-child{border-right:0;background:var(--ink);color:var(--paper)}
+.plate .sw{height:clamp(70px,10vw,130px);background:var(--sw);mix-blend-mode:multiply;border:1px solid var(--ink)}
+.plate:last-child .sw{background:linear-gradient(var(--paper),var(--paper)) padding-box;position:relative;overflow:hidden;mix-blend-mode:normal;border-color:var(--paper)}
+.plate:last-child .sw::before,.plate:last-child .sw::after,.plate:last-child .sw span{content:"";position:absolute;inset:14% 34%;border-radius:50%;mix-blend-mode:multiply}
+.plate:last-child .sw span{background:var(--c);transform:translate(calc(-20% - var(--r)*.4px),-12%)}
+.plate:last-child .sw::before{background:var(--m);transform:translate(20%,-12%)}
+.plate:last-child .sw::after{background:var(--y);transform:translateY(16%)}
+.plate h3{margin:0;font:700 1.5rem/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.plate h3 small{display:block;font:500 .72rem/1.3 var(--mono);letter-spacing:.06em;margin-bottom:.4rem;color:inherit}
+.plate p{margin:0;font-size:.98rem}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin:auto 0 0;padding:0;list-style:none}
+.tags li{font:500 .74rem/1 var(--mono);border:1px solid currentColor;padding:.35rem .45rem}
+
+/* ---------- 03 proof ---------- */
+.proof{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:start;margin-top:clamp(2rem,5vw,4rem)}
+.sheet-proof{position:relative;border:1px solid var(--rule);background:#fff;padding:clamp(1.2rem,3vw,2rem)}
+.sheet-proof legend{font:700 .78rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:0 .4rem}
+.sheet-proof fieldset{border:0;margin:0;padding:0}
+.check{display:grid;grid-template-columns:28px minmax(0,1fr);gap:.8rem;padding:1rem 0;border-bottom:1px dashed var(--ink-2);cursor:pointer}
+.check:last-of-type{border-bottom:0}
+.check input{width:24px;height:24px;margin:.15rem 0 0;accent-color:var(--ink)}
+.check strong{display:block;font:700 1.15rem/1.2 var(--display);text-transform:uppercase}
+.check .ct>span{display:block;font-size:.95rem;color:var(--ink-2)}
+.stamp{position:absolute;right:clamp(.6rem,3vw,1.6rem);top:clamp(.6rem,3vw,1.4rem);font:700 clamp(1.1rem,2.6vw,1.6rem)/1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--m);border:3px solid var(--m);padding:.45rem .7rem;transform:rotate(-8deg) scale(1.4);opacity:0;transition:opacity .2s,transform .35s cubic-bezier(.2,1.6,.4,1);mix-blend-mode:multiply;pointer-events:none}
+.sheet-proof.ok .stamp{opacity:1;transform:rotate(-8deg) scale(1)}
+.proof-status{font:600 .8rem/1.3 var(--mono);margin:.8rem 0 0;min-height:1.3em}
+
+/* ---------- 04 projects ---------- */
+.note{font:500 .8rem/1.4 var(--mono);color:var(--ink-2);margin-top:1rem}
+.jobs{display:grid;gap:0;margin-top:clamp(2rem,5vw,4rem);border-top:1px solid var(--rule)}
+.job{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(1.2rem,4vw,4rem);padding:clamp(1.6rem,4vw,3rem) 0;border-bottom:1px solid var(--rule)}
+.job h3.pl{font-size:clamp(2rem,5vw,4rem);--k:.9}
+.job .no{font:600 .75rem/1 var(--mono);display:block;margin-bottom:.8rem;letter-spacing:.06em}
+.fig{margin-top:1.4rem;border:1px solid var(--rule);background:#fff;aspect-ratio:16/9}
+.fig svg{display:block;width:100%;height:100%}
+.fig svg g{mix-blend-mode:multiply;transition:opacity .25s}
+[data-show="c"] .fig .gm,[data-show="c"] .fig .gy,[data-show="m"] .fig .gc,[data-show="m"] .fig .gy,[data-show="y"] .fig .gc,[data-show="y"] .fig .gm{opacity:.06}
+.seps{display:flex;flex-wrap:wrap;gap:0;margin:0 0 1.2rem}
+.seps button{appearance:none;font:700 .8rem/1 var(--mono);min-width:48px;min-height:44px;padding:0 .8rem;border:1px solid var(--ink);margin-right:-1px;background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+.seps button i{width:12px;height:12px;background:var(--sw);border:1px solid var(--ink)}
+.seps button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.layers{list-style:none;margin:0;padding:0}
+.layers li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:1rem;padding:.85rem 0;border-top:1px solid #d8d4ca;transition:color .2s}
+.layers li b{font:700 .74rem/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;display:flex;gap:.45rem;align-items:baseline}
+.layers li b::before{content:"";width:10px;height:10px;background:var(--sw);border:1px solid var(--ink);flex:none;transform:translateY(1px)}
+[data-show="c"] .layers li:not(.lc),[data-show="m"] .layers li:not(.lm),[data-show="y"] .layers li:not(.ly){color:#706d77}
+
+/* ---------- 05 spot colour ---------- */
+#sonderfarbe{background:var(--paper)}
+.spot{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,5rem);align-items:center;margin-top:clamp(2rem,5vw,4rem)}
+.spot figure{margin:0;position:relative}
+.spot img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#fff}
+.spot figcaption{font:500 .72rem/1.3 var(--mono);text-transform:uppercase;color:var(--ink-2);margin-top:.6rem;display:flex;justify-content:space-between;gap:1rem}
+.spot h2{color:var(--spot);font:700 clamp(2.6rem,9vw,7.5rem)/.86 var(--display);text-transform:uppercase;margin:0}
+.spot .swatch{display:inline-flex;align-items:center;gap:.6rem;font:600 .78rem/1 var(--mono);margin:1.4rem 0 .4rem}
+.spot .swatch i{width:34px;height:20px;background:var(--spot);border:1px solid var(--ink)}
+.spot blockquote{margin:1.6rem 0 0;padding-left:1rem;border-left:4px solid var(--spot);font:600 clamp(1.1rem,1.8vw,1.35rem)/1.4 var(--text);max-width:36ch}
+
+/* ---------- 06 colophon ---------- */
+.colo{width:100%;border-collapse:collapse;margin-top:clamp(2rem,5vw,4rem);font-size:1rem}
+.colo th,.colo td{text-align:left;padding:1rem .8rem 1rem 0;border-top:1px solid var(--rule);vertical-align:top}
+.colo thead th{font:700 .72rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;border-top:0;padding-bottom:.6rem}
+.colo td:first-child{font:600 .9rem/1.4 var(--mono);white-space:nowrap;width:9.5rem}
+.colo td strong{font:700 1.2rem/1.2 var(--display);text-transform:uppercase;display:block}
+.colo .ink{display:flex;gap:0;margin-top:.15rem}
+.colo .ink i{width:16px;height:16px;border:1px solid var(--ink);margin-right:-1px;mix-blend-mode:multiply}
+.colo-key{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font:500 .78rem/1.3 var(--mono);margin-top:1.2rem;color:var(--ink-2)}
+.colo-key span{display:inline-flex;gap:.45rem;align-items:center}
+.colo-key i{width:12px;height:12px;border:1px solid var(--ink);background:var(--sw)}
+
+/* ---------- 07 approval ---------- */
+#freigabe{min-height:90svh;display:flex;flex-direction:column}
+.mail{display:block;margin-top:clamp(2rem,5vw,3.5rem);font:700 clamp(1.6rem,6.2vw,5.5rem)/1 var(--display);text-transform:uppercase;text-decoration:none;overflow-wrap:anywhere;border-bottom:4px solid var(--ink);padding-bottom:.4rem;width:fit-content;max-width:100%}
+.mail:hover{color:var(--m);border-color:var(--m)}
+.links{display:flex;flex-wrap:wrap;gap:0;list-style:none;padding:0;margin:1.6rem 0 0}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--ink);margin-right:-1px;text-decoration:none;font:600 .85rem/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.links a:hover{background:var(--ink);color:var(--paper)}
+.trim{margin-top:auto;padding-top:clamp(3rem,8vw,6rem);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem 2rem;align-items:end}
+.trim p{margin:0;font-size:1.05rem}
+.cutline{grid-column:1/-1;height:0;border-top:2px dashed var(--ink);position:relative;margin-top:.6rem}
+.cutline::before{content:"✂";position:absolute;left:0;top:-.85rem;font-size:1.1rem;background:var(--paper);padding-right:.4rem;transition:left 1.2s cubic-bezier(.6,0,.2,1)}
+html.trimmed .cutline::before{left:calc(100% - 1.6rem)}
+footer{padding:1.4rem var(--pad) 2rem;font:500 .74rem/1.5 var(--mono);color:var(--ink-2);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem}
+
+/* ---------- responsive ---------- */
+@media (max-width:960px){
+  #titel{grid-template-columns:1fr;min-height:0}
+  .portrait{max-width:520px;justify-self:start}
+  .plates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plate:nth-child(2){border-right:0}
+  .plate:nth-child(-n+2){border-bottom:1px solid var(--rule)}
+  .proof,.job,.spot{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .bar{flex-wrap:wrap;gap:.6rem}
+  .brand span{font-size:.85rem}
+  .sheet{scroll-margin-top:100px}
+  .bar nav{width:100%}
+  .strip{width:100%}
+  .strip li{flex:1}
+  .strip a{width:100%}
+  .plates{grid-template-columns:1fr}
+  .plate{border-right:0;border-bottom:1px solid var(--rule)}
+  .press{grid-template-columns:1fr auto}
+  .press label{grid-column:1/-1}
+  .colo td:first-child{width:auto;white-space:normal}
+  .colo thead{display:none}
+  .colo tr{display:grid;grid-template-columns:1fr;border-top:1px solid var(--rule);padding:.8rem 0}
+  .colo td{border:0;padding:.15rem 0}
+  .layers li{grid-template-columns:1fr;gap:.2rem}
+  .trim{grid-template-columns:1fr}
+  .reg{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:0s!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="bar">
+  <a class="brand" href="#titel" aria-label="Tedd Schreiner – zum Anfang">
+    <svg viewBox="0 0 30 30" aria-hidden="true">
+      <g class="y"><circle cx="15" cy="15" r="8.5" fill="none" stroke="#ffe600" stroke-width="2"/><path d="M15 1v28M1 15h28" stroke="#ffe600" stroke-width="2"/></g>
+      <g class="m"><circle cx="15" cy="15" r="8.5" fill="none" stroke="#e5007e" stroke-width="2"/><path d="M15 1v28M1 15h28" stroke="#e5007e" stroke-width="2"/></g>
+      <g class="c"><circle cx="15" cy="15" r="8.5" fill="none" stroke="#00a3e0" stroke-width="2"/><path d="M15 1v28M1 15h28" stroke="#00a3e0" stroke-width="2"/></g>
+    </svg>
+    <span>Tedd Schreiner</span>
+  </a>
+  <nav aria-label="Bögen">
+    <ul class="strip">
+      <li><a href="#titel" style="--sw:var(--c)"><span class="tip">01 Titel</span><span class="sr">Bogen 01: Titel</span></a></li>
+      <li><a href="#platten" style="--sw:var(--m)"><span class="tip">02 Drei Platten</span><span class="sr">Bogen 02: Drei Platten</span></a></li>
+      <li><a href="#andruck" style="--sw:var(--y)"><span class="tip">03 Andruck</span><span class="sr">Bogen 03: Andruck</span></a></li>
+      <li><a href="#praxis" style="--sw:#0b2a7a"><span class="tip">04 Praxis</span><span class="sr">Bogen 04: Praxis</span></a></li>
+      <li><a href="#sonderfarbe" style="--sw:var(--spot)"><span class="tip">05 Sonderfarbe</span><span class="sr">Bogen 05: Sonderfarbe</span></a></li>
+      <li><a href="#kolophon" style="--sw:#009640"><span class="tip">06 Kolophon</span><span class="sr">Bogen 06: Kolophon</span></a></li>
+      <li><a href="#freigabe" style="--sw:var(--ink)"><span class="tip">07 Freigabe</span><span class="sr">Bogen 07: Druckfreigabe</span></a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="inhalt">
+
+<!-- 01 -->
+<section class="sheet" id="titel" aria-labelledby="t-name">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <div class="slug"><b>Bogen 01</b><span>Titel</span><span class="chip" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i></span><span>teddschreiner.de</span></div>
+  <div class="namewrap">
+    <h1 class="pl name" id="t-name" data-t="Tedd Schreiner"><span>Tedd Schreiner</span></h1>
+  </div>
+  <div class="intro">
+    <p class="role">DevOps Engineer für AWS Cloud, Automatisierung und KI-gestütztes Software Engineering.</p>
+    <p class="lead">Gute Infrastruktur fällt nicht auf. Wie ein sauberer Druck: Niemand sieht die drei Platten, die exakt übereinanderliegen müssen, damit eine einzige schwarze Linie entsteht.</p>
+  </div>
+  <figure class="portrait">
+    <div class="stack">
+      <img class="c" src="../assets/plate-c.jpg" alt="Porträt von Tedd Schreiner, gerastert aus drei Druckfarben" width="900" height="917">
+      <img class="m" src="../assets/plate-m.jpg" alt="" width="900" height="917">
+      <img class="y" src="../assets/plate-y.jpg" alt="" width="900" height="917">
+    </div>
+    <figcaption><span>Cyan 15° · Magenta 75° · Gelb 0°</span><span>ohne Schwarzplatte</span></figcaption>
+  </figure>
+  <div class="press">
+    <label for="passer">Passer</label>
+    <input id="passer" type="range" min="0" max="30" step="0.5" value="0" aria-describedby="passer-hint">
+    <output id="readout" for="passer" aria-live="off">0,00 mm</output>
+    <p id="passer-hint">Ziehen Sie die Platten auseinander, um zu sehen, woraus jede Überschrift besteht. Beim Scrollen verrutschen sie von selbst, im Stillstand passen sie wieder. <button class="btn ghost" id="einpassen" type="button">Einpassen</button></p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="sheet" id="platten" aria-labelledby="t-platten">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <svg class="reg l mark" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="none" stroke="#16151a"/><path d="M13 0v26M0 13h26" stroke="#16151a"/></svg>
+  <svg class="reg r mark" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="7" fill="none" stroke="#16151a"/><path d="M13 0v26M0 13h26" stroke="#16151a"/></svg>
+  <div class="slug"><b>Bogen 02</b><span>Drei Platten</span><span class="chip" aria-hidden="true"><i style="background:var(--m)"></i></span></div>
+  <h2 class="pl" id="t-platten" data-t="Drei Platten, ein Schwarz"><span>Drei Platten, ein Schwarz</span></h2>
+  <p class="lead">Tedd interessieren Systeme, in denen gute Daten, klare Abläufe und stabiler Betrieb zusammenkommen. Jede Schicht für sich ist nur eine Farbe. Erst übereinander ergeben sie etwas, das man lesen kann.</p>
+  <div class="plates">
+    <article class="plate" style="--sw:var(--c)">
+      <div class="sw" aria-hidden="true"></div>
+      <h3><small>Platte C</small>Daten</h3>
+      <p>Ein System ist nur so verlässlich wie das, was man über es weiß. Strukturierte Netzwerk- und Inventardaten, Beziehungen zwischen Objekten, klare Verantwortlichkeiten.</p>
+      <ul class="tags"><li>i-doit</li><li>NetBox</li><li>REST APIs</li><li>Datenmodelle</li></ul>
+    </article>
+    <article class="plate" style="--sw:var(--m)">
+      <div class="sw" aria-hidden="true"></div>
+      <h3><small>Platte M</small>Abläufe</h3>
+      <p>Was sich wiederholt, wird beschrieben, versioniert und automatisiert. Build, Test und Release als Pipeline, betriebliche Prozesse als Workflow statt als Zuruf.</p>
+      <ul class="tags"><li>GitHub Actions</li><li>GitLab CI</li><li>Jenkins</li><li>Ansible</li><li>Python</li><li>PowerShell</li><li>Jira Service Management</li></ul>
+    </article>
+    <article class="plate" style="--sw:var(--y)">
+      <div class="sw" aria-hidden="true"></div>
+      <h3><small>Platte Y</small>Betrieb</h3>
+      <p>Infrastruktur, die sich reproduzieren lässt, statt gepflegt werden zu müssen. Cloud-Plattformen und Container, die sich jeden Tag gleich verhalten.</p>
+      <ul class="tags"><li>AWS</li><li>Linux</li><li>Docker</li><li>Kubernetes</li></ul>
+    </article>
+    <article class="plate">
+      <div class="sw" aria-hidden="true"><span></span></div>
+      <h3><small>Übereinander</small>Schwarz</h3>
+      <p>Das Ergebnis hat keine eigene Platte. Es ist ein Betrieb, über den niemand reden muss, weil er einfach funktioniert.</p>
+    </article>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="sheet" id="andruck" aria-labelledby="t-andruck">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <div class="slug"><b>Bogen 03</b><span>Andruck</span><span class="chip" aria-hidden="true"><i style="background:var(--y)"></i></span></div>
+  <h2 class="pl" id="t-andruck" data-t="Andruck vor Auflage"><span>Andruck vor Auflage</span></h2>
+  <div class="proof">
+    <div>
+      <p class="lead">Vor jeder Auflage kommt der Andruck: ein Probedruck, der geprüft und freigegeben wird. So setzt Tedd KI im Software Engineering ein.</p>
+      <p>Modelle entwerfen Code, bereiten Reviews vor und helfen bei der technischen Analyse. In Auflage geht davon nur, was ein Mensch gelesen, verstanden und freigegeben hat. KI-gestützte Workflows sparen Zeit. Die Verantwortung bleibt beim Menschen.</p>
+    </div>
+    <form class="sheet-proof" id="proof" onsubmit="return false">
+      <fieldset>
+        <legend>Andruck prüfen</legend>
+        <label class="check"><input type="checkbox" name="p"><span class="ct"><strong>Entwurf</strong><span>KI-gestützte Softwareentwicklung und automatisierte Engineering-Workflows liefern den ersten Stand.</span></span></label>
+        <label class="check"><input type="checkbox" name="p"><span class="ct"><strong>Prüfung</strong><span>Code Review und technische Analyse: Stimmt das Verhalten, und lässt es sich nachvollziehen?</span></span></label>
+        <label class="check"><input type="checkbox" name="p"><span class="ct"><strong>Werkzeug</strong><span>Developer Tooling, das Arbeit abnimmt, ohne Verantwortung abzunehmen.</span></span></label>
+      </fieldset>
+      <p class="proof-status" id="proof-status" role="status">Noch 3 Punkte bis zur Freigabe.</p>
+      <div class="stamp" aria-hidden="true">Freigegeben</div>
+    </form>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="sheet" id="praxis" aria-labelledby="t-praxis">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <div class="slug"><b>Bogen 04</b><span>Praxis</span><span class="chip" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i></span></div>
+  <h2 class="pl" id="t-praxis" data-t="Drei Bögen aus der Praxis"><span>Drei Bögen aus der Praxis</span></h2>
+  <p class="lead">Jedes Projekt lässt sich in seine Auszüge zerlegen: Welche Daten trägt es, welcher Ablauf steckt darin, was bedeutet es für den Betrieb?</p>
+  <p class="note">Bewusst anonymisierte Praxisbeispiele. Keine Kunden, keine internen Pläne, keine Konfigurationen.</p>
+
+  <div class="jobs">
+    <article class="job" data-show="all">
+      <div>
+        <span class="no">Bogen 04.1</span>
+        <h3 class="pl" data-t="Netzwerk&shy;automatisierung mit Ansible"><span>Netzwerk&shy;automatisierung mit Ansible</span></h3>
+        <div class="fig" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <g class="gc" fill="#00a3e0"><rect x="30" y="34" width="44" height="112"/><rect x="30" y="34" width="260" height="10"/></g>
+            <g class="gm" fill="#e5007e"><rect x="96" y="70" width="26" height="40"/><rect x="134" y="70" width="26" height="40"/><rect x="172" y="70" width="26" height="40"/><rect x="210" y="70" width="26" height="40"/><rect x="248" y="70" width="26" height="40"/></g>
+            <g class="gy" fill="#ffe600"><rect x="88" y="120" width="202" height="26"/><rect x="88" y="62" width="202" height="56"/></g>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="seps" role="group" aria-label="Farbauszug wählen">
+          <button type="button" data-p="all" aria-pressed="true"><i style="--sw:linear-gradient(90deg,var(--c) 33%,var(--m) 33% 66%,var(--y) 66%)"></i>Alle</button>
+          <button type="button" data-p="c" aria-pressed="false"><i style="--sw:var(--c)"></i>Daten</button>
+          <button type="button" data-p="m" aria-pressed="false"><i style="--sw:var(--m)"></i>Ablauf</button>
+          <button type="button" data-p="y" aria-pressed="false"><i style="--sw:var(--y)"></i>Betrieb</button>
+        </div>
+        <ul class="layers">
+          <li class="lc" style="--sw:var(--c)"><b>Daten</b><span>Strukturierte Inventardaten sind die Grundlage jeder Änderung. Was nicht im Inventar steht, wird nicht automatisiert.</span></li>
+          <li class="lm" style="--sw:var(--m)"><b>Ablauf</b><span>Wiederkehrende Netzwerkänderungen und Abfragen laufen als standardisierte Abläufe mit Ansible und REST-Schnittstellen, nicht als Handarbeit.</span></li>
+          <li class="ly" style="--sw:var(--y)"><b>Betrieb</b><span>Produktive Netzwerke verdienen Respekt: reproduzierbare Schritte, nachvollziehbare Änderungen, keine Überraschungen.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="job" data-show="all">
+      <div>
+        <span class="no">Bogen 04.2</span>
+        <h3 class="pl" data-t="Network Source of Truth mit i-doit"><span>Network Source of Truth mit i-doit</span></h3>
+        <div class="fig" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <g class="gc" fill="#00a3e0"><circle cx="70" cy="60" r="16"/><circle cx="160" cy="44" r="16"/><circle cx="250" cy="60" r="16"/><circle cx="110" cy="128" r="16"/><circle cx="210" cy="128" r="16"/></g>
+            <g class="gm" fill="none" stroke="#e5007e" stroke-width="6"><path d="M70 60L160 44L250 60M70 60L110 128L210 128L250 60M160 44L110 128M160 44L210 128"/></g>
+            <g class="gy" fill="#ffe600"><rect x="40" y="26" width="240" height="132" rx="2" opacity=".85"/></g>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="seps" role="group" aria-label="Farbauszug wählen">
+          <button type="button" data-p="all" aria-pressed="true"><i style="--sw:linear-gradient(90deg,var(--c) 33%,var(--m) 33% 66%,var(--y) 66%)"></i>Alle</button>
+          <button type="button" data-p="c" aria-pressed="false"><i style="--sw:var(--c)"></i>Daten</button>
+          <button type="button" data-p="m" aria-pressed="false"><i style="--sw:var(--m)"></i>Ablauf</button>
+          <button type="button" data-p="y" aria-pressed="false"><i style="--sw:var(--y)"></i>Betrieb</button>
+        </div>
+        <ul class="layers">
+          <li class="lc" style="--sw:var(--c)"><b>Daten</b><span>Eine verlässliche Datenbasis für Netzwerkbetrieb, Dokumentation und Automatisierung. Datenqualität vor Datenmenge.</span></li>
+          <li class="lm" style="--sw:var(--m)"><b>Ablauf</b><span>Pflegeprozesse, die langfristig funktionieren, weil klar ist, wer was wann aktualisiert.</span></li>
+          <li class="ly" style="--sw:var(--y)"><b>Betrieb</b><span>Beziehungen zwischen technischen Objekten machen sichtbar, was von was abhängt, bevor man es ändert.</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="job" data-show="all">
+      <div>
+        <span class="no">Bogen 04.3</span>
+        <h3 class="pl" data-t="Virtuelles Netzwerk-Lab"><span>Virtuelles Netzwerk-Lab</span></h3>
+        <div class="fig" aria-hidden="true">
+          <svg viewBox="0 0 320 180">
+            <g class="gy" fill="#ffe600"><rect x="24" y="22" width="272" height="136"/></g>
+            <g class="gc" fill="none" stroke="#00a3e0" stroke-width="6"><rect x="58" y="50" width="204" height="80" stroke-dasharray="14 8"/></g>
+            <g class="gm" fill="#e5007e"><path d="M120 90a14 14 0 1 1 28 0a14 14 0 1 1-28 0zM172 90a14 14 0 1 1 28 0a14 14 0 1 1-28 0z"/><rect x="146" y="86" width="28" height="8"/></g>
+          </svg>
+        </div>
+      </div>
+      <div>
+        <div class="seps" role="group" aria-label="Farbauszug wählen">
+          <button type="button" data-p="all" aria-pressed="true"><i style="--sw:linear-gradient(90deg,var(--c) 33%,var(--m) 33% 66%,var(--y) 66%)"></i>Alle</button>
+          <button type="button" data-p="c" aria-pressed="false"><i style="--sw:var(--c)"></i>Daten</button>
+          <button type="button" data-p="m" aria-pressed="false"><i style="--sw:var(--m)"></i>Ablauf</button>
+          <button type="button" data-p="y" aria-pressed="false"><i style="--sw:var(--y)"></i>Betrieb</button>
+        </div>
+        <ul class="layers">
+          <li class="lc" style="--sw:var(--c)"><b>Daten</b><span>Technische Annahmen und Szenarien werden dokumentiert, bevor sie getestet werden, damit das Ergebnis etwas beweist.</span></li>
+          <li class="lm" style="--sw:var(--m)"><b>Ablauf</b><span>Automatisierungsabläufe lassen sich kontrolliert wiederholen, so oft, bis sie langweilig sind.</span></li>
+          <li class="ly" style="--sw:var(--y)"><b>Betrieb</b><span>Eine virtuelle Testumgebung mit EVE-NG und GNS3. Hier darf etwas kaputtgehen, genau dafür ist sie da.</span></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="sheet" id="sonderfarbe" aria-labelledby="t-spot">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <div class="slug"><b>Bogen 05</b><span>Sonderfarbe</span><span class="chip" aria-hidden="true"><i style="background:var(--spot)"></i></span></div>
+  <div class="spot">
+    <figure>
+      <img src="../assets/spot-drk.jpg" alt="Tedd Schreiner in Einsatzjacke des Deutschen Roten Kreuzes vor einer Fahrzeughalle, gedruckt in einer einzigen roten Sonderfarbe" width="800" height="1000" loading="lazy">
+      <figcaption><span>Eine Platte, 45°</span><span>Sonderfarbe Rot</span></figcaption>
+    </figure>
+    <div>
+      <h2 id="t-spot">Manches lässt sich nicht mischen</h2>
+      <div class="swatch"><i aria-hidden="true"></i>Sonderfarbe · eigene Platte</div>
+      <p class="lead">Seit Juni 2025 engagiert sich Tedd ehrenamtlich beim Deutschen Roten Kreuz in Dortmund, seit Dezember 2025 als Sanitätshelfer.</p>
+      <p>Er unterstützt Sanitätsdienste bei Fußballspielen, Festivals und Konzerten. Dort zählen Teamarbeit, ruhige Entscheidungen und praktische Hilfe unter Zeitdruck. Diese Farbe kommt in keinem Ticket und keiner Pipeline vor, und sie gehört trotzdem auf den Bogen.</p>
+      <blockquote>Wer im Ernstfall ruhig bleibt, baut im Alltag Systeme, in denen es seltener zum Ernstfall kommt.</blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="sheet" id="kolophon" aria-labelledby="t-kolo">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <div class="slug"><b>Bogen 06</b><span>Kolophon</span><span class="chip" aria-hidden="true"><i style="background:#009640"></i></span></div>
+  <h2 class="pl" id="t-kolo" data-t="In mehreren Durchgängen gedruckt"><span>In mehreren Durchgängen gedruckt</span></h2>
+  <p class="lead">Erst Software, dann ein eigenes Unternehmen, dann Systemadministration, dann DevOps. Jeder Durchgang hat eine Farbe hinzugefügt, die vorher fehlte.</p>
+  <div class="colo-key" aria-hidden="true">
+    <span><i style="--sw:var(--c)"></i>Software</span><span><i style="--sw:var(--m)"></i>Unternehmertum</span><span><i style="--sw:var(--y)"></i>Systeme &amp; Betrieb</span>
+  </div>
+  <table class="colo">
+    <caption class="sr">Beruflicher Werdegang von Tedd Schreiner</caption>
+    <thead><tr><th scope="col">Zeitraum</th><th scope="col">Station</th><th scope="col">Farben</th></tr></thead>
+    <tbody>
+      <tr><td>seit 2022</td><td><strong>DevOps Engineer</strong>EOS Technology Solutions GmbH</td><td><span class="ink" aria-label="Software, Unternehmertum, Systeme"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i></span></td></tr>
+      <tr><td>seit 2022</td><td><strong>IHK-zertifizierter Ausbilder</strong>für Fachinformatiker Systemintegration</td><td><span class="ink" aria-label="Systeme"><i style="background:var(--y)"></i></span></td></tr>
+      <tr><td>2020–2022</td><td><strong>IT-Systemadministrator</strong>Wunschgutschein</td><td><span class="ink" aria-label="Systeme"><i style="background:var(--y)"></i></span></td></tr>
+      <tr><td>2018–2019</td><td><strong>Head of Online Marketing</strong>Hammelsprung</td><td><span class="ink" aria-label="Unternehmertum"><i style="background:var(--m)"></i></span></td></tr>
+      <tr><td>2017–2019</td><td><strong>Gründer und Softwareentwickler</strong>MaxConvert</td><td><span class="ink" aria-label="Software, Unternehmertum"><i style="background:var(--c)"></i><i style="background:var(--m)"></i></span></td></tr>
+      <tr><td>2015–2018</td><td><strong>Software Developer</strong>MyBOOM</td><td><span class="ink" aria-label="Software"><i style="background:var(--c)"></i></span></td></tr>
+      <tr><td>2012–2015</td><td><strong>Ausbildung</strong>Fachinformatiker für Anwendungsentwicklung</td><td><span class="ink" aria-label="Software"><i style="background:var(--c)"></i></span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 07 -->
+<section class="sheet" id="freigabe" aria-labelledby="t-frei">
+  <span class="crop tl mark" aria-hidden="true"></span><span class="crop tr mark" aria-hidden="true"></span><span class="crop bl mark" aria-hidden="true"></span><span class="crop br mark" aria-hidden="true"></span>
+  <div class="slug"><b>Bogen 07</b><span>Druckfreigabe</span><span class="chip" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i></span></div>
+  <h2 class="pl" id="t-frei" data-t="Druckfreigabe"><span>Druckfreigabe</span></h2>
+  <p class="lead">Sie planen eine Plattform, eine Pipeline oder eine Datenbasis, die später niemandem auffallen soll? Dann lohnt sich ein Gespräch.</p>
+  <a class="mail" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+  <ul class="links">
+    <li><a href="https://github.com/tschreiner" rel="me noopener">GitHub</a></li>
+    <li><a href="https://www.linkedin.com/in/teddschreiner/" rel="me noopener">LinkedIn</a></li>
+    <li><a href="https://www.xing.com/profile/Tedd_Schreiner" rel="me noopener">Xing</a></li>
+  </ul>
+  <div class="trim">
+    <p id="trim-text">Nach dem Druck wird beschnitten. Passermarken, Schnittmarken und Farbkontrollstreifen landen im Abfall. Niemand sieht sie je wieder, und ohne sie hätte nichts zusammengepasst.</p>
+    <button class="btn" id="trim" type="button" aria-pressed="false">Beschneiden</button>
+    <div class="cutline" aria-hidden="true"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>teddschreiner.de · gesetzt als Druckbogen in Cyan, Magenta und Gelb</span>
+  <span>Keine Tracker. Keine externen Schriften.</span>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var slider = document.getElementById("passer");
+  var readout = document.getElementById("readout");
+  var base = reduce.matches ? 0 : (window.innerWidth < 640 ? 12 : 26);   // misregistration set by the visitor / intro
+  var drift = 0;                         // extra misregistration from scroll speed
+  var anim = null;                       // {from,to,start,dur}
+  var raf = 0, lastY = window.scrollY, lastT = performance.now();
+
+  function fmt(r){ // px -> mm at 96 dpi, the real distance on a standard screen
+    return (r * 25.4 / 96).toFixed(2).replace(".", ",") + " mm";
+  }
+  function paint(){
+    var r = base + drift;
+    root.style.setProperty("--r", r.toFixed(2));
+    readout.textContent = fmt(r);
+  }
+  function ease(t){ return 1 - Math.pow(1 - t, 3); }
+  function tick(now){
+    raf = 0;
+    if (anim){
+      var t = Math.min(1, (now - anim.start) / anim.dur);
+      base = anim.from + (anim.to - anim.from) * ease(t);
+      slider.value = base.toFixed(1);
+      if (t >= 1) anim = null;
+    }
+    drift *= 0.86;
+    if (drift < 0.02) drift = 0;
+    paint();
+    if (anim || drift) raf = requestAnimationFrame(tick);
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
+  function animateTo(to, dur){
+    if (reduce.matches){ base = to; slider.value = to; paint(); return; }
+    anim = { from: base, to: to, start: performance.now(), dur: dur };
+    kick();
+  }
+
+  slider.value = base; paint();
+  if (base) setTimeout(function(){ animateTo(0, 1700); }, 450);
+
+  slider.addEventListener("input", function(){ anim = null; base = parseFloat(slider.value) || 0; paint(); });
+  document.getElementById("einpassen").addEventListener("click", function(){ animateTo(0, 900); });
+
+  window.addEventListener("scroll", function(){
+    if (reduce.matches) return;
+    var now = performance.now(), y = window.scrollY;
+    var v = Math.abs(y - lastY) / Math.max(16, now - lastT); // px per ms
+    lastY = y; lastT = now;
+    drift = Math.min(16, Math.max(drift, v * 7));
+    kick();
+  }, { passive: true });
+
+  // colour separation per project
+  document.querySelectorAll(".job").forEach(function(job){
+    var btns = job.querySelectorAll(".seps button");
+    btns.forEach(function(b){
+      b.addEventListener("click", function(){
+        job.setAttribute("data-show", b.dataset.p);
+        btns.forEach(function(o){ o.setAttribute("aria-pressed", String(o === b)); });
+      });
+    });
+  });
+
+  // proof approval
+  var proof = document.getElementById("proof");
+  var status = document.getElementById("proof-status");
+  var boxes = proof.querySelectorAll("input");
+  proof.addEventListener("change", function(){
+    var n = 0; boxes.forEach(function(b){ if (b.checked) n++; });
+    var left = boxes.length - n;
+    proof.classList.toggle("ok", left === 0);
+    status.textContent = left === 0 ? "Freigegeben. Geht in Auflage." : "Noch " + left + (left === 1 ? " Punkt" : " Punkte") + " bis zur Freigabe.";
+  });
+
+  // trim: remove every mark that made the page fit together
+  var trim = document.getElementById("trim");
+  trim.addEventListener("click", function(){
+    var on = !root.classList.contains("trimmed");
+    root.classList.toggle("trimmed", on);
+    trim.setAttribute("aria-pressed", String(on));
+    trim.textContent = on ? "Marken zurückholen" : "Beschneiden";
+    document.getElementById("trim-text").textContent = on
+      ? "Beschnitten. So sieht die Seite aus, wenn alles passt: sauber, ruhig, unauffällig. Die Arbeit, die das möglich gemacht hat, ist gerade im Abfall gelandet."
+      : "Nach dem Druck wird beschnitten. Passermarken, Schnittmarken und Farbkontrollstreifen landen im Abfall. Niemand sieht sie je wieder, und ohne sie hätte nichts zusammengepasst.";
+  });
+
+  // active sheet in the colour control strip
+  var links = {};
+  document.querySelectorAll(".strip a").forEach(function(a){ links[a.getAttribute("href").slice(1)] = a; });
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          Object.keys(links).forEach(function(k){ links[k].removeAttribute("aria-current"); });
+          if (links[e.target.id]) links[e.target.id].setAttribute("aria-current", "true");
+        }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    document.querySelectorAll(".sheet").forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

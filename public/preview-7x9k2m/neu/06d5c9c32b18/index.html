@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tedd Schreiner – Eine ruhige Nacht</title>
+<meta name="description" content="Eine Nacht, in der nichts passiert. Tedd Schreiner, DevOps Engineer für AWS Cloud, Automatisierung und KI-gestütztes Software Engineering.">
+<style>
+/* ------------------------------------------------------------------
+   Eine ruhige Nacht
+   Scrolling is time. A fixed sky, horizon and clock are driven by the
+   scroll position between time anchors (data-time on each chapter).
+------------------------------------------------------------------- */
+:root{
+  --fg:#f3eee4;
+  --fg-2:#c9c3d6;
+  --gold:#f2b56b;
+  --ink:#1b1a22;
+  --paper:#f5efe4;
+  --serif:"Sitka Display","Sitka Text","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --sky-top:#2b3a67;
+  --sky-bot:#e8a07a;
+  --stars:0;
+  --pad:clamp(1.25rem,6vw,6rem);
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;background:#05070f;scroll-behavior:smooth}
+body{margin:0;color:var(--fg);font:400 1.0625rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-4rem;z-index:30;background:var(--paper);color:var(--ink);padding:.6rem 1rem}
+.skip:focus{top:1rem}
+
+/* ---------- fixed sky stage ---------- */
+.stage{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-top) 35%,var(--sky-bot) 100%)}
+.stars{position:absolute;inset:0 0 30% 0;opacity:var(--stars)}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff}
+.orb{position:absolute;left:0;top:0;width:clamp(44px,6vw,84px);height:clamp(44px,6vw,84px);border-radius:50%;transform:translate(var(--ox,50vw),var(--oy,80vh));will-change:transform}
+.moon{background:radial-gradient(circle at 38% 36%,#fffaf0 0 40%,#e9e2d0 70%);box-shadow:0 0 60px 10px rgba(255,248,230,.18);opacity:var(--moon,0)}
+.sun{background:radial-gradient(circle,#fff3d6 0 35%,#ffc777 70%);box-shadow:0 0 120px 40px rgba(255,190,110,.45);opacity:var(--sun,0)}
+.city{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(24vh,220px)}
+.city .b{fill:#05060c}
+.city .w{fill:#ffd28a;transition:fill .6s}
+.city .w.off{fill:#10131f}
+
+/* ---------- chrome ---------- */
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:1rem var(--pad);pointer-events:none}
+.top>*{pointer-events:auto}
+.mark{display:flex;align-items:center;gap:.65rem;text-decoration:none;font:600 .8rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--fg)}
+.mark svg{width:34px;height:34px}
+.clock{text-align:right;font-family:var(--serif);color:var(--fg);text-shadow:0 1px 18px rgba(0,0,0,.35)}
+.clock time{display:block;font-size:clamp(2.2rem,5.5vw,4.6rem);line-height:.9;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em}
+.clock small{display:block;font:500 .72rem/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2);margin-top:.4rem}
+body.day .mark,body.day .clock{color:var(--ink);text-shadow:none}
+body.day .clock small{color:#55505e}
+.rail{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);z-index:20;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.15rem}
+.rail a{position:relative;text-shadow:0 1px 8px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:flex-end;gap:.6rem;text-decoration:none;font:500 .74rem/1 var(--sans);letter-spacing:.08em;color:var(--fg-2);padding:.45rem 0;min-height:30px}
+.rail a::after{content:"";width:14px;height:1px;background:currentColor;transition:width .3s}
+.rail a[aria-current="true"]{color:var(--fg)}
+.rail a[aria-current="true"]::after{width:34px;background:var(--gold)}
+.rail a span{position:absolute;right:calc(100% + .7rem);white-space:nowrap;opacity:0;transform:translateX(6px);transition:.25s}
+.rail a:hover span,.rail a:focus-visible span,.rail a[aria-current="true"] span{opacity:1;transform:none}
+body.day .rail a{color:#55505e;text-shadow:none}
+body.day .rail a[aria-current="true"]{color:var(--ink)}
+
+/* ---------- story ---------- */
+main{position:relative;z-index:1}
+.ch{min-height:100svh;display:flex;align-items:center;padding:7rem var(--pad) 36vh}
+.ch .inner{max-width:40rem}
+.ch.right{justify-content:flex-end}
+.ch.right .inner{margin-right:clamp(0rem,8vw,8rem)}
+.stamp{display:inline-flex;align-items:baseline;gap:.8rem;font:500 .76rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:1.4rem}
+.stamp b{font:400 1.6rem/1 var(--serif);letter-spacing:0;color:var(--fg);font-variant-numeric:lining-nums}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.8rem,8.4vw,7.6rem);line-height:.98}
+h2{font-size:clamp(2rem,4.6vw,3.8rem);line-height:1.04}
+h1 em,h2 em{font-style:italic;color:var(--gold)}
+.ch p{font-size:clamp(1.05rem,1.4vw,1.2rem);color:var(--fg);max-width:36rem;text-wrap:pretty}
+.ch p.quiet{color:var(--fg-2);font-size:1rem}
+.tools{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;padding:0;margin:1.4rem 0 0}
+.tools li{font:500 .78rem/1 var(--sans);letter-spacing:.04em;padding:.45rem .7rem;border:1px solid rgba(243,238,228,.35);border-radius:999px;color:var(--fg)}
+.case{margin-top:1.6rem;padding:1.1rem 1.2rem;border-left:2px solid var(--gold);background:rgba(5,7,15,.42);backdrop-filter:blur(3px)}
+.case b{display:block;font:500 .72rem/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+.case p{margin:0;font-size:1rem}
+.hint{display:inline-flex;align-items:center;gap:.7rem;margin-top:1.2rem;font:500 .78rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-2)}
+.hint i{display:block;width:1px;height:46px;background:linear-gradient(var(--fg-2),transparent)}
+.lede{font-size:clamp(1.15rem,1.8vw,1.45rem)!important;line-height:1.5}
+
+/* opening */
+#abend{align-items:center;padding-bottom:38vh}
+#abend .inner{max-width:62rem}
+
+/* DRK interlude */
+#parallel .inner{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);max-width:68rem;align-items:center}
+#parallel figure{margin:0;position:relative}
+#parallel img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:saturate(1.05) contrast(1.05);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#parallel figcaption{font:500 .72rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);margin-top:.7rem}
+
+/* sunrise */
+#morgen{position:relative;min-height:120svh;padding:0;display:block}
+#morgen .photo{position:sticky;top:0;height:100svh;overflow:hidden}
+#morgen .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(var(--zoom,1.08));transform-origin:50% 40%}
+#morgen .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,20,.55) 0%,rgba(10,8,20,0) 35%,rgba(10,8,20,0) 55%,rgba(10,8,20,.7) 100%)}
+#morgen .say{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(20svh + 2rem);z-index:2;max-width:52rem}
+#morgen h2{font-size:clamp(2.6rem,7vw,6.4rem);line-height:.98;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+#morgen p{font:400 clamp(1.1rem,1.8vw,1.45rem)/1.4 var(--serif);font-style:italic;color:#fff;margin:.8rem 0 0;text-shadow:0 1px 16px rgba(0,0,0,.5)}
+
+/* day */
+.day-sec{position:relative;z-index:1;background:var(--paper);color:var(--ink);padding:clamp(4rem,10vw,9rem) var(--pad)}
+.day-sec h2{color:var(--ink)}
+.day-sec h2 em{color:#9a5a12}
+.day-sec p{max-width:40rem;font-size:clamp(1.05rem,1.4vw,1.2rem)}
+.day-sec .stamp{color:#9a5a12}
+.day-sec .stamp b{color:var(--ink)}
+.who{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.who img{width:100%;aspect-ratio:1/1;object-fit:cover;filter:grayscale(.15)}
+.who figure{margin:0}
+.who figcaption{font:500 .72rem/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#55505e;margin-top:.7rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:0;margin-top:clamp(2.5rem,6vw,4rem);border-top:1px solid #1b1a22}
+.fields div{padding:1.2rem 1.2rem 1.4rem 0;border-bottom:1px solid #cfc6b6}
+.fields dt{font:400 1.35rem/1.2 var(--serif);margin-bottom:.4rem}
+.fields dd{margin:0;font-size:.95rem;color:#45404d}
+
+/* roster */
+.roster{margin-top:clamp(2.5rem,6vw,4rem);--cols:15}
+.roster .years,.roster .row{display:grid;grid-template-columns:minmax(12rem,1.1fr) repeat(var(--cols),minmax(0,1fr));align-items:center}
+.roster .years span{font:500 .7rem/1 var(--sans);letter-spacing:.06em;color:#6a6472;padding:.6rem 0;border-left:1px solid #d9d0c0;padding-left:.3rem;font-variant-numeric:tabular-nums}
+.roster .row{border-top:1px solid #d9d0c0;min-height:3.6rem}
+.roster .row:last-child{border-bottom:1px solid #d9d0c0}
+.roster .who-r{grid-column:1;padding:.7rem 1rem .7rem 0}
+.roster .who-r strong{display:block;font:400 1.1rem/1.2 var(--serif)}
+.roster .who-r span{font-size:.85rem;color:#55505e}
+.roster .bar{grid-row:1;height:14px;border-radius:7px;background:var(--ink);position:relative}
+.roster .bar.open{background:linear-gradient(90deg,var(--ink) 70%,rgba(27,26,34,.25))}
+.roster .bar.soft{background:#9a5a12}
+.roster .row>*{grid-row:1}
+.roster-note{font-size:.9rem;color:#55505e;margin-top:1rem}
+
+/* handover */
+#uebergabe{background:#0d1020;color:var(--fg)}
+#uebergabe h2{color:var(--fg)}
+#uebergabe .stamp{color:var(--gold)}
+#uebergabe .stamp b{color:var(--fg)}
+.handover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem);margin-top:2.5rem;align-items:end}
+.handover dl{margin:0;display:grid;gap:0}
+.handover dl div{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:1rem;padding:.9rem 0;border-top:1px solid rgba(243,238,228,.2)}
+.handover dt{font:500 .74rem/1.6 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2)}
+.handover dd{margin:0;font-size:1rem}
+.mail{display:inline-block;font:400 clamp(1.6rem,4.2vw,3.4rem)/1.1 var(--serif);color:var(--fg);text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:.2rem;overflow-wrap:anywhere}
+.mail:hover{color:var(--gold)}
+.links{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;margin:1.6rem 0 0}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1px solid rgba(243,238,228,.4);border-radius:999px;text-decoration:none;font:500 .85rem/1 var(--sans)}
+.links a:hover{background:var(--fg);color:var(--ink)}
+.yourtime{font:400 1.1rem/1.5 var(--serif);font-style:italic;color:var(--fg-2);margin-top:2.5rem}
+footer{position:relative;z-index:1;background:#0d1020;color:var(--fg-2);padding:1.5rem var(--pad) 2.2rem;font:500 .74rem/1.5 var(--sans);letter-spacing:.06em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;border-top:1px solid rgba(243,238,228,.12)}
+
+@media (min-width:901px){
+  .day-sec{padding-right:calc(var(--pad) + 9rem)}
+}
+@media (max-width:900px){
+  .rail{display:none}
+  body.scrolled .top{background:linear-gradient(#05070f 0 76%,transparent);padding-bottom:1.75rem}
+  body.scrolled.day .top{background:linear-gradient(var(--paper) 0 76%,transparent)}
+  #parallel .inner,.who,.handover{grid-template-columns:1fr}
+  #parallel figure{max-width:420px}
+  .who figure{max-width:360px}
+  .roster .years{display:none}
+  .roster .row{grid-template-columns:1fr;padding:.4rem 0 .9rem}
+  .roster .row>*{grid-row:auto}
+  .roster .bar{grid-column:1!important;height:6px;width:var(--w)}
+}
+@media (max-width:560px){
+  .top{padding:.8rem 1rem;background:linear-gradient(rgba(5,7,15,.55),rgba(5,7,15,0))}
+  body.day .top{background:none}
+  .mark span{display:none}
+  .ch{padding-top:8rem}
+  .handover dl div{grid-template-columns:1fr;gap:.2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  #morgen .photo img{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#wer">Direkt zu Tedd springen</a>
+
+<div class="stage" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="orb moon" id="moon"></div>
+  <div class="orb sun" id="sun"></div>
+  <svg class="city" id="city" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice"></svg>
+</div>
+
+<header class="top">
+  <a class="mark" href="#abend" aria-label="Tedd Schreiner – zum Abend zurück">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="currentColor"/><path d="M4 21h26" stroke="currentColor"/><path d="M10 21a7 7 0 0 1 14 0" fill="currentColor"/></svg>
+    <span>Tedd Schreiner</span>
+  </a>
+  <div class="clock" aria-hidden="true"><time id="clock">18:00</time><small id="clock-label">Feierabend</small></div>
+</header>
+
+<nav aria-label="Stunden dieser Nacht">
+  <ol class="rail" id="rail"></ol>
+</nav>
+
+<main>
+  <section class="ch" id="abend" data-time="18:00" data-label="Feierabend" aria-labelledby="h-abend">
+    <div class="inner">
+      <div class="stamp"><b>18:00</b>Ein ganz normaler Abend</div>
+      <h1 id="h-abend">Heute Nacht wird <em>nichts</em> passieren.</h1>
+      <p class="lede">Tedd Schreiner ist DevOps Engineer für AWS Cloud, Automatisierung und KI-gestütztes Software Engineering. Diese Seite erzählt eine Nacht, in der alles läuft, und warum das kein Zufall ist.</p>
+      <p class="quiet">Die Nacht ist ausgedacht. Die Werkzeuge, Projekte und Stationen sind echt.</p>
+      <div class="hint"><i aria-hidden="true"></i>Scrollen lässt die Zeit vergehen</div>
+    </div>
+  </section>
+
+  <section class="ch right" id="pipeline" data-time="19:10" data-label="Letzte Änderung" aria-labelledby="h-pipeline">
+    <div class="inner">
+      <div class="stamp"><b>19:10</b>CI/CD &amp; Deployment</div>
+      <h2 id="h-pipeline">Die letzte Änderung des Tages geht <em>ohne Zuschauer</em> raus.</h2>
+      <p>Gebaut, getestet, ausgerollt. Niemand bleibt dafür länger, niemand muss sich merken, in welcher Reihenfolge was zu klicken war. Der Ablauf steht im Repository und verhält sich heute so wie gestern.</p>
+      <ul class="tools" aria-label="Werkzeuge"><li>GitHub Actions</li><li>GitLab CI</li><li>Jenkins</li></ul>
+    </div>
+  </section>
+
+  <section class="ch" id="plattform" data-time="21:00" data-label="Plattform" aria-labelledby="h-plattform">
+    <div class="inner">
+      <div class="stamp"><b>21:00</b>AWS Cloud &amp; Infrastructure</div>
+      <h2 id="h-plattform">Was ersetzt werden muss, wird <em>neu gebaut</em>, nicht nachts repariert.</h2>
+      <p>Die Plattform läuft in der Cloud, in Containern, auf Linux. Reproduzierbar ist ein langweiliges Wort. Es bedeutet: ruhige Nächte.</p>
+      <ul class="tools" aria-label="Werkzeuge"><li>AWS</li><li>Linux</li><li>Docker</li><li>Kubernetes</li></ul>
+    </div>
+  </section>
+
+  <section class="ch right" id="wahrheit" data-time="22:30" data-label="Datenbasis" aria-labelledby="h-wahrheit">
+    <div class="inner">
+      <div class="stamp"><b>22:30</b>Network Source of Truth</div>
+      <h2 id="h-wahrheit">Wer morgen etwas ändert, muss <em>nicht raten</em>.</h2>
+      <p>In der Datenbasis steht, was im Netz existiert, wie es zusammenhängt und wer dafür verantwortlich ist. Erst kommt die Wahrheit, dann die Automatisierung.</p>
+      <div class="case"><b>Praxisbeispiel · Network Source of Truth mit i-doit</b><p>Aufbau und Strukturierung einer verlässlichen Datenbasis für Netzwerkbetrieb, Dokumentation und Automatisierung: Datenqualität, Beziehungen zwischen technischen Objekten, Verantwortlichkeiten und Pflegeprozesse, die langfristig funktionieren.</p></div>
+      <ul class="tools" aria-label="Werkzeuge"><li>i-doit</li><li>NetBox</li><li>Datenmodellierung</li></ul>
+    </div>
+  </section>
+
+  <section class="ch" id="parallel" data-time="23:15" data-label="Andere Schicht" aria-labelledby="h-parallel">
+    <div class="inner">
+      <figure>
+        <img src="../assets/drk-1000.jpg" alt="Tedd Schreiner in roter Einsatzjacke des Deutschen Roten Kreuzes vor einer Fahrzeughalle" width="1000" height="1249" loading="lazy">
+        <figcaption>Deutsches Rotes Kreuz, Dortmund</figcaption>
+      </figure>
+      <div>
+        <div class="stamp"><b>23:15</b>Eine andere Nachtschicht</div>
+        <h2 id="h-parallel">Manche Schichten macht Tedd <em>ohne Tastatur</em>.</h2>
+        <p>Seit Juni 2025 engagiert er sich ehrenamtlich beim Deutschen Roten Kreuz in Dortmund, seit Dezember 2025 als Sanitätshelfer. Fußballspiele, Festivals, Konzerte: Dort, wo tausende Menschen feiern, steht jemand am Rand und hofft, dass er nicht gebraucht wird.</p>
+        <p class="quiet">Teamarbeit, ruhige Entscheidungen, praktische Hilfe unter Zeitdruck. Es ist dasselbe Prinzip wie im Betrieb, nur ohne Rollback.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch right" id="mitternacht" data-time="00:00" data-label="Mitternacht" aria-labelledby="h-mitternacht">
+    <div class="inner">
+      <div class="stamp"><b>00:00</b>Netzwerkautomatisierung</div>
+      <h2 id="h-mitternacht">Um Mitternacht tippt <em>niemand</em> Befehle in Netzwerkgeräte.</h2>
+      <p>Wiederkehrende Änderungen und Abfragen sind standardisiert. Jeder Schritt ist beschrieben, jeder lässt sich wiederholen und im Nachhinein nachvollziehen. Produktive Netzwerke verdienen genau diese Langeweile.</p>
+      <div class="case"><b>Praxisbeispiel · Netzwerkautomatisierung mit Ansible</b><p>Standardisierung wiederkehrender Netzwerkänderungen und Abfragen mit Ansible, REST-Schnittstellen und strukturierten Inventardaten: reproduzierbare Abläufe, nachvollziehbare Änderungen, verantwortungsvoller Umgang mit produktiven Netzen.</p></div>
+      <ul class="tools" aria-label="Werkzeuge"><li>Ansible</li><li>Python</li><li>REST APIs</li></ul>
+    </div>
+  </section>
+
+  <section class="ch" id="lab" data-time="02:00" data-label="Im Lab" aria-labelledby="h-lab">
+    <div class="inner">
+      <div class="stamp"><b>02:00</b>Die einzige erlaubte Panne</div>
+      <h2 id="h-lab">Kaputtgehen darf heute Nacht nur <em>das Lab</em>.</h2>
+      <p>Bevor eine Annahme produktiv wird, wird sie geprüft, in einer Umgebung, die genau dafür gebaut ist. Szenarien lassen sich kontrolliert untersuchen, dokumentieren und so oft wiederholen, bis sie keine Überraschung mehr enthalten.</p>
+      <div class="case"><b>Praxisbeispiel · Virtuelles Netzwerk-Lab</b><p>Eine virtuelle Testumgebung mit EVE-NG und GNS3 für Netzwerkszenarien und Automatisierungsabläufe.</p></div>
+    </div>
+  </section>
+
+  <section class="ch right" id="tickets" data-time="03:30" data-label="Tiefschlaf" aria-labelledby="h-tickets">
+    <div class="inner">
+      <div class="stamp"><b>03:30</b>Automation &amp; ITSM</div>
+      <h2 id="h-tickets">Die Uhrzeit, zu der <em>Handarbeit</em> am teuersten ist.</h2>
+      <p>Betriebliche Abläufe, die sich wiederholen, sind keine Heldentaten, sondern Kandidaten für Automatisierung: Skripte, Schnittstellen, sauber geschnittene Workflows im Service Management. Was um halb vier niemand tun sollte, sollte auch tagsüber niemand von Hand tun müssen.</p>
+      <ul class="tools" aria-label="Werkzeuge"><li>Jira Service Management</li><li>Python</li><li>PowerShell</li><li>REST APIs</li></ul>
+    </div>
+  </section>
+
+  <section class="ch" id="entwurf" data-time="05:00" data-label="Entwürfe" aria-labelledby="h-entwurf">
+    <div class="inner">
+      <div class="stamp"><b>05:00</b>AI-assisted Software Engineering</div>
+      <h2 id="h-entwurf">Die Maschinen schreiben <em>Entwürfe</em>. Freigegeben wird nach dem Frühstück.</h2>
+      <p>KI-gestützte Workflows bereiten vor: Code, Analysen, Reviews, Developer Tooling. Entschieden wird von einem Menschen, der versteht, was er freigibt. So entsteht Tempo, ohne dass Verantwortung verloren geht.</p>
+    </div>
+  </section>
+
+  <section id="morgen" data-time="06:42" data-label="Sonnenaufgang" aria-labelledby="h-morgen">
+    <div class="photo">
+      <img src="../assets/stairs-1600.jpg" alt="Tedd Schreiner in schwarzem Hoodie vor einer breiten Steintreppe im warmen Morgenlicht" width="1600" height="1600" loading="lazy">
+      <div class="say">
+        <div class="stamp"><b>06:42</b>Sonnenaufgang</div>
+        <h2 id="h-morgen">Guten Morgen. Es ist nichts passiert.</h2>
+        <p>Das war die Arbeit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="day-sec" id="wer" data-time="08:30" data-label="Wer das war" aria-labelledby="h-wer">
+    <div class="who">
+      <div>
+        <div class="stamp"><b>08:30</b>Wer das war</div>
+        <h2 id="h-wer">Tedd Schreiner macht technische Komplexität <em>beherrschbar</em>.</h2>
+        <p>Er arbeitet an der Schnittstelle zwischen Softwareentwicklung, Infrastruktur, Automatisierung und technischem Betrieb. Ihn interessieren Systeme, in denen gute Daten, klare Abläufe und stabiler Betrieb zusammenkommen, und deren Verhalten nachvollziehbar, wartbar und überprüfbar bleibt.</p>
+        <p>Technologie ist für ihn Werkzeug, kein Selbstzweck. Seit 2022 ist er IHK-zertifizierter Ausbilder für Fachinformatiker Systemintegration.</p>
+      </div>
+      <figure>
+        <img src="../assets/profile-800.jpg" alt="Porträt von Tedd Schreiner vor einer dunklen Lamellenwand" width="800" height="815" loading="lazy">
+        <figcaption>Tagsüber erreichbar</figcaption>
+      </figure>
+    </div>
+    <dl class="fields">
+      <div><dt>AWS Cloud &amp; Infrastructure</dt><dd>AWS, Linux, Docker, Kubernetes. Stabiler, reproduzierbarer Betrieb.</dd></div>
+      <div><dt>CI/CD &amp; Deployment</dt><dd>GitHub Actions, GitLab CI, Jenkins. Verlässliche Releases.</dd></div>
+      <div><dt>Automation &amp; ITSM</dt><dd>Ansible, Python, PowerShell, REST APIs, Jira Service Management.</dd></div>
+      <div><dt>Network Automation</dt><dd>i-doit, NetBox, Datenmodelle, reproduzierbare Änderungen.</dd></div>
+      <div><dt>AI-assisted Engineering</dt><dd>KI-gestützte Entwicklung, Code Reviews, Developer Tooling.</dd></div>
+    </dl>
+  </section>
+
+  <section class="day-sec" id="dienstplan" data-time="10:00" data-label="Dienstplan" aria-labelledby="h-dienst" style="background:#efe7d8">
+    <div class="stamp"><b>10:00</b>Dienstplan</div>
+    <h2 id="h-dienst">Software, Unternehmen, Systeme, <em>Betrieb</em>.</h2>
+    <p>Ein Weg, der von der Anwendungsentwicklung über ein eigenes Unternehmen in die Systemadministration und von dort in DevOps führt.</p>
+    <div class="roster" role="list" aria-label="Beruflicher Werdegang">
+      <div class="years" aria-hidden="true"><span></span><span>2012</span><span>’13</span><span>’14</span><span>’15</span><span>’16</span><span>’17</span><span>’18</span><span>’19</span><span>’20</span><span>’21</span><span>’22</span><span>’23</span><span>’24</span><span>’25</span><span>’26</span></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>DevOps Engineer</strong><span>EOS Technology Solutions GmbH · seit 2022</span></div><div class="bar open" style="grid-column:12/17;--w:34%"></div></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>IHK-zertifizierter Ausbilder</strong><span>Fachinformatiker Systemintegration · seit 2022</span></div><div class="bar open soft" style="grid-column:12/17;--w:34%"></div></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>IT-Systemadministrator</strong><span>Wunschgutschein · 2020–2022</span></div><div class="bar" style="grid-column:10/13;--w:20%"></div></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>Head of Online Marketing</strong><span>Hammelsprung · 2018–2019</span></div><div class="bar" style="grid-column:8/10;--w:14%"></div></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>Gründer und Softwareentwickler</strong><span>MaxConvert · 2017–2019</span></div><div class="bar" style="grid-column:7/10;--w:20%"></div></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>Software Developer</strong><span>MyBOOM · 2015–2018</span></div><div class="bar" style="grid-column:5/9;--w:27%"></div></div>
+      <div class="row" role="listitem"><div class="who-r"><strong>Ausbildung</strong><span>Fachinformatiker für Anwendungsentwicklung · 2012–2015</span></div><div class="bar soft" style="grid-column:2/6;--w:27%"></div></div>
+    </div>
+    <p class="roster-note">Seit Juni 2025 außerdem ehrenamtlich beim DRK, seit Dezember 2025 als Sanitätshelfer.</p>
+  </section>
+
+  <section class="day-sec" id="uebergabe" data-time="18:00" data-label="Übergabe" aria-labelledby="h-ueber">
+    <div class="stamp"><b>18:00</b>Schichtübergabe</div>
+    <h2 id="h-ueber">Sie übernehmen? Dann <em>reden wir</em> vorher.</h2>
+    <div class="handover">
+      <div>
+        <p>Für Plattformen, Pipelines, Automatisierung oder eine Datenbasis, auf die man sich verlassen kann: Schreiben Sie Tedd.</p>
+        <a class="mail" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+        <ul class="links">
+          <li><a href="https://github.com/tschreiner" rel="me noopener">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/teddschreiner/" rel="me noopener">LinkedIn</a></li>
+          <li><a href="https://www.xing.com/profile/Tedd_Schreiner" rel="me noopener">Xing</a></li>
+        </ul>
+      </div>
+      <dl>
+        <div><dt>Übergeben</dt><dd>Stabiler Betrieb, nachvollziehbare Änderungen</dd></div>
+        <div><dt>Offen</dt><dd>Das nächste System, das nicht auffallen soll</dd></div>
+        <div><dt>Besonderheiten</dt><dd>Keine</dd></div>
+      </dl>
+    </div>
+    <p class="yourtime" id="yourtime"></p>
+  </section>
+</main>
+<footer>
+  <span>teddschreiner.de · Eine ruhige Nacht</span>
+  <span>Keine Tracker. Keine externen Schriften. Nichts läuft im Hintergrund, solange Sie nicht scrollen.</span>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var root = document.documentElement;
+  var body = document.body;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clockEl = document.getElementById("clock");
+  var labelEl = document.getElementById("clock-label");
+  var moon = document.getElementById("moon");
+  var sun = document.getElementById("sun");
+  var morgenImg = document.querySelector("#morgen .photo img");
+
+  // --- time anchors ---------------------------------------------------
+  var secs = Array.prototype.slice.call(document.querySelectorAll("[data-time]"));
+  function toMin(s){ var p = s.split(":"); var m = +p[0] * 60 + +p[1]; return m < 12 * 60 ? m + 1440 : m; } // night wraps past midnight
+  var anchors = secs.map(function(s){ return { el: s, m: toMin(s.dataset.time), label: s.dataset.label, y: 0 }; });
+  // keep time strictly increasing: the handover at 18:00 is the following evening
+  for (var i = 1; i < anchors.length; i++) while (anchors[i].m <= anchors[i-1].m) anchors[i].m += 1440;
+
+  // Fade the moving lights behind copy. Cache document coordinates on layout changes.
+  var readingAreas = [], orbSize;
+  function lightLevel(x, y){
+    var distance = 48;
+    readingAreas.forEach(function(r){
+      distance = Math.min(distance, Math.max(0, r.left - x - orbSize, x - r.right, r.top - y - orbSize, y - r.bottom));
+    });
+    return .14 + .86 * distance / 48;
+  }
+  function measure(){
+    var vh = window.innerHeight;
+    orbSize = moon.offsetWidth;
+    readingAreas = Array.from(document.querySelectorAll(".ch .inner"), function(el){
+      var r = el.getBoundingClientRect();
+      return {left:r.left, right:r.right, top:r.top + scrollY, bottom:r.bottom + scrollY};
+    });
+    anchors.forEach(function(a){
+      var r = a.el.getBoundingClientRect();
+      a.y = r.top + window.scrollY + Math.min(r.height, vh) * 0.5 - vh * 0.5;
+    });
+    anchors[0].y = 0;
+  }
+
+  // --- sky palette keyed by clock minute (18:00 = 1080 ... 07:00 = 1860)
+  var keys = [
+    [1080, "#2b3a67", "#e8a07a"], [1170, "#18204a", "#5b4a78"], [1290, "#0a0e24", "#1d2142"],
+    [1440, "#05070f", "#0c1128"], [1650, "#04060d", "#0d1228"], [1740, "#141a3c", "#4a3f66"],
+    [1800, "#3c5690", "#e9a676"], [1860, "#8db3dd", "#f6d39c"], [2000, "#a9c8e8", "#f4e3c0"]
+  ];
+  function hex(h){ return [parseInt(h.substr(1,2),16), parseInt(h.substr(3,2),16), parseInt(h.substr(5,2),16)]; }
+  function mix(a, b, t){ var x = hex(a), y = hex(b); return "rgb(" + x.map(function(v, k){ return Math.round(v + (y[k] - v) * t); }).join(",") + ")"; }
+  function sky(m){
+    if (m <= keys[0][0]) return [keys[0][1], keys[0][2]];
+    for (var k = 1; k < keys.length; k++){
+      if (m <= keys[k][0]){ var t = (m - keys[k-1][0]) / (keys[k][0] - keys[k-1][0]); return [mix(keys[k-1][1], keys[k][1], t), mix(keys[k-1][2], keys[k][2], t)]; }
+    }
+    var l = keys[keys.length - 1]; return [l[1], l[2]];
+  }
+
+  // --- stars (static positions, seeded) --------------------------------
+  var seed = 7; function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+  var starBox = document.getElementById("stars"), frag = document.createDocumentFragment();
+  for (var s = 0; s < 90; s++){
+    var st = document.createElement("i");
+    st.style.left = (rnd() * 100).toFixed(2) + "%"; st.style.top = (rnd() * 100).toFixed(2) + "%";
+    st.style.opacity = (0.35 + rnd() * 0.65).toFixed(2);
+    if (rnd() > 0.85){ st.style.width = st.style.height = "3px"; }
+    frag.appendChild(st);
+  }
+  starBox.appendChild(frag);
+
+  // --- city: buildings with windows that switch off over the night ------
+  var city = document.getElementById("city"), ns = "http://www.w3.org/2000/svg", wins = [];
+  var x = 0;
+  while (x < 1440){
+    var w = 60 + Math.floor(rnd() * 90), h = 70 + Math.floor(rnd() * 200);
+    var b = document.createElementNS(ns, "rect");
+    b.setAttribute("class", "b"); b.setAttribute("x", x); b.setAttribute("y", 300 - h); b.setAttribute("width", w); b.setAttribute("height", h);
+    city.appendChild(b);
+    for (var wy = 300 - h + 14; wy < 290; wy += 22){
+      for (var wx = x + 10; wx < x + w - 14; wx += 18){
+        if (rnd() < 0.55) continue;
+        var r = document.createElementNS(ns, "rect");
+        r.setAttribute("class", "w"); r.setAttribute("x", wx); r.setAttribute("y", wy); r.setAttribute("width", 8); r.setAttribute("height", 11);
+        city.appendChild(r);
+        // off between ~19:30 and ~01:30, back on between ~05:30 and ~07:00 for some
+        wins.push({ el: r, off: 1170 + rnd() * 360, on: rnd() < 0.5 ? 1770 + rnd() * 120 : 99999, state: null });
+      }
+    }
+    x += w + 4 + Math.floor(rnd() * 10);
+  }
+
+  // --- rail ---------------------------------------------------------------
+  var rail = document.getElementById("rail"), railLinks = [];
+  anchors.forEach(function(a){
+    var li = document.createElement("li"), link = document.createElement("a");
+    link.href = "#" + a.el.id;
+    link.innerHTML = a.el.dataset.time + " <span>" + a.label + "</span>";
+    li.appendChild(link); rail.appendChild(li); railLinks.push(link);
+  });
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  var lastActive = -1, ticking = false;
+
+  function update(){
+    ticking = false;
+    var y = window.scrollY, vw = window.innerWidth, vh = window.innerHeight;
+    // interpolate minute between anchors
+    var m = anchors[0].m, idx = 0;
+    for (var i = 0; i < anchors.length - 1; i++){
+      var a = anchors[i], b = anchors[i + 1];
+      if (y >= a.y && y <= b.y){ m = a.m + (b.m - a.m) * ((y - a.y) / Math.max(1, b.y - a.y)); idx = i; if (y - a.y > (b.y - a.y) * .5) idx = i + 1; break; }
+      if (y > b.y){ m = b.m; idx = i + 1; }
+    }
+    var mm = Math.round(m) % 1440;
+    clockEl.textContent = pad(Math.floor(mm / 60)) + ":" + pad(mm % 60);
+    labelEl.textContent = anchors[idx].label;
+    if (idx !== lastActive){
+      railLinks.forEach(function(l, k){ if (k === idx) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); });
+      lastActive = idx;
+    }
+
+    var cm = Math.min(m, 2000);
+    var c = sky(cm);
+    root.style.setProperty("--sky-top", c[0]);
+    root.style.setProperty("--sky-bot", c[1]);
+    var night = cm < 1200 ? (cm - 1080) / 120 : cm < 1740 ? 1 : Math.max(0, 1 - (cm - 1740) / 90);
+    root.style.setProperty("--stars", Math.max(0, Math.min(1, night)).toFixed(3));
+
+    // moon arc 19:00 -> 05:45, sun rises 06:00 -> 07:30
+    var mt = (cm - 1140) / (1785 - 1140);
+    var moonOn = mt > 0 && mt < 1 ? Math.min(1, Math.min(mt, 1 - mt) * 8) : 0;
+    var mx = vw * (0.08 + mt * 0.8), my = vh * (0.72 - Math.sin(Math.max(0, Math.min(1, mt)) * Math.PI) * 0.55);
+    moon.style.setProperty("--ox", mx.toFixed(1) + "px");
+    moon.style.setProperty("--oy", my.toFixed(1) + "px");
+    moon.style.setProperty("--moon", (moonOn * lightLevel(mx, y + my)).toFixed(3));
+    var stt = Math.max(0, Math.min(1, (cm - 1800) / 90));
+    sun.style.setProperty("--ox", (vw * 0.68).toFixed(1) + "px");
+    sun.style.setProperty("--oy", (vh * (0.8 - stt * 0.45)).toFixed(1) + "px");
+    var sunOn = cm > 1780 ? Math.min(1, (cm - 1780) / 30) : 0;
+    sun.style.setProperty("--sun", (sunOn * lightLevel(vw * .68, y + vh * (.8 - stt * .45))).toFixed(3));
+
+    for (var w = 0; w < wins.length; w++){
+      var win = wins[w], lit = cm < win.off || cm > win.on;
+      if (lit !== win.state){ win.el.classList.toggle("off", !lit); win.state = lit; }
+    }
+
+    body.classList.toggle("scrolled", y > 24);
+    body.classList.toggle("day", y > anchors[anchors.length - 3].y - 36 && y < anchors[anchors.length - 1].y - 36);
+
+    if (!reduce && morgenImg){
+      var r = morgenImg.parentNode.parentNode.getBoundingClientRect();
+      var p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh)));
+      morgenImg.style.setProperty("--zoom", (1.08 - p * 0.08).toFixed(4));
+    }
+  }
+  function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(update); } }
+
+  measure(); update();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", function(){ measure(); onScroll(); });
+  window.addEventListener("load", function(){ measure(); update(); });
+
+  // real visitor clock, once
+  var now = new Date();
+  document.getElementById("yourtime").textContent = "Bei Ihnen ist es gerade " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + " Uhr. Irgendwo läuft gerade eine Nacht wie diese, und niemand merkt etwas.";
+})();
+</script>
+</body>
+</html>

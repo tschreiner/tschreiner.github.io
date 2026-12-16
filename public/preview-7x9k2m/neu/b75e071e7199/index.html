@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tedd Schreiner – Ein Satz</title>
+<meta name="description" content="Tedd Schreiner baut Systeme, die niemand bemerkt. Eine Website aus einem einzigen Satz, der sich aufklappen lässt.">
+<style>
+/* ------------------------------------------------------------------
+   Ein Satz
+   The whole site is one sentence. Every joint (button.x) folds an
+   insertion (span.ins). The superscript number is the real count of
+   words folded underneath. The type size shrinks as the sentence grows.
+------------------------------------------------------------------- */
+:root{
+  --bg:#1b25c4;
+  --fg:#f6f3ea;
+  --d1:#c9cdff;
+  --d2:#aab2ff;
+  --d3:#ffd27a;
+  --line:rgba(246,243,234,.32);
+  --serif:"Sitka Display","Sitka Text","Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --fs:96px;
+  --pad:clamp(1.1rem,5vw,4.5rem);
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;background:var(--bg)}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:400 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--d3);outline-offset:3px;border-radius:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:1.2rem var(--pad) 0;font:500 .78rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.word{display:flex;align-items:baseline;gap:.15em;font:400 1.35rem/1 var(--serif);letter-spacing:0;text-transform:none;text-decoration:none}
+.word i{display:inline-block;width:.34em;height:.34em;border-radius:50%;background:var(--d3);transform:translateY(-.02em)}
+.top p{margin:0;color:var(--d1);text-align:right}
+
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(2rem,6vh,5rem) var(--pad) 8.5rem}
+.how{font:500 .8rem/1.5 var(--sans);letter-spacing:.06em;color:var(--d1);margin:0 0 1.4rem;max-width:44rem}
+.how kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:0 .3rem}
+
+.satz{font-family:var(--serif);font-weight:400;font-size:var(--fs);line-height:1.16;letter-spacing:-.012em;margin:0;max-width:62rem;text-wrap:pretty;hyphens:auto;transition:font-size .7s cubic-bezier(.3,.7,.2,1)}
+.satz .end{color:var(--d3)}
+
+/* joints */
+.x{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-decoration:underline;text-decoration-thickness:max(1px,.045em);text-underline-offset:.14em;text-decoration-color:var(--line);border-radius:.08em;transition:background-color .2s,text-decoration-color .2s;display:inline}
+.x:hover{background:rgba(246,243,234,.1);text-decoration-color:currentColor}
+.x::after{content:attr(data-n);font:600 max(.34em,11px)/1 var(--sans);letter-spacing:.02em;vertical-align:super;margin-left:.12em;color:var(--d3);text-decoration:none;display:inline-block}
+.x[aria-expanded="true"]{text-decoration-style:dotted;text-decoration-color:transparent}
+.x[aria-expanded="true"]::after{content:"−";color:var(--d2)}
+
+.ins{display:inline}
+.ins[hidden]{display:none}
+.ins[data-d="1"]{color:var(--d1)}
+.ins[data-d="2"]{color:var(--d2);font-style:italic}
+.ins[data-d="3"]{color:var(--d3)}
+.ins[data-d="2"] .x,.ins[data-d="1"] .x{color:inherit}
+.ins.enter{animation:grow .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+
+.inl{display:inline-block;height:.86em;width:auto;aspect-ratio:1;object-fit:cover;border-radius:.16em;vertical-align:-.1em;margin:0 .08em;filter:grayscale(.1) contrast(1.05)}
+
+.answer{margin-top:clamp(2.5rem,6vh,4rem);display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:baseline;font:500 .95rem/1.5 var(--sans);border-top:1px solid var(--line);padding-top:1.2rem;max-width:62rem}
+.answer span{color:var(--d1);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.answer a{text-decoration-color:var(--line);text-underline-offset:.2em;min-height:32px;display:inline-flex;align-items:center}
+.answer a:hover{text-decoration-color:currentColor}
+.answer .mail{font:400 1.35rem/1.2 var(--serif)}
+
+/* console */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem 1.4rem;align-items:center;padding:.9rem var(--pad);background:rgba(17,24,150,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.meter{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;align-items:baseline;font:500 .78rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--d1)}
+.meter b{font:400 1.7rem/1 var(--serif);letter-spacing:0;text-transform:none;color:var(--fg);font-variant-numeric:lining-nums tabular-nums;margin-right:.35rem}
+.depth{display:inline-flex;gap:4px;vertical-align:middle;margin-left:.3rem}
+.depth i{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.depth i.on{background:var(--d3)}
+.ctl{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.btn{appearance:none;font:600 .82rem/1 var(--sans);letter-spacing:.04em;min-height:44px;padding:0 1.1rem;border-radius:999px;cursor:pointer;border:1px solid var(--fg);background:var(--fg);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn:disabled{opacity:.45;cursor:default}
+
+@media (max-width:640px){
+  .top p{display:none}
+  main{padding-bottom:10.5rem}
+  .dock{grid-template-columns:1fr;gap:.6rem}
+  .ctl{justify-content:stretch}
+  .ctl .btn{flex:1}
+  .meter b{font-size:1.4rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .satz{transition:none}
+  .ins.enter{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="word" href="#satz" aria-label="Tedd Schreiner – zum Satz">Tedd Schreiner<i aria-hidden="true"></i></a>
+  <p>Eine Website. Ein Satz.</p>
+</header>
+
+<main>
+  <h1 class="sr">Tedd Schreiner, DevOps Engineer</h1>
+  <p class="how" id="how">Unterstrichene Stellen lassen sich aufklappen. Die kleine Zahl zeigt, wie viele Wörter darunter liegen. Es bleibt immer ein Satz.</p>
+
+  <p class="satz" id="satz" aria-describedby="how"><span class="j"><span class="x" role="button" tabindex="0">Tedd Schreiner</span><span class="ins" data-d="1">, <img class="inl" src="../assets/profile-face-360.jpg" alt="Porträt von Tedd Schreiner" width="360" height="422"> <span class="j"><span class="x" role="button" tabindex="0">DevOps Engineer</span><span class="ins" data-d="2"> (seit 2022 bei der EOS Technology Solutions GmbH und seit demselben Jahr <span class="j"><span class="x" role="button" tabindex="0">IHK-zertifizierter Ausbilder für Fachinformatiker Systemintegration</span><span class="ins" data-d="3">, denn verstanden hat man ein System erst, wenn man es jemandem erklären kann</span></span>)</span></span> mit Schwerpunkt auf AWS Cloud, Automatisierung und KI-gestütztem Software Engineering, <span class="j"><span class="x" role="button" tabindex="0">der früher selbst Software geschrieben hat</span><span class="ins" data-d="2"> – erst in der Ausbildung zum Fachinformatiker für Anwendungsentwicklung von 2012 bis 2015, dann als Software Developer bei MyBOOM von 2015 bis 2018, dann als <span class="j"><span class="x" role="button" tabindex="0">Gründer und Softwareentwickler bei MaxConvert von 2017 bis 2019</span><span class="ins" data-d="3"> (teils zeitgleich als Head of Online Marketing bei Hammelsprung, 2018 bis 2019)</span></span>, bevor er 2020 als IT-Systemadministrator bei Wunschgutschein auf die andere Seite des Deployments wechselte –</span></span>,</span></span> <span class="j"><span class="x" role="button" tabindex="0">baut</span><span class="ins" data-d="1"> – zunehmend <span class="j"><span class="x" role="button" tabindex="0">mit KI als Werkzeug</span><span class="ins" data-d="2">, das Entwürfe schreibt, Code Reviews vorbereitet und technische Analysen beschleunigt, während die Freigabe immer bei einem Menschen bleibt</span></span> –</span></span> <span class="j"><span class="x" role="button" tabindex="0">Systeme</span><span class="ins" data-d="1"> – <span class="j"><span class="x" role="button" tabindex="0">Cloud-Plattformen auf AWS</span><span class="ins" data-d="2"> mit Linux, Docker und Kubernetes, die sich reproduzieren lassen, statt gepflegt werden zu müssen</span></span>, <span class="j"><span class="x" role="button" tabindex="0">Pipelines</span><span class="ins" data-d="2"> in GitHub Actions, GitLab CI und Jenkins, die bauen, testen und ausliefern, ohne dass jemand die Daumen drückt</span></span>, <span class="j"><span class="x" role="button" tabindex="0">Automatisierungen</span><span class="ins" data-d="2"> mit Ansible, Python, PowerShell und REST APIs, etwa <span class="j"><span class="x" role="button" tabindex="0">für wiederkehrende Netzwerkänderungen</span><span class="ins" data-d="3"> und Abfragen, standardisiert auf Basis strukturierter Inventardaten, reproduzierbar, nachvollziehbar und mit Respekt vor produktiven Netzen</span></span>, sowie Abläufe in Jira Service Management, die Arbeit verteilen, statt sie zu verwalten</span></span> und <span class="j"><span class="x" role="button" tabindex="0">Datenbasen</span><span class="ins" data-d="2"> wie eine <span class="j"><span class="x" role="button" tabindex="0">Network Source of Truth mit i-doit</span><span class="ins" data-d="3"> und NetBox, aufgebaut mit Blick auf Datenqualität, Beziehungen zwischen technischen Objekten und Pflegeprozesse, die auch in Jahren noch funktionieren</span></span>, in der steht, was im Netz existiert, wie es zusammenhängt und wer dafür verantwortlich ist</span></span>, vorher erprobt <span class="j"><span class="x" role="button" tabindex="0">in einem virtuellen Lab</span><span class="ins" data-d="2"> aus EVE-NG und GNS3, in dem sich Annahmen, Netzwerkszenarien und Automatisierungsabläufe kontrolliert untersuchen, dokumentieren und wiederholen lassen, weil dort etwas kaputtgehen darf</span></span> –</span></span>, <span class="j"><span class="x" role="button" tabindex="0">die niemand bemerkt</span><span class="ins" data-d="1">, weil gute Infrastruktur dann am besten ist, wenn niemand über sie reden muss, <span class="j"><span class="x" role="button" tabindex="0">und wenn doch einmal etwas passiert, bleibt er ruhig</span><span class="ins" data-d="2"> – nicht nur im Betrieb, sondern auch <span class="j"><span class="x" role="button" tabindex="0">als Sanitätshelfer beim Deutschen Roten Kreuz in Dortmund</span><span class="ins" data-d="3"> <img class="inl" src="../assets/drk-face-360.jpg" alt="Tedd Schreiner in DRK-Einsatzjacke" width="360" height="386">, ehrenamtlich dabei seit Juni 2025, Sanitätshelfer seit Dezember 2025, im Einsatz bei Fußballspielen, Festivals und Konzerten, wo Teamarbeit, ruhige Entscheidungen und praktische Hilfe unter Zeitdruck zählen</span></span></span></span></span></span><span class="end">.</span></p>
+
+  <footer class="answer">
+    <span>Antwort an</span>
+    <a class="mail" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+    <a href="https://github.com/tschreiner" rel="me noopener">GitHub</a>
+    <a href="https://www.linkedin.com/in/teddschreiner/" rel="me noopener">LinkedIn</a>
+    <a href="https://www.xing.com/profile/Tedd_Schreiner" rel="me noopener">Xing</a>
+  </footer>
+</main>
+
+<div class="dock" role="region" aria-label="Satzsteuerung">
+  <div class="meter" aria-hidden="true">
+    <span><b id="m-words">7</b>Wörter</span>
+    <span><b>1</b>Satz</span>
+    <span>Tiefe <span class="depth" id="m-depth"><i></i><i></i><i></i></span></span>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="all" type="button">Ganz entfalten</button>
+    <button class="btn ghost" id="none" type="button" disabled>Auf einen Satz zurück</button>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var satz = document.getElementById("satz");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var joints = Array.prototype.slice.call(satz.querySelectorAll(".j"));
+  var wordsEl = document.getElementById("m-words");
+  var depthEls = document.querySelectorAll("#m-depth i");
+  var live = document.getElementById("live");
+  var btnAll = document.getElementById("all"), btnNone = document.getElementById("none");
+  var unfolding = 0;
+
+  function count(text){ var m = text.trim().match(/[A-Za-zÄÖÜäöüß0-9][\wÄÖÜäöüß\-\/.]*/g); return m ? m.length : 0; }
+
+  // wire every joint: the insertion is hidden only once JS runs (no-JS shows the full sentence)
+  joints.forEach(function(j, i){
+    var b = j.querySelector(":scope > .x"), ins = j.querySelector(":scope > .ins");
+    ins.id = "ins-" + i;
+    b.setAttribute("aria-controls", ins.id);
+    b.setAttribute("aria-expanded", "false");
+    b.dataset.n = count(ins.textContent);
+    b.setAttribute("aria-label", b.textContent + ", " + b.dataset.n + " Wörter aufklappen");
+    ins.hidden = true;
+    b.addEventListener("click", function(){ toggle(j); });
+    b.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(j); } });
+  });
+
+  function visibleWords(){
+    // walk text nodes whose ancestors are not hidden
+    var n = 0, w = document.createTreeWalker(satz, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()){
+      var p = w.currentNode.parentNode, hidden = false;
+      while (p && p !== satz){ if (p.hidden){ hidden = true; break; } p = p.parentNode; }
+      if (!hidden) n += count(w.currentNode.nodeValue);
+    }
+    return n;
+  }
+  function size(words){
+    var vw = window.innerWidth;
+    var max = Math.min(vw * (vw < 640 ? 0.1 : 0.075), 112);
+    var min = vw < 640 ? 19 : 25;
+    return Math.max(min, Math.min(max, max * Math.sqrt(9 / Math.max(9, words)) * 1.25));
+  }
+  var shownWords = 0, animWords = null;
+  function refresh(announce){
+    var n = visibleWords();
+    satz.style.setProperty("--fs", size(n).toFixed(1) + "px");
+    var depth = 0;
+    joints.forEach(function(j){ var ins = j.querySelector(":scope > .ins"); if (!ins.hidden) depth = Math.max(depth, +ins.dataset.d); });
+    depthEls.forEach(function(d, k){ d.classList.toggle("on", k < depth); });
+    var open = joints.filter(function(j){ return !j.querySelector(":scope > .ins").hidden; }).length;
+    btnAll.disabled = open === joints.length;
+    btnNone.disabled = open === 0;
+    if (announce) live.textContent = announce + " Jetzt " + n + " Wörter, noch immer ein Satz.";
+    countTo(n);
+  }
+  function countTo(n){
+    if (reduce.matches){ shownWords = n; wordsEl.textContent = n; return; }
+    var from = shownWords, start = performance.now();
+    cancelAnimationFrame(animWords);
+    (function step(now){
+      var t = Math.min(1, (now - start) / 600);
+      shownWords = Math.round(from + (n - from) * (1 - Math.pow(1 - t, 3)));
+      wordsEl.textContent = shownWords;
+      if (t < 1) animWords = requestAnimationFrame(step);
+    })(start);
+  }
+
+  function open(j){
+    var b = j.querySelector(":scope > .x"), ins = j.querySelector(":scope > .ins");
+    if (!ins.hidden) return false;
+    ins.hidden = false;
+    ins.classList.remove("enter"); void ins.offsetWidth; ins.classList.add("enter");
+    b.setAttribute("aria-expanded", "true");
+    b.setAttribute("aria-label", b.textContent + ", zuklappen");
+    return true;
+  }
+  function close(j){
+    var b = j.querySelector(":scope > .x"), ins = j.querySelector(":scope > .ins");
+    ins.hidden = true;
+    b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-label", b.textContent + ", " + b.dataset.n + " Wörter aufklappen");
+    // closing a joint also folds everything inside it
+    ins.querySelectorAll(".j").forEach(function(c){ var ci = c.querySelector(":scope > .ins"); ci.hidden = true; var cb = c.querySelector(":scope > .x"); cb.setAttribute("aria-expanded", "false"); cb.setAttribute("aria-label", cb.textContent + ", " + cb.dataset.n + " Wörter aufklappen"); });
+  }
+  function toggle(j){
+    var ins = j.querySelector(":scope > .ins");
+    if (ins.hidden){ open(j); refresh(count(ins.textContent) + " Wörter eingefügt."); }
+    else { close(j); refresh("Zugeklappt."); }
+  }
+
+  btnAll.addEventListener("click", function(){
+    // unfold breadth-first, one joint at a time, so the sentence visibly grows
+    clearTimeout(unfolding);
+    var queue = joints.slice().sort(function(a, b){ return depthOf(a) - depthOf(b); });
+    if (reduce.matches){ queue.forEach(open); refresh("Ganz entfaltet."); return; }
+    (function next(){
+      var j = queue.shift();
+      while (j && !open(j)) j = queue.shift();
+      if (!j){ refresh("Ganz entfaltet."); return; }
+      refresh();
+      unfolding = setTimeout(next, 260);
+    })();
+  });
+  btnNone.addEventListener("click", function(){
+    clearTimeout(unfolding);
+    joints.forEach(close);
+    refresh("Zurück auf den einen Satz.");
+    satz.querySelector(".x").focus();
+  });
+  function depthOf(j){ var d = 0, p = j.parentNode; while (p && p !== satz){ if (p.classList && p.classList.contains("j")) d++; p = p.parentNode; } return d; }
+
+  window.addEventListener("resize", function(){ satz.style.setProperty("--fs", size(visibleWords()).toFixed(1) + "px"); });
+  refresh();
+})();
+</script>
+</body>
+</html>

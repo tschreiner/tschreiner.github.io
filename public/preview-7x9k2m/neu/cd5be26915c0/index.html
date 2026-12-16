@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#80dce1">
+  <title>Tedd Schreiner – Die Betriebsinsel</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231c3744' d='M1 1h14v6h-4v8H5V7H1z'/%3E%3Cpath fill='%23ffcb4e' d='M2 2h12v4h-4v8H6V6H2z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/insel.css">
+  <script defer src="../assets/pixel.js"></script>
+  <script defer src="../assets/insel.js"></script>
+  <script defer src="../assets/gezeiten.js"></script>
+  <script defer src="../assets/rundgang.js"></script>
+</head>
+<body>
+  <svg class="sr" width="0" height="0" aria-hidden="true">
+    <defs>
+      <path id="pause" d="M3 2H7V14H3ZM10 2H14V14H10Z"/>
+      <path id="play" d="M3 1H5V2H7V3H9V4H11V5H13V6H15V10H13V11H11V12H9V13H7V14H5V15H3Z"/>
+      <path id="moon" fill-rule="evenodd" d="M6 1H10V3H8V8H9V10H11V11H14V9H16V12H14V14H12V15H5V14H3V12H1V5H3V3H5V2H6ZM5 4H4V6H3V11H5V13H11V12H9V11H7V9H6V4Z"/>
+      <path id="sun" fill-rule="evenodd" d="M7 0H9V3H7ZM7 13H9V16H7ZM0 7H3V9H0ZM13 7H16V9H13ZM2 2H4V4H2ZM12 2H14V4H12ZM2 12H4V14H2ZM12 12H14V14H12ZM5 4H11V5H12V11H11V12H5V11H4V5H5ZM6 6V10H10V6Z"/>
+      <path id="mail" fill-rule="evenodd" d="M0 2H16V14H0ZM2 4H14V5H12V6H10V7H6V6H4V5H2ZM2 7V12H14V7H12V8H10V9H6V8H4V7Z"/>
+      <path id="book" fill-rule="evenodd" d="M0 2H6V3H10V2H16V14H10V15H6V14H0ZM2 4V12H6V13H7V5H5V4ZM14 4H11V5H9V13H10V12H14Z"/>
+      <path id="minus" d="M2 7H14V9H2Z"/>
+      <path id="plus" d="M2 7H7V2H9V7H14V9H9V14H7V9H2Z"/>
+      <path id="aim" fill-rule="evenodd" d="M2 2H7V0H9V2H14V7H16V9H14V14H9V16H7V14H2V9H0V7H2ZM4 4V12H12V4ZM6 6H10V10H6Z"/>
+      <path id="x" d="M1 2H4V4H6V6H10V4H12V2H15V5H13V7H11V9H13V11H15V14H12V12H10V10H6V12H4V14H1V11H3V9H5V7H3V5H1Z"/>
+      <path id="east" d="M1 7H10V5H8V3H11V5H13V7H15V9H13V11H11V13H8V11H10V9H1Z"/>
+    </defs>
+  </svg>
+  <canvas id="water" aria-hidden="true"></canvas>
+  <div class="screen">
+    <header>
+      <h1>
+        <button class="logo" type="button" data-place="0" aria-label="Über Tedd Schreiner, DevOps Engineer">
+          <canvas width="54" height="20" id="wordmark" aria-hidden="true"></canvas>
+          <span class="sr">Tedd Schreiner – </span><span class="role">DevOps Engineer</span>
+        </button>
+      </h1>
+      <div class="actions">
+        <button class="key icon" id="motion" type="button" aria-label="Bewegung pausieren" title="Bewegung pausieren"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#pause"/></svg></button>
+        <button class="key icon" id="light" type="button" aria-label="Zur Nacht wechseln" title="Zur Nacht wechseln"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#moon"/></svg></button>
+        <button class="key postcard" type="button" data-place="kontakt" aria-label="Kontakt"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#mail"/></svg><span>Kontakt</span></button>
+      </div>
+    </header>
+    <main>
+      <section id="map" aria-label="Inselkarte mit fünf Stationen">
+        <div id="world">
+          <canvas width="600" height="360" id="land" aria-hidden="true"></canvas>
+          <canvas width="600" height="360" id="life" aria-hidden="true"></canvas>
+          <button type="button" class="spot" data-place="1" style="--x:293;--y:28;--w:96;--h:82" aria-label="1 – Datenbasis">
+            <span class="pin"><b>1</b><span>Datenbasis</span></span>
+          </button>
+          <button type="button" class="spot" data-place="2" style="--x:161;--y:64;--w:94;--h:86" aria-label="2 – Netzwerklabor">
+            <span class="pin"><b>2</b><span>Netzwerklabor</span></span>
+          </button>
+          <button type="button" class="spot" data-place="3" style="--x:421;--y:67;--w:105;--h:89" aria-label="3 – Automatisierung">
+            <span class="pin"><b>3</b><span>Automatisierung</span></span>
+          </button>
+          <button type="button" class="spot" data-place="4" style="--x:425;--y:169;--w:100;--h:73" aria-label="4 – Werdegang">
+            <span class="pin shift"><b>4</b><span>Werdegang</span></span>
+          </button>
+          <button type="button" class="spot" data-place="5" style="--x:145;--y:164;--w:102;--h:77" aria-label="5 – Ehrenamt">
+            <span class="pin shift"><b>5</b><span>Ehrenamt</span></span>
+          </button>
+          <button type="button" class="sprite" data-place="0" aria-label="Tedd ansprechen"></button>
+        </div>
+      </section>
+      <div class="controls">
+        <div class="route">
+          <button type="button" class="key index-button" data-place="liste"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#book"/></svg>Verzeichnis</button>
+          <h2>Orte</h2>
+          <button type="button" class="key walk" data-place="1"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#play"/></svg>Rundgang</button>
+        </div>
+        <div class="zoom" role="group" aria-label="Kartenansicht">
+          <button type="button" class="key icon" id="smaller" disabled title="Verkleinern" aria-label="Verkleinern"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#minus"/></svg></button>
+          <button type="button" class="key icon" id="home" title="Karte zentrieren" aria-label="Karte zentrieren"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#aim"/></svg></button>
+          <button type="button" class="key icon" id="bigger" title="Vergrößern" aria-label="Vergrößern"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+        <div class="mobile-index"></div>
+      </div>
+      <span class="sr" id="zoomLevel" role="status"></span>
+    </main>
+  </div>
+  <dialog aria-labelledby="heading">
+    <div class="titlebar">
+      <div class="portrait"><canvas id="face" width="21" height="21" aria-hidden="true"></canvas></div>
+      <span id="kicker"></span>
+      <form method="dialog"><button class="dismiss" aria-label="Schließen" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#x"/></svg></button></form>
+    </div>
+    <div class="content"></div>
+  </dialog>
+  <template id="liste">
+    <nav class="places" aria-label="Stationen">
+      <button type="button" data-place="1"><b>1</b>Datenbasis <small>i-doit</small><svg viewBox="0 0 16 16"><use href="#east"/></svg></button>
+      <button type="button" data-place="2"><b>2</b>Netzwerklabor <small>EVE-NG &amp; GNS3</small><svg viewBox="0 0 16 16"><use href="#east"/></svg></button>
+      <button type="button" data-place="3"><b>3</b>Automatisierung <small>Ansible</small><svg viewBox="0 0 16 16"><use href="#east"/></svg></button>
+      <button type="button" data-place="4"><b>4</b>Werdegang <small>Seit 2012</small><svg viewBox="0 0 16 16"><use href="#east"/></svg></button>
+      <button type="button" data-place="5"><b>5</b>Ehrenamt <small>DRK Dortmund</small><svg viewBox="0 0 16 16"><use href="#east"/></svg></button>
+    </nav>
+  </template>
+  <template id="story-0">
+    <p class="label">DevOps Engineer</p>
+    <h2 id="heading">Hallo, ich bin Tedd.</h2>
+    <p>Meine Arbeit steckt in den Wegen zwischen den Gebäuden. Damit ein Ablauf in der Werkstatt funktioniert, braucht es gepflegte Daten aus dem Speicher und einen Probelauf im Labor.</p>
+    <p>Im Berufsalltag arbeite ich mit AWS, Linux und Containern. Ich automatisiere Tests und Releases und nutze KI als Werkzeug für technische Analysen und Code-Reviews.</p>
+    <p>Auf dieser Insel können Sie drei meiner Projekte kennenlernen. Und an zwei Orten geht es um meinen Weg in die IT und mein Ehrenamt in Dortmund.</p>
+  </template>
+  <template id="story-1">
+    <p class="label">Datenspeicher · i-doit</p>
+    <h2 id="heading">Woher kommen die Daten?</h2>
+    <p>Bevor eine Automatisierung eine Aufgabe übernimmt, braucht sie verlässliche Angaben. Welche Geräte gehören zusammen? Wer pflegt die Einträge, wenn etwas geändert wird?</p>
+    <h3>Eine gemeinsame Quelle</h3>
+    <p>Für den Netzwerkbetrieb habe ich in i-doit eine Datenbasis aufgebaut. Darin sind technische Objekte und ihre Beziehungen so strukturiert, dass Dokumentation und Automatisierung dieselben Daten nutzen können.</p>
+    <p>Der Speicher auf der Insel steht für eine Aufgabe, die bleibt. Die Daten müssen auch nach der ersten Erfassung weiter gepflegt werden.</p>
+  </template>
+  <template id="story-2">
+    <p class="label">Netzwerklabor · EVE-NG und GNS3</p>
+    <h2 id="heading">Was passiert, wenn …?</h2>
+    <p>Im Labor darf eine Annahme auch einmal falsch sein. Hier lässt sich beobachten, was sie in einem Netzwerk bewirken würde.</p>
+    <h3>Ein kontrollierter Versuch</h3>
+    <p>Mit EVE-NG und GNS3 habe ich eine virtuelle Testumgebung aufgebaut. Darin kann ich ein Szenario vorbereiten, eine Änderung untersuchen und meine Beobachtungen festhalten.</p>
+    <p>Dass sich derselbe Versuch noch einmal durchführen lässt, ist gerade für die Automatisierung interessant. Verhält sich der Ablauf bei gleicher Ausgangslage wieder so, wie ich erwarte?</p>
+  </template>
+  <template id="story-3">
+    <p class="label">Werkstatt · Ansible und REST-APIs</p>
+    <h2 id="heading">Ein Handgriff, viele Geräte.</h2>
+    <p>In der Werkstatt geht es um die Arbeit, die immer wieder anfällt. Im Netzwerk sind das zum Beispiel Abfragen oder wiederkehrende Änderungen an Geräten.</p>
+    <h3>Ein Ablauf zum Nachlesen</h3>
+    <p>Ich habe diese Schritte mit Ansible vereinheitlicht. Das Inventar liefert strukturierte Angaben zu den Geräten. REST-Schnittstellen verbinden die beteiligten Werkzeuge.</p>
+    <p>So lässt sich eine Änderung wiederholen. Und wer Verantwortung für den Betrieb trägt, kann nachvollziehen, welche Schritte dafür vorgesehen sind.</p>
+  </template>
+  <template id="story-4">
+    <p class="label">Werdegang · Entwicklung und Betrieb</p>
+    <h2 id="heading">Wie ich hierherkam.</h2>
+    <p>Ich habe Software geschrieben, ein Unternehmen gegründet und Systeme betreut. Diese Perspektiven kommen heute in meiner Arbeit als DevOps Engineer zusammen.</p>
+    <dl>
+      <div><dt>Seit 2022</dt><dd>DevOps Engineer<span>EOS Technology Solutions GmbH</span></dd></div>
+      <div><dt>2020–2022</dt><dd>IT-Systemadministrator<span>Wunschgutschein</span></dd></div>
+      <div><dt>2018–2019</dt><dd>Leitung Online-Marketing<span>Hammelsprung</span></dd></div>
+      <div><dt>2017–2019</dt><dd>Gründer und Softwareentwickler<span>MaxConvert</span></dd></div>
+      <div><dt>2015–2018</dt><dd>Softwareentwickler<span>MyBOOM</span></dd></div>
+      <div><dt>2012–2015</dt><dd>Ausbildung zum Fachinformatiker<span>Anwendungsentwicklung</span></dd></div>
+    </dl>
+    <p>Seit 2022 bin ich außerdem IHK-zertifizierter Ausbilder für Fachinformatiker der Fachrichtung Systemintegration.</p>
+  </template>
+  <template id="story-5">
+    <p class="label">Ehrenamt · DRK Dortmund</p>
+    <h2 id="heading">Wenn Menschen Hilfe brauchen.</h2>
+    <p>Seit Juni 2025 engagiere ich mich ehrenamtlich beim Deutschen Roten Kreuz in Dortmund. Seit Dezember 2025 bin ich Sanitätshelfer.</p>
+    <h3>Ein anderer Dienst</h3>
+    <p>Bei Fußballspielen, Festivals und Konzerten unterstütze ich das Team im Sanitätsdienst. Dort muss ich auch unter Zeitdruck ruhig entscheiden und mit anderen zusammenarbeiten.</p>
+    <p>Auf der Insel steht dafür die kleine Wache mit dem Rettungswagen.</p>
+  </template>
+  <template id="story-kontakt">
+    <p class="label">Kontakt</p>
+    <h2 id="heading">Post an Tedd.</h2>
+    <p>Sie möchten über Cloud-Infrastruktur, Automatisierung oder eine Zusammenarbeit sprechen? Ich freue mich auf Ihre Nachricht.</p>
+    <div class="addresses">
+      <a href="mailto:info@teddschreiner.de">info@teddschreiner.de<svg viewBox="0 0 16 16"><use href="#mail"/></svg></a>
+      <a href="https://github.com/tschreiner">GitHub<svg viewBox="0 0 16 16"><use href="#east"/></svg></a>
+      <a href="https://www.linkedin.com/in/teddschreiner/">LinkedIn<svg viewBox="0 0 16 16"><use href="#east"/></svg></a>
+    </div>
+  </template>
+</body>
+</html>

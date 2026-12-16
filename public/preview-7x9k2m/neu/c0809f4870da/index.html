@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0e16">
+  <title>Ruhe im System – Tedd Schreiner, DevOps Engineer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='21' fill='%23100f17'/%3E%3Cg fill='none' stroke='%23f4cba3' stroke-width='2'%3E%3Cellipse cx='21' cy='21' rx='18' ry='9'/%3E%3Cellipse transform='rotate(60 21 21)' cx='21' cy='21' rx='18' ry='9'/%3E%3Cellipse transform='rotate(-60 21 21)' cx='21' cy='21' rx='18' ry='9'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/essay.css">
+  <script defer src="../assets/gewebe.js"></script>
+  <script defer src="../assets/essay.js"></script>
+</head>
+<body>
+  <div class="exhibition">
+    <svg class="defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <path id="arrow" d="M1 12H25M16 3L25 12L16 21"/>
+        <path id="out" d="M3 17 17 3M5 3H17V15"/>
+        <g id="flower">
+          <path id="thread" d="M0 26C-4 26-11 19-11 7S-5-26 0-26 11-5 11 7 4 26 0 26Z"/>
+          <use href="#thread" transform="rotate(30)"/><use href="#thread" transform="rotate(60)"/>
+          <use href="#thread" transform="rotate(90)"/><use href="#thread" transform="rotate(120)"/>
+          <use href="#thread" transform="rotate(150)"/>
+        </g>
+      </defs>
+    </svg>
+    <header>
+      <a class="brand" href="#auftakt" aria-label="Tedd Schreiner – Auftakt">
+        <svg viewBox="-28 -28 56 56" aria-hidden="true"><use href="#flower"/></svg>
+        <span>Tedd Schreiner</span>
+      </a>
+      <nav aria-label="Persönliches">
+        <button type="button" data-read="person" aria-haspopup="dialog">Über mich</button>
+        <button type="button" data-read="kontakt" aria-haspopup="dialog">Kontakt <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#out"/></svg></button>
+      </nav>
+    </header>
+    <main>
+      <div class="sculpture">
+        <canvas id="loom" tabindex="0" width="800" height="800" role="slider" aria-label="Fadenskulptur drehen" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 Grad" aria-describedby="gesture"></canvas>
+        <span id="gesture"><svg viewBox="0 0 32 14" aria-hidden="true"><path d="M1 7H31M7 1L1 7 7 13M25 1L31 7 25 13"/></svg> Form drehen<span class="sr">. Ziehen oder Pfeiltasten verwenden. Mit Pos1 zurücksetzen.</span></span>
+      </div>
+      <div class="passage" aria-live="polite" aria-atomic="true">
+        <section id="auftakt">
+          <p class="rubric">DevOps Engineer</p>
+          <h1>Ruhe im<br><em>System.</em></h1>
+          <p class="summary">Ich bin Tedd Schreiner. Ich verbinde Entwicklung und Betrieb, damit sich Änderungen verstehen, prüfen und wiederholen lassen.</p>
+          <a class="action" href="#quelle">Projekte entdecken<svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </section>
+        <section id="quelle" hidden>
+          <p class="rubric">I &nbsp; / &nbsp; Netzwerkdaten</p>
+          <h2>Eine<br><em>Quelle.</em></h2>
+          <p class="summary">Zwei Listen, zwei Antworten. Welcher vertraue ich? In i-doit habe ich Netzwerkdaten für Dokumentation, Betrieb und Automatisierung zusammengeführt.</p>
+          <button type="button" class="action" data-read="quelle" aria-haspopup="dialog">Das Projekt lesen<svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </section>
+        <section id="probe" hidden>
+          <p class="rubric">II &nbsp; / &nbsp; Virtuelles Netzwerklabor</p>
+          <h2>Eine<br><em>Probe.</em></h2>
+          <p class="summary">Was passiert beim zweiten Durchlauf? Mit EVE-NG und GNS3 habe ich einen Ort geschaffen, an dem sich diese Frage in Ruhe beantworten lässt.</p>
+          <button type="button" class="action" data-read="probe" aria-haspopup="dialog">Das Projekt lesen<svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </section>
+        <section id="ablauf" hidden>
+          <p class="rubric">III &nbsp; / &nbsp; Automatisierung</p>
+          <h2>Ein<br><em>Ablauf.</em></h2>
+          <p class="summary">Manche Handgriffe kehren immer wieder. Ich habe sie mit Ansible so beschrieben, dass sich Änderungen im Netzwerk nachvollziehen und wiederholen lassen.</p>
+          <button type="button" class="action" data-read="ablauf" aria-haspopup="dialog">Das Projekt lesen<svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <nav class="chapters" aria-label="Kapitel">
+        <a href="#auftakt" aria-current="page"><span class="star" aria-hidden="true">✳</span>Auftakt</a>
+        <a href="#quelle"><span>I</span>Quelle</a>
+        <a href="#probe"><span>II</span>Probe</a>
+        <a href="#ablauf"><span>III</span>Ablauf</a>
+      </nav>
+      <div class="turn">
+        <a href="#ablauf" aria-label="Vorheriges Kapitel"><svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#quelle" aria-label="Nächstes Kapitel"><svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </footer>
+  </div>
+  <dialog aria-labelledby="heading">
+    <form method="dialog"><button class="close" aria-label="Schließen" autofocus><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2L18 18M2 18L18 2"/></svg></button></form>
+    <div class="reader"></div>
+  </dialog>
+  <template id="read-quelle">
+    <article>
+      <p class="rubric">I &nbsp; / &nbsp; Netzwerkdaten</p>
+      <h2 id="heading">Eine Frage<br>der <em>Pflege.</em></h2>
+      <p class="standfirst">Woher weiß ein automatisierter Ablauf, welches Gerät er vor sich hat? Er ist auf die Sorgfalt der Menschen angewiesen, die den Bestand pflegen.</p>
+      <h3>Das Geflecht</h3>
+      <p>Ein Netzwerk besteht aus Geräten und ihren Beziehungen. Eine Liste mit Namen allein verrät wenig darüber, welche Einträge zusammengehören und wer dafür verantwortlich ist, sie aktuell zu halten.</p>
+      <h3>Die Entscheidung</h3>
+      <p>Ich habe diese Informationen in i-doit als Objekte mit Beziehungen strukturiert. Damit bekommen Dokumentation, technische Abläufe und der laufende Betrieb eine gemeinsame Grundlage.</p>
+      <h3>Was bleibt</h3>
+      <p>Die entscheidende Arbeit beginnt nach dem Anlegen des ersten Datensatzes. Zu einer zuverlässigen Datenbasis gehört eine klare Antwort darauf, wann, von wem und bei welchem Anlass sie gepflegt wird.</p>
+      <a class="action" href="#probe">Weiter zur Probe <svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </article>
+  </template>
+  <template id="read-probe">
+    <article>
+      <p class="rubric">II &nbsp; / &nbsp; Virtuelles Netzwerklabor</p>
+      <h2 id="heading">Noch mal<br><em>von vorn.</em></h2>
+      <p class="standfirst">Ein Test ist besonders nützlich, wenn ich ihn morgen unter denselben Bedingungen wiederholen kann.</p>
+      <h3>Die Frage</h3>
+      <p>Wie verhält sich ein Netzwerk, wenn sich eine Annahme ändert? Und woran erkenne ich, ob ein beobachteter Effekt überhaupt mit dieser Änderung zusammenhängt?</p>
+      <h3>Der Versuchsraum</h3>
+      <p>Für solche Fragen habe ich mit EVE-NG und GNS3 ein virtuelles Netzwerklabor aufgebaut. Dort lassen sich Szenarien und automatisierte Abläufe kontrolliert durchspielen. Die produktive Umgebung bleibt dabei außen vor.</p>
+      <h3>Der zweite Durchlauf</h3>
+      <p>Ausgangslage, einzelne Schritte und Beobachtungen gehören für mich zusammen. So lässt sich eine Vermutung überprüfen und der Versuch auch für andere verständlich festhalten.</p>
+      <a class="action" href="#ablauf">Weiter zum Ablauf <svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </article>
+  </template>
+  <template id="read-ablauf">
+    <article>
+      <p class="rubric">III &nbsp; / &nbsp; Automatisierung</p>
+      <h2 id="heading">Schritt für<br><em>Schritt.</em></h2>
+      <p class="standfirst">Eine Netzwerkänderung hat eine Vorgeschichte. Sie beginnt mit der Auswahl der Geräte, lange bevor ein Befehl ausgeführt wird.</p>
+      <h3>Das Inventar</h3>
+      <p>Bei wiederkehrenden Aufgaben möchte ich zuerst die Eingaben nachvollziehen können. Welche Geräte sind gemeint? Welche Angaben liegen bereits vor, welche muss ich abfragen?</p>
+      <h3>Die Ausführung</h3>
+      <p>Mit Ansible, strukturierten Inventardaten und REST-Schnittstellen habe ich wiederkehrende Abfragen und Änderungen vereinheitlicht. Ein beschriebener Ablauf macht die einzelnen Schritte auch beim nächsten Mal lesbar.</p>
+      <h3>Die Verantwortung</h3>
+      <p>Gerade im produktiven Netzwerk möchte ich erklären können, worauf eine Änderung beruht und was sie betrifft. Dafür muss ein Ablauf überschaubar bleiben, auch wenn er viele Geräte erreichen kann.</p>
+      <button class="action" type="button" data-read="person">Über meine Arbeit <svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </article>
+  </template>
+  <template id="read-person">
+    <article>
+      <p class="rubric">Über mich</p>
+      <h2 id="heading">Tedd<br><em>Schreiner.</em></h2>
+      <figure><img src="../assets/tedd-schreiner-hero.jpg" width="1600" height="1600" alt="Tedd Schreiner auf einer Treppe im Abendlicht"></figure>
+      <p class="standfirst">Wenn ich Software schreibe, denke ich an den Menschen, der sie später betreibt. Ich habe beide Rollen kennengelernt.</p>
+      <p>Nach der Ausbildung zum Fachinformatiker für Anwendungsentwicklung habe ich Software entwickelt, MaxConvert gegründet und im Online-Marketing gearbeitet. 2020 wechselte ich bei Wunschgutschein in die Systemadministration.</p>
+      <h3>Entwicklung und Betrieb</h3>
+      <p>Seit 2022 bin ich DevOps Engineer bei EOS Technology Solutions GmbH. Meine Schwerpunkte sind AWS, die Automatisierung von Build-, Test- und Release-Prozessen und KI-gestützte Softwareentwicklung. Bei Analysen und Code-Reviews hilft mir KI, Annahmen zu hinterfragen. Die Prüfung bleibt meine Aufgabe.</p>
+      <p>Seit 2022 bin ich außerdem IHK-zertifizierter Ausbilder für Fachinformatiker der Fachrichtung Systemintegration.</p>
+      <h3>Außerhalb der IT</h3>
+      <p>Im Juni 2025 habe ich mich dem Deutschen Roten Kreuz in Dortmund angeschlossen. Seit Dezember 2025 unterstütze ich als Sanitätshelfer Dienste bei Fußballspielen, Festivals und Konzerten.</p>
+      <button class="action" data-read="kontakt" type="button">Kontakt aufnehmen<svg viewBox="0 0 27 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </article>
+  </template>
+  <template id="read-kontakt">
+    <article class="contact">
+      <p class="rubric">Kontakt</p>
+      <h2 id="heading">Im<br><em>Gespräch.</em></h2>
+      <p class="standfirst">Welcher Schritt kostet Sie jede Woche aufs Neue Zeit? Schreiben Sie mir davon.</p>
+      <a href="mailto:info@teddschreiner.de">info@teddschreiner.de <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="https://github.com/tschreiner">GitHub <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="https://www.linkedin.com/in/teddschreiner/">LinkedIn <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#out"/></svg></a>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de" data-state="converged" data-mode="field">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tedd Schreiner — Soll-Zustand | Interaktive Source-of-Truth-Karte</title>
+  <meta name="description" content="Tedd Schreiner — DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering. Erlebbares Objektfeld für Drift und Konvergenz.">
+  <link rel="stylesheet" href="../assets/mockup-3.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainField">Direkt zum Objektfeld</a>
+
+  <!-- TOP INSTRUMENT BAR -->
+  <header class="top-bar">
+    <a class="bar-brand" href="#mainField" aria-label="Tedd Schreiner Soll-Zustand">
+      <span class="bar-badge" aria-hidden="true">TS</span>
+      <span class="bar-title">
+        <strong>Tedd Schreiner</strong>
+        <span>Soll-Zustand · teddschreiner.de</span>
+      </span>
+    </a>
+
+    <div class="state-pill" role="status" aria-live="polite">
+      <span class="state-dot" aria-hidden="true"></span>
+      <span id="stateText">Soll-Zustand · Konvergiert</span>
+    </div>
+
+    <div class="bar-controls">
+      <div class="filter-group" role="group" aria-label="Objekte filtern">
+        <button type="button" class="filter-btn" data-filter="alle" aria-pressed="true">Alle</button>
+        <button type="button" class="filter-btn" data-filter="technik" aria-pressed="false">Technik</button>
+        <button type="button" class="filter-btn" data-filter="praxis" aria-pressed="false">Praxis</button>
+        <button type="button" class="filter-btn" data-filter="mensch" aria-pressed="false">Mensch</button>
+      </div>
+      <button type="button" class="view-btn" id="viewToggle" aria-pressed="false">Index-Ansicht</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="mainField">
+    <!-- INTERACTIVE SPATIAL OBJECT FIELD (DESKTOP & MOBILE DECK) -->
+    <div id="spatialWrap">
+      <!-- Desktop Spatial Board -->
+      <section class="spatial-board" id="spatialBoard" aria-label="Interaktives Objektfeld von Tedd Schreiner">
+        <div class="board-watermark">
+          <h1 class="watermark-title">Objektfeld · DevOps, Daten &amp; ruhiger Betrieb</h1>
+          <span class="watermark-sub">9 Objekte · 12 Relationen · frei bewegbar &amp; konvergierbar</span>
+        </div>
+
+        <div class="board-canvas-area" id="boardCanvasArea">
+          <canvas id="graphCanvas" aria-hidden="true"></canvas>
+          <div class="nodes-layer" id="nodesLayer"></div>
+        </div>
+      </section>
+
+      <!-- Responsive Mobile Live Topology + Deck -->
+      <section class="mobile-view" aria-label="Mobile Objektübersicht">
+        <div class="mobile-topo-box">
+          <span class="mobile-topo-caption">Live-Topologie · 9 Objekte</span>
+          <canvas id="mobileTopoCanvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="mobile-deck" id="mobileDeck"></div>
+      </section>
+    </div>
+
+    <!-- STRUCTURED SWISS INDEX CATALOG VIEW -->
+    <section class="index-view" id="indexView" hidden aria-label="Strukturierter Objektkatalog">
+      <div class="index-banner">
+        <div>
+          <h1>Tedd Schreiner — Objektkatalog</h1>
+          <p>
+            Alle neun Bausteine dieser Website als flaches Register: Person, Cloud-Plattform, CI/CD &amp; KI-Workflows, drei anonymisierte Praxisprojekte, Werdegang seit 2012, Ehrenamt beim DRK Dortmund und direkter Kontakt.
+          </p>
+        </div>
+        <button type="button" class="dock-btn dock-btn--converge" onclick="document.getElementById('viewToggle').click()">
+          Zur interaktiven Karte
+        </button>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+  </main>
+
+  <!-- FLOATING CONVERGENCE CONTROL DOCK -->
+  <div class="control-dock" role="toolbar" aria-label="Systemsteuerung">
+    <button type="button" class="dock-btn dock-btn--drift" id="driftBtn" title="Kontrollierte Abweichung auslösen (Taste D)">
+      <span>⚡ Störung simulieren</span>
+      <span class="dock-kbd" aria-hidden="true">D</span>
+    </button>
+    <button type="button" class="dock-btn dock-btn--converge" id="convergeBtn" title="Alle Objekte in den Soll-Zustand konvergieren (Leertaste)">
+      <span>◎ Konvergieren</span>
+      <span class="dock-kbd" aria-hidden="true">Space</span>
+    </button>
+    <button type="button" class="dock-btn dock-btn--ghost" id="openStartBtn">
+      Profil öffnen
+    </button>
+    <span class="dock-caption" id="dockCaption">Objekte ziehen, Störung testen oder anklicken</span>
+  </div>
+
+  <!-- RIGHT-HAND OBJECT INSPECTOR DRAWER -->
+  <div class="inspector-backdrop" id="inspectorBackdrop"></div>
+  <aside class="inspector" id="inspector" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="inspectorId">
+    <div class="inspector-top">
+      <span class="inspector-id" id="inspectorId">OBJ-01 // PERSON</span>
+      <button type="button" class="inspector-close" id="inspectorClose" aria-label="Inspektor schließen">×</button>
+    </div>
+    <div class="inspector-body" id="inspectorBody"></div>
+    <div class="inspector-nav">
+      <button type="button" id="inspectorPrev">← Vorheriges Objekt</button>
+      <button type="button" id="inspectorNext">Nächstes Objekt →</button>
+    </div>
+  </aside>
+
+  <script src="../assets/mockup-3.js" defer></script>
+</body>
+</html>

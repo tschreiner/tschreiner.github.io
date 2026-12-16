@@ -1,0 +1,1116 @@
+/* Mockup 2 — Unterbau: Nocturnal Architectural Exhibition in 5 Rooms */
+@import url('./fonts/fonts.css');
+
+:root {
+  --basalt: #0b0c0e;
+  --steel: #14161a;
+  --steel-2: #1c1f25;
+  --travertine: #ece5d8;
+  --stone-muted: #a69f93;
+  --stone-dim: #736d64;
+  --sandstone: #cf8f50;
+  --sandstone-bright: #e5aa6c;
+  --sandstone-wash: rgba(207, 143, 80, 0.14);
+  --hairline: rgba(236, 229, 216, 0.14);
+  --hairline-strong: rgba(236, 229, 216, 0.28);
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-h: 64px;
+  --rail-h: 68px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--basalt);
+  color: var(--travertine);
+  font-family: var(--font-sans);
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sandstone-bright);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -90px;
+  left: 1rem;
+  z-index: 2000;
+  background: var(--sandstone);
+  color: var(--basalt);
+  padding: 0.65rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+img { display: block; max-width: 100%; height: auto; }
+button, a { color: inherit; }
+
+/* Kinetic Architectural Louver Background Canvas */
+#louverCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ==================== TOP EXHIBITION BAR ==================== */
+.ex-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-h);
+  z-index: 500;
+  background: rgba(11, 12, 14, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(1.2rem, 3.5vw, 3rem);
+  gap: 1rem;
+}
+
+.ex-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+}
+.ex-mark {
+  width: 32px;
+  height: 24px;
+  display: block;
+}
+.ex-title-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.ex-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ex-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--stone-muted);
+  text-transform: uppercase;
+}
+
+.ex-header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ex-room-counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--sandstone-bright);
+  text-transform: uppercase;
+}
+
+.mode-switch {
+  appearance: none;
+  background: var(--steel);
+  border: 1px solid var(--hairline-strong);
+  color: var(--travertine);
+  padding: 0.44rem 0.82rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), background 0.25s var(--ease);
+}
+.mode-switch:hover {
+  border-color: var(--sandstone);
+  color: var(--sandstone-bright);
+}
+html[data-view="scroll"] .mode-switch {
+  background: var(--sandstone);
+  border-color: var(--sandstone);
+  color: var(--basalt);
+}
+
+/* ==================== STAGE ARCHITECTURE (5 ROOMS vs SCROLL FLOW) ==================== */
+.ex-stage {
+  position: relative;
+  z-index: 2;
+  padding-top: var(--header-h);
+}
+
+/* Desktop Stage Mode (default) */
+html[data-view="stage"] body {
+  overflow: hidden;
+  height: 100vh;
+}
+html[data-view="stage"] .ex-stage {
+  height: 100vh;
+  padding-bottom: var(--rail-h);
+  position: relative;
+}
+html[data-view="stage"] .room {
+  position: absolute;
+  inset: var(--header-h) 0 var(--rail-h) 0;
+  overflow-y: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px) scale(0.992);
+  transition: opacity 0.55s var(--ease), transform 0.6s var(--ease), visibility 0.55s;
+  display: flex;
+  align-items: center;
+}
+html[data-view="stage"] .room.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+  z-index: 4;
+}
+
+/* Scroll Mode (and Automatic Mobile/Tablet Mode) */
+html[data-view="scroll"] .room {
+  position: relative;
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  align-items: center;
+  padding: clamp(3rem, 6vw, 5rem) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.room-inner {
+  width: 100%;
+  max-width: 1360px;
+  margin: auto;
+  padding: clamp(1.4rem, 2.8vw, 2.4rem) clamp(1.2rem, 3.5vw, 3rem);
+}
+
+.room-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sandstone-bright);
+  margin-bottom: 1.2rem;
+}
+.room-kicker span:last-child {
+  color: var(--stone-muted);
+}
+
+.display-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.65rem, 3.45vw, 3.55rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0 0 1.4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.display-h1 .stroke-word {
+  color: transparent;
+  -webkit-text-stroke: 1.4px var(--sandstone-bright);
+}
+
+.display-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.55rem, 3.1vw, 3.05rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0 0 1rem;
+  overflow-wrap: break-word;
+}
+.display-h2 em {
+  font-style: normal;
+  color: var(--sandstone-bright);
+}
+
+.room-lead {
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  color: var(--stone-muted);
+  max-width: 54ch;
+  margin: 0;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.8rem;
+}
+
+.btn-sand {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--sandstone);
+  color: var(--basalt);
+  border: 1px solid var(--sandstone);
+  padding: 0.82rem 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.btn-sand:hover {
+  background: var(--sandstone-bright);
+  transform: translateY(-1px);
+}
+
+.btn-wire {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(20, 22, 26, 0.75);
+  color: var(--travertine);
+  border: 1px solid var(--hairline-strong);
+  padding: 0.82rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.btn-wire:hover {
+  border-color: var(--sandstone);
+  color: var(--sandstone-bright);
+}
+
+/* ==================== ROOM 1: FASSADE & LICHT ==================== */
+.r1-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.88fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+.r1-grid > *,
+.r2-grid > *,
+.r3-grid > *,
+.r5-grid > * {
+  min-width: 0;
+}
+
+.r1-facts {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.r1-fact strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sandstone-bright);
+  margin-bottom: 0.25rem;
+}
+.r1-fact span {
+  font-size: 0.9rem;
+  color: var(--travertine);
+  display: block;
+}
+
+.monolith-frame {
+  position: relative;
+  border: 1px solid var(--hairline-strong);
+  background: var(--steel);
+  padding: 0.75rem;
+}
+.monolith-frame::before,
+.monolith-frame::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--sandstone);
+  border-style: solid;
+}
+.monolith-frame::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+.monolith-frame::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+.monolith-img-wrap {
+  aspect-ratio: 4 / 4.55;
+  overflow: hidden;
+  position: relative;
+}
+.monolith-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: contrast(1.04) saturate(0.95);
+}
+.monolith-slats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(11, 12, 14, 0) 0px,
+    rgba(11, 12, 14, 0) 14px,
+    rgba(11, 12, 14, 0.22) 15px,
+    rgba(11, 12, 14, 0) 16px
+  );
+}
+.monolith-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--stone-muted);
+}
+
+/* ==================== ROOM 2: DER SCHNITT (SURFACE vs DEPTH) ==================== */
+.r2-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.cut-presets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.preset-btn {
+  appearance: none;
+  background: var(--steel);
+  border: 1px solid var(--hairline-strong);
+  color: var(--stone-muted);
+  padding: 0.45rem 0.82rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s var(--ease);
+}
+.preset-btn:hover { color: var(--travertine); border-color: var(--sandstone); }
+.preset-btn[aria-pressed="true"] {
+  background: var(--sandstone);
+  border-color: var(--sandstone);
+  color: var(--basalt);
+  font-weight: 500;
+}
+
+.r2-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: 1.8rem;
+  align-items: stretch;
+}
+
+/* Interactive Architectural Cross-Section Box */
+.cut-stage {
+  position: relative;
+  min-height: 410px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--steel);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+/* Underneath layer: 5 engineered strata */
+.cut-depth {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 1.25rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.stratum-btn {
+  appearance: none;
+  width: 100%;
+  background: rgba(11, 12, 14, 0.82);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--stone-dim);
+  padding: 0.8rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  transition: all 0.25s var(--ease);
+}
+.stratum-btn:hover {
+  border-color: var(--sandstone);
+  background: rgba(28, 31, 37, 0.95);
+}
+.stratum-btn[aria-selected="true"] {
+  border-color: var(--sandstone);
+  border-left-color: var(--sandstone-bright);
+  background: rgba(207, 143, 80, 0.12);
+}
+.stratum-code {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--sandstone-bright);
+}
+.stratum-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+.stratum-stack {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--stone-muted);
+  text-align: right;
+}
+
+/* Overlying calm surface curtain */
+.cut-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(135deg, #e7dfd1 0%, #d8cdbc 100%);
+  color: #161718;
+  padding: clamp(1.6rem, 3.2vw, 2.8rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  clip-path: inset(0 calc(100% - var(--cut, 36%)) 0 0);
+  transition: clip-path 0.3s var(--ease);
+  pointer-events: none;
+}
+.cut-stage.is-dragging .cut-surface,
+.cut-stage.is-dragging .cut-blade {
+  transition: none;
+}
+.cut-surface-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5d564c;
+}
+.cut-surface-quote {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.7rem, 3vw, 2.8rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  max-width: 14ch;
+  margin: 0;
+}
+.cut-surface-foot {
+  font-size: 0.92rem;
+  color: #3f3b35;
+  max-width: 34ch;
+  margin: 0;
+}
+
+.cut-blade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cut, 36%);
+  width: 2px;
+  background: var(--sandstone-bright);
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.65);
+  z-index: 5;
+  transform: translateX(-1px);
+  pointer-events: none;
+  transition: left 0.3s var(--ease);
+}
+.cut-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 62px;
+  background: var(--sandstone);
+  color: var(--basalt);
+  border: 1px solid var(--basalt);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+}
+
+.cut-slider-bar {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone-muted);
+}
+.cut-slider-bar input[type="range"] {
+  flex: 1;
+  accent-color: var(--sandstone);
+  cursor: ew-resize;
+}
+
+/* Stratum Architectural Inspector Panel */
+.stratum-card {
+  border: 1px solid var(--hairline-strong);
+  background: rgba(20, 22, 26, 0.92);
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+.stratum-card-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--sandstone-bright);
+  margin: 0 0 0.55rem;
+}
+.stratum-card h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  line-height: 1.1;
+  margin: 0 0 0.9rem;
+}
+.stratum-card p {
+  margin: 0 0 1rem;
+  color: var(--stone-muted);
+  font-size: 0.97rem;
+}
+.stratum-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.stratum-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(11, 12, 14, 0.7);
+  color: var(--travertine);
+}
+.stratum-principle {
+  border-top: 1px solid var(--hairline);
+  padding-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--sandstone-bright);
+  line-height: 1.55;
+}
+
+/* ==================== ROOM 3: WERKBANK (3 CASES + GENERATIVE CANVAS) ==================== */
+.r3-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 1.8rem;
+  align-items: stretch;
+}
+
+.case-rail {
+  display: grid;
+  gap: 0.75rem;
+}
+.case-plate {
+  appearance: none;
+  width: 100%;
+  background: rgba(20, 22, 26, 0.85);
+  border: 1px solid var(--hairline);
+  padding: 1.25rem 1.35rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: all 0.25s var(--ease);
+}
+.case-plate:hover {
+  border-color: var(--sandstone);
+  background: var(--steel-2);
+}
+.case-plate[aria-selected="true"] {
+  border-color: var(--sandstone-bright);
+  background: linear-gradient(90deg, rgba(207, 143, 80, 0.16), rgba(20, 22, 26, 0.96));
+}
+.case-plate-num {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.1em;
+  color: var(--sandstone-bright);
+}
+.case-plate-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  line-height: 1.15;
+}
+.case-plate-sub {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--stone-muted);
+}
+
+.case-exhibit {
+  border: 1px solid var(--hairline-strong);
+  background: rgba(16, 18, 22, 0.94);
+  display: grid;
+  grid-template-rows: 205px 1fr;
+}
+.case-canvas-stage {
+  position: relative;
+  border-bottom: 1px solid var(--hairline);
+  background: #08090b;
+  overflow: hidden;
+}
+#caseCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.case-canvas-tag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sandstone-bright);
+  background: rgba(11, 12, 14, 0.78);
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--hairline);
+}
+.case-copy {
+  padding: 1.55rem 1.7rem;
+}
+.case-copy h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  line-height: 1.1;
+  margin: 0 0 0.8rem;
+}
+.case-copy p {
+  margin: 0 0 1.15rem;
+  color: var(--stone-muted);
+  font-size: 0.96rem;
+}
+.case-bullets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  border-top: 1px solid var(--hairline);
+  padding-top: 1rem;
+}
+.case-bullet strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sandstone-bright);
+  margin-bottom: 0.3rem;
+}
+.case-bullet span {
+  font-size: 0.88rem;
+  color: var(--travertine);
+  display: block;
+}
+
+/* ==================== ROOM 4: PROFIL & HÖHENLINIE (CAREER MONOLITHS) ==================== */
+.elevation-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: end;
+  min-height: 235px;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hairline-strong);
+  margin-bottom: 1.65rem;
+}
+
+.plinth {
+  appearance: none;
+  background: var(--steel);
+  border: 1px solid var(--hairline);
+  border-top: 2px solid var(--stone-dim);
+  padding: 0.85rem 0.75rem;
+  height: var(--h, 130px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.28s var(--ease);
+}
+.plinth:hover {
+  border-color: var(--sandstone);
+  transform: translateY(-4px);
+}
+.plinth[aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(207, 143, 80, 0.24) 0%, rgba(20, 22, 26, 0.98) 100%);
+  border-color: var(--sandstone-bright);
+  border-top-color: var(--sandstone-bright);
+  transform: translateY(-6px);
+}
+.plinth-year {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--sandstone-bright);
+}
+.plinth-role {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.18;
+}
+.plinth-org {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  color: var(--stone-muted);
+}
+
+.placard {
+  display: grid;
+  grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr);
+  gap: 1.2rem 2.8rem;
+  background: rgba(20, 22, 26, 0.92);
+  border: 1px solid var(--hairline-strong);
+  padding: 1.6rem 1.85rem;
+  align-items: start;
+}
+.placard-period {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 2.5vw, 2.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--sandstone-bright);
+  margin: 0 0 0.45rem;
+}
+.placard-org {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone-muted);
+}
+.placard h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  line-height: 1.1;
+  margin: 0 0 0.75rem;
+}
+.placard p {
+  margin: 0;
+  color: var(--stone-muted);
+  font-size: 0.98rem;
+}
+
+/* ==================== ROOM 5: PRÄSENZ & KONTAKT ==================== */
+.r5-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(1.8rem, 4vw, 3.8rem);
+  align-items: center;
+}
+
+.spotlight-duo {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1rem;
+  align-items: end;
+}
+.spot-card {
+  margin: 0;
+  border: 1px solid var(--hairline-strong);
+  background: var(--steel);
+  padding: 0.55rem;
+}
+.spot-img {
+  overflow: hidden;
+  aspect-ratio: 3 / 3.8;
+}
+.spot-card--portrait .spot-img {
+  aspect-ratio: 1 / 1.1;
+}
+.spot-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.spot-card figcaption {
+  padding-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--stone-muted);
+}
+
+.drk-box {
+  margin-top: 1.25rem;
+  border-left: 2px solid #e43f2d;
+  padding-left: 1.1rem;
+}
+.drk-box strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff7e70;
+  margin-bottom: 0.35rem;
+}
+.drk-box p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--stone-muted);
+}
+
+.contact-panel {
+  border: 1px solid var(--hairline-strong);
+  background: rgba(20, 22, 26, 0.92);
+  padding: clamp(1.5rem, 3vw, 2.4rem);
+}
+.contact-mail-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  margin: 1.35rem 0;
+}
+.contact-mail-link {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  text-decoration: none;
+  margin-right: auto;
+  color: var(--travertine);
+}
+.contact-mail-link:hover { color: var(--sandstone-bright); }
+
+.ex-links {
+  display: grid;
+  gap: 0.55rem;
+}
+.ex-link-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hairline);
+  background: rgba(11, 12, 14, 0.65);
+  text-decoration: none;
+  transition: border-color 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.ex-link-item:hover {
+  border-color: var(--sandstone);
+  transform: translateX(4px);
+}
+.ex-link-item strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+.ex-link-item span {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--sandstone-bright);
+}
+
+/* ==================== BOTTOM EXHIBITION RAIL ==================== */
+.ex-rail {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--rail-h);
+  z-index: 500;
+  background: rgba(11, 12, 14, 0.9);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(1rem, 3.5vw, 3rem);
+  gap: 1rem;
+}
+html[data-view="scroll"] .ex-rail {
+  display: none;
+}
+
+.rail-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+}
+.rail-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--stone-muted);
+  padding: 0.52rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.24s var(--ease);
+}
+.rail-btn:hover { color: var(--travertine); border-color: var(--hairline); }
+.rail-btn[aria-current="step"] {
+  background: var(--sandstone-wash);
+  border-color: var(--sandstone);
+  color: var(--sandstone-bright);
+}
+
+.rail-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+.arrow-btn {
+  appearance: none;
+  background: var(--steel);
+  border: 1px solid var(--hairline-strong);
+  color: var(--travertine);
+  padding: 0.52rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.arrow-btn:hover:not(:disabled) {
+  border-color: var(--sandstone);
+  color: var(--sandstone-bright);
+}
+.arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+@media (max-width: 1060px) {
+  html[data-view="stage"] body {
+    overflow: auto;
+    height: auto;
+  }
+  html[data-view="stage"] .ex-stage {
+    height: auto;
+    padding-bottom: 0;
+  }
+  html[data-view="stage"] .room {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    overflow: visible;
+    padding: 2.8rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .ex-rail, .mode-switch { display: none; }
+
+  .r1-grid,
+  .r2-grid,
+  .r3-grid,
+  .r5-grid {
+    grid-template-columns: 1fr;
+  }
+  .monolith-frame { max-width: 480px; }
+  .elevation-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: auto;
+    align-items: stretch;
+  }
+  .plinth { height: auto !important; min-height: 110px; }
+}
+
+@media (max-width: 720px) {
+  .ex-sub, .ex-room-counter { display: none; }
+  .display-h1 { font-size: clamp(1.42rem, 6.2vw, 2.25rem); }
+  .display-h2 { font-size: clamp(1.32rem, 5.4vw, 1.9rem); }
+  .r1-facts { grid-template-columns: 1fr; gap: 0.85rem; }
+  .stratum-btn {
+    grid-template-columns: 64px 1fr;
+  }
+  .stratum-stack {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .case-bullets,
+  .placard,
+  .spotlight-duo {
+    grid-template-columns: 1fr;
+  }
+  .elevation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

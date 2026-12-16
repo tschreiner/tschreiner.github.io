@@ -811,7 +811,7 @@
     .v-strip {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: safe center;
       gap: 0.35rem;
       overflow-x: auto;
       scrollbar-width: none;
@@ -965,10 +965,16 @@
 
       .dock-left .seg {
         flex: 1;
+        min-width: 0;
       }
 
       .dock-left .seg button {
         flex: 1;
+        padding-inline: 0.4rem;
+      }
+
+      .dock-left .fav-tab-star {
+        display: none;
       }
 
       .dock-right {
@@ -1058,6 +1064,17 @@
       }
     }
 
+    @media (max-width: 360px) {
+      .dock-right .ico, .v-mobile-toggles .ico {
+        display: none;
+      }
+
+      .dock .seg button, .v-mobile-toggles .seg button {
+        padding-inline: 0.25rem;
+        gap: 0.2rem;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .card, .shot-img, .shot-pill, .seg button, .btn, .star-btn, .v-jump {
         transition: none;
@@ -1075,7 +1092,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>Design-Auswahl</h1>
-      <p class="brand-sub">9 Entwürfe für teddschreiner.de</p>
+      <p class="brand-sub">18 Entwürfe für teddschreiner.de</p>
     </div>
     <a class="live-link" href="/">
       <span>Live-Seite</span>
@@ -1087,7 +1104,8 @@
     <div class="dock" role="region" aria-label="Ansicht steuern">
       <div class="dock-left">
         <div class="seg" role="group" aria-label="Auswahl filtern">
-          <button type="button" data-view="all" aria-pressed="true">Alle <span class="pill-count">9</span></button>
+          <button type="button" data-view="all" aria-pressed="true">Alle <span class="pill-count">18</span></button>
+          <button type="button" data-view="new" aria-pressed="false">Neu <span class="pill-count">9</span></button>
           <button type="button" data-view="fav" id="fav-tab" aria-pressed="false">
             <svg class="ico fav-tab-star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
             <span>Favoriten</span>
@@ -1132,6 +1150,249 @@
     </div>
 
     <ul class="grid" id="design-grid">
+      <li class="card" data-new data-id="cd5be26915c0" data-badge="A" data-title="Die Betriebsinsel" data-href="./neu/cd5be26915c0/" data-tagline="Tedd führt als Pixelfigur über eine Insel. Fünf Orte erzählen von Projekten, Werdegang und Ehrenamt, wahlweise bei Tag oder Nacht.">
+        <button type="button" class="shot-btn" data-open="cd5be26915c0" aria-label="A Die Betriebsinsel vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="cd5be26915c0" src="./thumbs/cd5be26915c0-desktop.webp" width="1280" height="800" alt="A Die Betriebsinsel" loading="eager" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">A</span>
+                <h2>Die Betriebsinsel</h2>
+              </div>
+              <p class="tagline">Tedd führt als Pixelfigur über eine Insel. Fünf Orte erzählen von Projekten, Werdegang und Ehrenamt, wahlweise bei Tag oder Nacht.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="cd5be26915c0" aria-pressed="false" aria-label="A als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/cd5be26915c0/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="cd5be26915c0" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="b75e071e7199" data-badge="B" data-title="Ein Satz" data-href="./neu/b75e071e7199/" data-tagline="Die Seite beginnt mit einem einzigen Satz. Seine Wörter lassen sich öffnen, bis aus wenigen Zeilen ein ausführliches Porträt wird.">
+        <button type="button" class="shot-btn" data-open="b75e071e7199" aria-label="B Ein Satz vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="b75e071e7199" src="./thumbs/b75e071e7199-desktop.webp" width="1280" height="800" alt="B Ein Satz" loading="eager" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">B</span>
+                <h2>Ein Satz</h2>
+              </div>
+              <p class="tagline">Die Seite beginnt mit einem einzigen Satz. Seine Wörter lassen sich öffnen, bis aus wenigen Zeilen ein ausführliches Porträt wird.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="b75e071e7199" aria-pressed="false" aria-label="B als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/b75e071e7199/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="b75e071e7199" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="6257355c97c9" data-badge="C" data-title="Die stille Schicht" data-href="./neu/6257355c97c9/" data-tagline="Ein Porträt im Stil einer gedruckten Monografie. Der „Röntgenblick“ legt rote Anmerkungen zu Infrastruktur, Projekten und Ehrenamt über die Seiten.">
+        <button type="button" class="shot-btn" data-open="6257355c97c9" aria-label="C Die stille Schicht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="6257355c97c9" src="./thumbs/6257355c97c9-desktop.webp" width="1280" height="800" alt="C Die stille Schicht" loading="eager" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">C</span>
+                <h2>Die stille Schicht</h2>
+              </div>
+              <p class="tagline">Ein Porträt im Stil einer gedruckten Monografie. Der „Röntgenblick“ legt rote Anmerkungen zu Infrastruktur, Projekten und Ehrenamt über die Seiten.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="6257355c97c9" aria-pressed="false" aria-label="C als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/6257355c97c9/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="6257355c97c9" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="3824863cdd0e" data-badge="D" data-title="Im Passer" data-href="./neu/3824863cdd0e/" data-tagline="Drei Druckfarben stehen für Daten, Abläufe und Betrieb. Ein Regler verschiebt die Ebenen, bis Überschriften und Porträt wieder deckungsgleich sind.">
+        <button type="button" class="shot-btn" data-open="3824863cdd0e" aria-label="D Im Passer vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="3824863cdd0e" src="./thumbs/3824863cdd0e-desktop.webp" width="1280" height="800" alt="D Im Passer" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">D</span>
+                <h2>Im Passer</h2>
+              </div>
+              <p class="tagline">Drei Druckfarben stehen für Daten, Abläufe und Betrieb. Ein Regler verschiebt die Ebenen, bis Überschriften und Porträt wieder deckungsgleich sind.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="3824863cdd0e" aria-pressed="false" aria-label="D als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/3824863cdd0e/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="3824863cdd0e" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="68553bf52b74" data-badge="E" data-title="Die zweite Schicht" data-href="./neu/68553bf52b74/" data-tagline="Ein Wendeposter wechselt zwischen Tedds Beruf und seinem Ehrenamt. Drei Fragen führen zu Beispielen aus der Netzwerkautomatisierung.">
+        <button type="button" class="shot-btn" data-open="68553bf52b74" aria-label="E Die zweite Schicht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="68553bf52b74" src="./thumbs/68553bf52b74-desktop.webp" width="1280" height="800" alt="E Die zweite Schicht" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">E</span>
+                <h2>Die zweite Schicht</h2>
+              </div>
+              <p class="tagline">Ein Wendeposter wechselt zwischen Tedds Beruf und seinem Ehrenamt. Drei Fragen führen zu Beispielen aus der Netzwerkautomatisierung.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="68553bf52b74" aria-pressed="false" aria-label="E als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/68553bf52b74/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="68553bf52b74" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="06d5c9c32b18" data-badge="F" data-title="Eine ruhige Nacht" data-href="./neu/06d5c9c32b18/" data-tagline="Beim Scrollen vergeht eine Nacht über der Stadt. Von Feierabend bis Sonnenaufgang erzählen die Kapitel, welche Arbeit den Betrieb ruhig hält.">
+        <button type="button" class="shot-btn" data-open="06d5c9c32b18" aria-label="F Eine ruhige Nacht vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="06d5c9c32b18" src="./thumbs/06d5c9c32b18-desktop.webp" width="1280" height="800" alt="F Eine ruhige Nacht" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">F</span>
+                <h2>Eine ruhige Nacht</h2>
+              </div>
+              <p class="tagline">Beim Scrollen vergeht eine Nacht über der Stadt. Von Feierabend bis Sonnenaufgang erzählen die Kapitel, welche Arbeit den Betrieb ruhig hält.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="06d5c9c32b18" aria-pressed="false" aria-label="F als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/06d5c9c32b18/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="06d5c9c32b18" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="2677a615cc06" data-badge="G" data-title="Soll-Zustand" data-href="./neu/2677a615cc06/" data-tagline="Neun miteinander verbundene Karten zeigen Projekte, Person und Werdegang. Eine simulierte Störung bringt das Netz aus der Ordnung, ein Klick stellt sie wieder her.">
+        <button type="button" class="shot-btn" data-open="2677a615cc06" aria-label="G Soll-Zustand vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="2677a615cc06" src="./thumbs/2677a615cc06-desktop.webp" width="1280" height="800" alt="G Soll-Zustand" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">G</span>
+                <h2>Soll-Zustand</h2>
+              </div>
+              <p class="tagline">Neun miteinander verbundene Karten zeigen Projekte, Person und Werdegang. Eine simulierte Störung bringt das Netz aus der Ordnung, ein Klick stellt sie wieder her.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="2677a615cc06" aria-pressed="false" aria-label="G als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/2677a615cc06/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="2677a615cc06" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="c0809f4870da" data-badge="H" data-title="Ruhe im System" data-href="./neu/c0809f4870da/" data-tagline="Vier drehbare Skulpturen aus Lichtfäden begleiten einen Essay über Daten, Tests und Automatisierung. Mit jedem Kapitel verändert sich die Form.">
+        <button type="button" class="shot-btn" data-open="c0809f4870da" aria-label="H Ruhe im System vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="c0809f4870da" src="./thumbs/c0809f4870da-desktop.webp" width="1280" height="800" alt="H Ruhe im System" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">H</span>
+                <h2>Ruhe im System</h2>
+              </div>
+              <p class="tagline">Vier drehbare Skulpturen aus Lichtfäden begleiten einen Essay über Daten, Tests und Automatisierung. Mit jedem Kapitel verändert sich die Form.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="c0809f4870da" aria-pressed="false" aria-label="H als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/c0809f4870da/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="c0809f4870da" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
+      <li class="card" data-new data-id="d4141d5346e5" data-badge="I" data-title="Unterbau" data-href="./neu/d4141d5346e5/" data-tagline="Fünf Räume führen durch Tedds Arbeit. Ein verschiebbarer Schnitt durch die Fassade legt die technischen Schichten dahinter frei.">
+        <button type="button" class="shot-btn" data-open="d4141d5346e5" aria-label="I Unterbau vergrößern">
+          <div class="shot-stage">
+            <span class="shot-media"><img class="shot-img" data-slug="d4141d5346e5" src="./thumbs/d4141d5346e5-desktop.webp" width="1280" height="800" alt="I Unterbau" loading="lazy" /></span>
+            <span class="shot-pill" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Großansicht</span>
+          </div>
+        </button>
+        <div class="card-body">
+          <div class="card-head">
+            <div class="card-meta">
+              <div class="card-title-row">
+                <span class="ver">I</span>
+                <h2>Unterbau</h2>
+              </div>
+              <p class="tagline">Fünf Räume führen durch Tedds Arbeit. Ein verschiebbarer Schnitt durch die Fassade legt die technischen Schichten dahinter frei.</p>
+            </div>
+            <button type="button" class="star-btn" data-star="d4141d5346e5" aria-pressed="false" aria-label="I als Favorit merken" data-js-only hidden>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></svg>
+            </button>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="./neu/d4141d5346e5/" target="_blank" rel="noopener">Live ansehen ↗</a>
+            <button type="button" class="btn btn-ghost" data-open="d4141d5346e5" data-js-only hidden>Großansicht</button>
+          </div>
+        </div>
+      </li>
+
       <li class="card" data-id="v0" data-badge="V0" data-title="Weißpause &amp; Blaupause" data-href="./v0-plan/" data-tagline="Klare mehrseitige Blaupause mit interaktivem Systemplan und Schnellsuche.">
         <button type="button" class="shot-btn" data-open="v0" aria-label="V0 Weißpause &amp; Blaupause vergrößern">
           <div class="shot-stage">
@@ -1380,7 +1641,7 @@
     <div class="empty-state" id="empty-favs" hidden>
       <h2>Noch keine Favoriten gemerkt</h2>
       <p>Tippe bei einem Design auf den Stern, um deine Favoriten hier direkt nebeneinander zu vergleichen.</p>
-      <button type="button" class="btn btn-primary" data-view="all">Alle 9 Designs zeigen</button>
+      <button type="button" class="btn btn-primary" data-view="all">Alle 18 Designs zeigen</button>
     </div>
   </main>
 
@@ -1457,7 +1718,38 @@
       var DEVICE_KEY = 'ts_hub_device';
       var FAV_KEY = 'ts_hub_favs';
 
-      var cards = Array.prototype.slice.call(document.querySelectorAll('#design-grid > .card'));
+      var grid = document.getElementById('design-grid');
+      var newCards = Array.from(grid.querySelectorAll('[data-new]'));
+      var newIds = newCards.map(function (card) { return card.dataset.id; });
+      var orderKey = 'ts_hub_blind_order';
+      var order = (readStored(orderKey) || '').split(',');
+      if (order.length !== newIds.length || !newIds.every(function (id) { return order.includes(id); })) {
+        order = newIds.slice();
+        for (var n = order.length - 1; n > 0; n--) {
+          var random = Math.floor(Math.random() * (n + 1));
+          var swap = order[n];
+          order[n] = order[random];
+          order[random] = swap;
+        }
+        writeStored(orderKey, order.join(','));
+      }
+
+      // Letters belong to the local draw. Favorites and shared URLs use stable IDs.
+      var draw = document.createDocumentFragment();
+      order.forEach(function (id, index) {
+        var card = newCards[newIds.indexOf(id)];
+        var letter = String.fromCharCode(65 + index);
+        var label = letter + ' ' + card.dataset.title;
+        card.dataset.badge = letter;
+        card.querySelector('.ver').textContent = letter;
+        card.querySelector('.shot-btn').setAttribute('aria-label', label + ' vergrößern');
+        var image = card.querySelector('.shot-img');
+        image.alt = label;
+        image.loading = index < 3 ? 'eager' : 'lazy';
+        draw.appendChild(card);
+      });
+      grid.prepend(draw);
+      var cards = Array.from(grid.querySelectorAll('.card'));
       var emptyFavs = document.getElementById('empty-favs');
       var favTab = document.getElementById('fav-tab');
       var favCountEl = document.getElementById('fav-count');
@@ -1507,7 +1799,7 @@
           return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         })(),
         device: readStored(DEVICE_KEY) === 'mobile' ? 'mobile' : 'desktop',
-        view: urlHasFav ? 'fav' : 'all',
+        view: urlHasFav ? 'fav' : (new URLSearchParams(location.search).get('view') === 'new' ? 'new' : 'all'),
         favs: initialFavs,
         activeId: null
       };
@@ -1525,7 +1817,9 @@
       }
 
       function thumbSrc(slug) {
-        return './thumbs/' + slug + '-' + state.device + '-' + state.theme + '.webp';
+        // The nine new concepts each have one fixed art direction.
+        var themeSuffix = newIds.includes(slug) ? '' : '-' + state.theme;
+        return './thumbs/' + slug + '-' + state.device + themeSuffix + '.webp';
       }
 
       function visibleCards() {
@@ -1583,7 +1877,8 @@
         vStar.setAttribute('aria-pressed', String(isFav(state.activeId)));
         vStar.setAttribute('aria-label', isFav(state.activeId) ? badge + ' aus Favoriten entfernen' : badge + ' als Favorit merken');
         vImg.setAttribute('src', thumbSrc(state.activeId));
-        vImg.setAttribute('alt', badge + ' ' + title + ' (' + (state.device === 'desktop' ? 'Desktop' : 'Mobil') + ', ' + (state.theme === 'dark' ? 'Dunkel' : 'Hell') + ')');
+        var themeLabel = card.hasAttribute('data-new') ? '' : ', ' + (state.theme === 'dark' ? 'Dunkel' : 'Hell');
+        vImg.setAttribute('alt', badge + ' ' + title + ' (' + (state.device === 'desktop' ? 'Desktop' : 'Mobil') + themeLabel + ')');
         vImg.setAttribute('data-device', state.device);
         renderStrip();
       }
@@ -1625,7 +1920,7 @@
             starBtn.setAttribute('aria-pressed', String(starred));
             starBtn.setAttribute('aria-label', starred ? card.getAttribute('data-badge') + ' aus Favoriten entfernen' : card.getAttribute('data-badge') + ' als Favorit merken');
           }
-          var show = state.view === 'all' || starred;
+          var show = state.view === 'all' || (state.view === 'new' ? card.hasAttribute('data-new') : starred);
           card.hidden = !show;
           if (show) shown++;
 
@@ -1721,7 +2016,8 @@
       shareBtn.addEventListener('click', function () {
         var labels = state.favs.map(function (id) {
           var c = document.querySelector('.card[data-id="' + id + '"]');
-          return c ? c.getAttribute('data-badge') + ' (' + c.getAttribute('data-title') + ')' : id;
+          if (!c) return id;
+          return c.hasAttribute('data-new') ? c.dataset.title : c.dataset.badge + ' (' + c.dataset.title + ')';
         });
         var url = window.location.origin + window.location.pathname + '?fav=' + state.favs.join(',');
         var text = 'Favoriten: ' + labels.join(', ') + '\n' + url;

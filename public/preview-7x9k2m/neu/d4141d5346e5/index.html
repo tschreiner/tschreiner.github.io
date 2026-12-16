@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="de" data-view="stage">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tedd Schreiner — Unterbau | DevOps Engineer</title>
+  <meta name="description" content="Tedd Schreiner — DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering. Architektur für das Unsichtbare.">
+  <link rel="stylesheet" href="../assets/mockup-2.css">
+</head>
+<body>
+  <a class="skip-link" href="#exStage">Direkt zur Ausstellung</a>
+
+  <!-- Kinetic Architectural Louver Background -->
+  <canvas id="louverCanvas" aria-hidden="true"></canvas>
+
+  <!-- Fixed Museum Header -->
+  <header class="ex-header">
+    <a class="ex-brand" href="#raum-1" data-goto-room="0" aria-label="Tedd Schreiner Start">
+      <svg class="ex-mark" viewBox="0 0 34 26" fill="none" aria-hidden="true">
+        <rect x="0" y="1" width="34" height="3.5" fill="#ece5d8"/>
+        <rect x="6" y="11" width="28" height="3.5" fill="#cf8f50"/>
+        <rect x="0" y="21" width="22" height="3.5" fill="#ece5d8"/>
+      </svg>
+      <span class="ex-title-wrap">
+        <span class="ex-name">Tedd Schreiner</span>
+        <span class="ex-sub">Unterbau · teddschreiner.de</span>
+      </span>
+    </a>
+
+    <div class="ex-header-right">
+      <span class="ex-room-counter" id="roomCounter" aria-live="polite">RAUM 01 / 05</span>
+      <button type="button" class="mode-switch" id="viewModeSwitch" aria-pressed="false" title="Zwischen 5-Raum-Bühne und freiem Scrollen wechseln (Taste G)">
+        Fließtext-Ansicht
+      </button>
+    </div>
+  </header>
+
+  <!-- 5-ROOM ARCHITECTURAL EXHIBITION STAGE -->
+  <main class="ex-stage" id="exStage">
+
+    <!-- ==================== RAUM 01: FASSADE & LICHT ==================== -->
+    <section class="room is-active" id="raum-1" aria-labelledby="r1-heading">
+      <div class="room-inner">
+        <div class="r1-grid">
+          <div>
+            <div class="room-kicker">
+              <span>RAUM 01 // FASSADE &amp; LICHT</span>
+              <span>DEVOPS ENGINEER · AWS CLOUD · AUTOMATION · AI-ASSISTED ENGINEERING</span>
+            </div>
+
+            <h1 class="display-h1" id="r1-heading">
+              Architektur<br>
+              für das<br>
+              <span class="stroke-word">Unsichtbare.</span>
+            </h1>
+
+            <p class="room-lead">
+              Die beste Infrastruktur fällt erst auf, wenn sie fehlt. Ich verbinde Softwareentwicklung, strukturierte Netzwerkdaten, Automatisierung und technischen Betrieb zu Systemen, deren Verhalten nachvollziehbar, wartbar und überprüfbar bleibt.
+            </p>
+
+            <div class="cta-row">
+              <button type="button" class="btn-sand" data-goto-room="1">
+                Schnitt durch die Oberfläche →
+              </button>
+              <button type="button" class="btn-wire" data-goto-room="2">
+                Drei Praxis-Tafeln
+              </button>
+            </div>
+
+            <div class="r1-facts">
+              <div class="r1-fact">
+                <strong>Rolle</strong>
+                <span>DevOps Engineer · EOS Technology Solutions</span>
+              </div>
+              <div class="r1-fact">
+                <strong>Weitergabe</strong>
+                <span>IHK-Ausbilder · Systemintegration (seit 2022)</span>
+              </div>
+              <div class="r1-fact">
+                <strong>Ehrenamt</strong>
+                <span>DRK Dortmund · Sanitätshelfer (seit 2025)</span>
+              </div>
+            </div>
+          </div>
+
+          <figure class="monolith-frame" style="margin:0;">
+            <div class="monolith-img-wrap">
+              <img src="../assets/images/tedd-schreiner-hero.jpg" alt="Tedd Schreiner im goldenen Abendlicht vor einer klaren Steintreppe." width="1600" height="1600">
+              <div class="monolith-slats" aria-hidden="true"></div>
+            </div>
+            <figcaption class="monolith-meta">
+              <span>TAFEL 00 · TEDD SCHREINER</span>
+              <span>DORTMUND · SYSTEME &amp; BETRIEB</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RAUM 02: DER SCHNITT ==================== -->
+    <section class="room" id="raum-2" aria-labelledby="r2-heading" aria-hidden="true">
+      <div class="room-inner">
+        <div class="room-kicker">
+          <span>RAUM 02 // DER SCHNITT</span>
+          <span>VON DER RUHIGEN OBERFLÄCHE IN DIE FÜNF TRAGENDEN SCHICHTEN</span>
+        </div>
+
+        <div class="r2-head">
+          <div>
+            <h2 class="display-h2" id="r2-heading">Was unter der <em>Ruhe</em> trägt</h2>
+            <p class="room-lead">
+              Ziehen Sie den Oberflächen-Schnitt auf, um die fünf technischen Schichten freizulegen, und wählen Sie eine Schicht für Details.
+            </p>
+          </div>
+          <div class="cut-presets" role="group" aria-label="Schnitt-Voreinstellung">
+            <button type="button" class="preset-btn" data-preset="surface" aria-pressed="false">Oberfläche</button>
+            <button type="button" class="preset-btn" data-preset="half" aria-pressed="true">Halbschnitt</button>
+            <button type="button" class="preset-btn" data-preset="depth" aria-pressed="false">Voller Unterbau</button>
+          </div>
+        </div>
+
+        <div class="r2-grid">
+          <div>
+            <div class="cut-stage" id="cutStage" style="--cut: 34%;">
+              <div class="cut-depth" role="tablist" aria-label="Fünf technische Schichten">
+                <button type="button" class="stratum-btn" role="tab" aria-selected="true">
+                  <span class="stratum-code">01 CLOUD</span>
+                  <span class="stratum-name">AWS Cloud &amp; Infrastructure</span>
+                  <span class="stratum-stack">AWS · Linux · Docker · K8s</span>
+                </button>
+                <button type="button" class="stratum-btn" role="tab" aria-selected="false">
+                  <span class="stratum-code">02 CI/CD</span>
+                  <span class="stratum-name">Deployment Automation</span>
+                  <span class="stratum-stack">GitHub Actions · GitLab · Jenkins</span>
+                </button>
+                <button type="button" class="stratum-btn" role="tab" aria-selected="false">
+                  <span class="stratum-code">03 OPS</span>
+                  <span class="stratum-name">Automation &amp; ITSM</span>
+                  <span class="stratum-stack">Ansible · Python · PowerShell · JSM</span>
+                </button>
+                <button type="button" class="stratum-btn" role="tab" aria-selected="false">
+                  <span class="stratum-code">04 NETZ</span>
+                  <span class="stratum-name">Network Source of Truth</span>
+                  <span class="stratum-stack">i-doit · NetBox · Datenmodelle</span>
+                </button>
+                <button type="button" class="stratum-btn" role="tab" aria-selected="false">
+                  <span class="stratum-code">05 AI</span>
+                  <span class="stratum-name">AI-assisted Engineering</span>
+                  <span class="stratum-stack">Analyse · Reviews · Tooling</span>
+                </button>
+              </div>
+
+              <div class="cut-surface" aria-hidden="true">
+                <span class="cut-surface-tag">Sichtbare Fassade · Normalbetrieb</span>
+                <p class="cut-surface-quote">Ein System, das einfach hält.</p>
+                <p class="cut-surface-foot">
+                  Nach außen wirkt stabiler Betrieb selbstverständlich. Erst der Schnitt zeigt die sauberen Daten, Pipelines und Schutzmechanismen darunter.
+                </p>
+              </div>
+
+              <div class="cut-blade" aria-hidden="true">
+                <span class="cut-handle">↔</span>
+              </div>
+            </div>
+
+            <label class="cut-slider-bar" for="cutRange">
+              <span>Unterbau</span>
+              <input id="cutRange" type="range" min="0" max="92" value="34" aria-label="Schnittposition zwischen Unterbau und ruhiger Oberfläche">
+              <span>Fassade</span>
+            </label>
+          </div>
+
+          <aside class="stratum-card" aria-live="polite">
+            <div>
+              <p class="stratum-card-kicker" id="stratumKicker">SCHICHT 01 // PLATTFORM</p>
+              <h3 id="stratumTitle">AWS Cloud &amp; Infrastructure</h3>
+              <p id="stratumDesc"></p>
+              <div class="stratum-pills" id="stratumPills"></div>
+            </div>
+            <div class="stratum-principle" id="stratumPrinciple"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RAUM 03: WERKBANK (3 CASES) ==================== -->
+    <section class="room" id="raum-3" aria-labelledby="r3-heading" aria-hidden="true">
+      <div class="room-inner">
+        <div class="room-kicker">
+          <span>RAUM 03 // WERKBANK</span>
+          <span>DREI ANONYMISIERTE PRAXISBEISPIELE</span>
+        </div>
+
+        <h2 class="display-h2" id="r3-heading">Drei Proben <em>echter Praxis</em></h2>
+
+        <div class="r3-grid">
+          <div class="case-rail" role="tablist" aria-label="Praxisprojekte">
+            <button type="button" class="case-plate" role="tab" aria-selected="true">
+              <span class="case-plate-num">01 · AUTOMATISIERUNG</span>
+              <span class="case-plate-title">Netzwerkautomatisierung mit Ansible</span>
+              <span class="case-plate-sub">Ansible · REST APIs · Strukturierte Inventare</span>
+            </button>
+            <button type="button" class="case-plate" role="tab" aria-selected="false">
+              <span class="case-plate-num">02 · DATENBASIS</span>
+              <span class="case-plate-title">Network Source of Truth mit i-doit</span>
+              <span class="case-plate-sub">i-doit · Objektbeziehungen · Pflegeprozesse</span>
+            </button>
+            <button type="button" class="case-plate" role="tab" aria-selected="false">
+              <span class="case-plate-num">03 · TESTUMGEBUNG</span>
+              <span class="case-plate-title">Virtuelles Netzwerk-Lab</span>
+              <span class="case-plate-sub">EVE-NG · GNS3 · Wiederholbare Szenarien</span>
+            </button>
+          </div>
+
+          <article class="case-exhibit" aria-live="polite">
+            <div class="case-canvas-stage">
+              <canvas id="caseCanvas" aria-hidden="true"></canvas>
+              <span class="case-canvas-tag" id="caseCanvasTag">TAFEL 01 // DETERMINISTISCHER ABLAUF</span>
+            </div>
+            <div class="case-copy">
+              <h3 id="caseTitle">Netzwerkautomatisierung mit Ansible</h3>
+              <p id="caseDesc"></p>
+              <div class="case-bullets">
+                <div class="case-bullet">
+                  <strong id="caseB1Title">Schwerpunkt</strong>
+                  <span id="caseB1Text"></span>
+                </div>
+                <div class="case-bullet">
+                  <strong id="caseB2Title">Technischer Rahmen</strong>
+                  <span id="caseB2Text"></span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RAUM 04: PROFIL & HÖHENLINIE ==================== -->
+    <section class="room" id="raum-4" aria-labelledby="r4-heading" aria-hidden="true">
+      <div class="room-inner">
+        <div class="room-kicker">
+          <span>RAUM 04 // HÖHENLINIE</span>
+          <span>VON DER ANWENDUNGSENTWICKLUNG ÜBER GRÜNDUNG ZU DEVOPS &amp; AUSBILDUNG</span>
+        </div>
+
+        <h2 class="display-h2" id="r4-heading">Gewachsenes <em>Profil</em> (2012–Heute)</h2>
+
+        <div class="elevation-grid" role="tablist" aria-label="Beruflicher Werdegang">
+          <button type="button" class="plinth" role="tab" aria-selected="false" style="--h:118px;">
+            <span class="plinth-year">2012–2015</span>
+            <div>
+              <div class="plinth-role">Ausbildung</div>
+              <div class="plinth-org">Anwendungsentw.</div>
+            </div>
+          </button>
+          <button type="button" class="plinth" role="tab" aria-selected="false" style="--h:142px;">
+            <span class="plinth-year">2015–2018</span>
+            <div>
+              <div class="plinth-role">Software Dev</div>
+              <div class="plinth-org">MyBOOM</div>
+            </div>
+          </button>
+          <button type="button" class="plinth" role="tab" aria-selected="false" style="--h:162px;">
+            <span class="plinth-year">2017–2019</span>
+            <div>
+              <div class="plinth-role">Gründer &amp; Dev</div>
+              <div class="plinth-org">MaxConvert</div>
+            </div>
+          </button>
+          <button type="button" class="plinth" role="tab" aria-selected="false" style="--h:150px;">
+            <span class="plinth-year">2018–2019</span>
+            <div>
+              <div class="plinth-role">Online Marketing</div>
+              <div class="plinth-org">Hammelsprung</div>
+            </div>
+          </button>
+          <button type="button" class="plinth" role="tab" aria-selected="false" style="--h:182px;">
+            <span class="plinth-year">2020–2022</span>
+            <div>
+              <div class="plinth-role">IT-Sysadmin</div>
+              <div class="plinth-org">Wunschgutschein</div>
+            </div>
+          </button>
+          <button type="button" class="plinth" role="tab" aria-selected="true" style="--h:224px;">
+            <span class="plinth-year">Seit 2022</span>
+            <div>
+              <div class="plinth-role">DevOps &amp; Ausbilder</div>
+              <div class="plinth-org">EOS Tech Solutions</div>
+            </div>
+          </button>
+          <button type="button" class="plinth" role="tab" aria-selected="false" style="--h:198px;">
+            <span class="plinth-year">Seit 2025</span>
+            <div>
+              <div class="plinth-role">Sanitätshelfer</div>
+              <div class="plinth-org">DRK Dortmund</div>
+            </div>
+          </button>
+        </div>
+
+        <article class="placard" aria-live="polite">
+          <div>
+            <p class="placard-period" id="placardPeriod">Seit 2022</p>
+            <div class="placard-org" id="placardOrg">EOS Technology Solutions GmbH · IHK-Ausbilder</div>
+          </div>
+          <div>
+            <h3 id="placardTitle">DevOps Engineer &amp; IHK-zertifizierter Ausbilder</h3>
+            <p id="placardDesc"></p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== RAUM 05: PRÄSENZ & KONTAKT ==================== -->
+    <section class="room" id="raum-5" aria-labelledby="r5-heading" aria-hidden="true">
+      <div class="room-inner">
+        <div class="room-kicker">
+          <span>RAUM 05 // PRÄSENZ &amp; KONTAKT</span>
+          <span>DER MENSCH HINTER DER TECHNIK · DORTMUND</span>
+        </div>
+
+        <div class="r5-grid">
+          <div>
+            <div class="spotlight-duo">
+              <figure class="spot-card">
+                <div class="spot-img">
+                  <img src="../assets/images/drk-engagement.jpg" alt="Tedd Schreiner im ehrenamtlichen Einsatz beim Deutschen Roten Kreuz in Dortmund." width="1200" height="1500">
+                </div>
+                <figcaption>DRK Dortmund · Sanitätshelfer</figcaption>
+              </figure>
+              <figure class="spot-card spot-card--portrait">
+                <div class="spot-img">
+                  <img src="../assets/images/profile.jpg" alt="Porträt von Tedd Schreiner vor dunklen Metalllamellen." width="1024" height="1024">
+                </div>
+                <figcaption>Tedd Schreiner · Direkt</figcaption>
+              </figure>
+            </div>
+
+            <div class="drk-box">
+              <strong>Ehrenamt seit Juni 2025 · Sanitätshelfer seit Dezember 2025</strong>
+              <p>
+                Beim Deutschen Roten Kreuz in Dortmund unterstütze ich Sanitätsdienste bei Fußballspielen, Festivals und Konzerten. Wenn viele Menschen zusammenkommen und Entscheidungen unter Zeitdruck fallen, zählen Teamarbeit, Ruhe und praktische Hilfe.
+              </p>
+            </div>
+          </div>
+
+          <div class="contact-panel">
+            <h2 class="display-h2" id="r5-heading">Ins <em>Gespräch</em> kommen</h2>
+            <p class="room-lead">
+              Für Engineering Leads, CTOs, Recruiter, DevOps-Kollegen und Kooperationspartner: Wenn Sie an sauberer Infrastruktur, Automatisierung oder Zusammenarbeit interessiert sind, schreiben Sie mir direkt.
+            </p>
+
+            <div class="contact-mail-row">
+              <a class="contact-mail-link" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+              <button type="button" class="btn-sand" id="copyEmailM2">Kopieren</button>
+            </div>
+
+            <div class="ex-links" aria-label="Öffentliche Profile">
+              <a class="ex-link-item" href="https://github.com/tschreiner" target="_blank" rel="noopener noreferrer">
+                <strong>GitHub</strong>
+                <span>github.com/tschreiner ↗</span>
+              </a>
+              <a class="ex-link-item" href="https://www.linkedin.com/in/teddschreiner/" target="_blank" rel="noopener noreferrer">
+                <strong>LinkedIn</strong>
+                <span>linkedin.com/in/teddschreiner ↗</span>
+              </a>
+              <a class="ex-link-item" href="https://www.xing.com/profile/Tedd_Schreiner" target="_blank" rel="noopener noreferrer">
+                <strong>Xing</strong>
+                <span>xing.com/profile/Tedd_Schreiner ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Exhibition Navigation Rail -->
+  <nav class="ex-rail" aria-label="Ausstellungsräume">
+    <div class="rail-nav">
+      <button type="button" class="rail-btn" aria-current="step">01 Fassade</button>
+      <button type="button" class="rail-btn">02 Schnitt</button>
+      <button type="button" class="rail-btn">03 Werkbank</button>
+      <button type="button" class="rail-btn">04 Profil</button>
+      <button type="button" class="rail-btn">05 Präsenz</button>
+    </div>
+    <div class="rail-arrows">
+      <button type="button" class="arrow-btn" id="prevRoomBtn" disabled aria-label="Vorheriger Raum">← Zurück</button>
+      <button type="button" class="arrow-btn" id="nextRoomBtn" aria-label="Nächster Raum">Weiter →</button>
+    </div>
+  </nav>
+
+  <script src="../assets/mockup-2.js" defer></script>
+</body>
+</html>

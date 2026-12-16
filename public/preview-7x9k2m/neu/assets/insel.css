@@ -1,0 +1,161 @@
+*{box-sizing:border-box}
+:root{--ink:#193543;--paper:#fff8da;--glow:#ffca4c;--shade:#dcb879;--edge:clamp(22px,2.85vw,74px);--size:clamp(43px,3.55vw,66px);--zoom:1;--sea:#7ddfe3;color:var(--ink);font:600 16px/1.35 "Trebuchet MS",Arial,sans-serif}
+body,h1,h2,h3,p,dd,dl{margin:0}
+body{background:var(--sea)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+svg{display:block;width:1.32em;aspect-ratio:1;fill:currentColor;shape-rendering:crispEdges}
+button,a{color:inherit;-webkit-tap-highlight-color:transparent}
+button{font:inherit;letter-spacing:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #142b3a;outline-offset:6px;box-shadow:0 0 0 6px white}
+canvas{display:block;image-rendering:pixelated}
+#water{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.screen{position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
+header,.controls{display:flex;align-items:flex-start;justify-content:space-between;position:absolute;left:var(--edge);right:var(--edge);z-index:3;pointer-events:none}
+header{top:clamp(20px,4.4svh,64px)}
+header>*,.controls>*{pointer-events:auto}
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;line-height:1;text-align:left}
+#wordmark{width:clamp(180px,min(18.5vw,32svh),364px);height:auto}
+.role{font:bold clamp(14px,1.3vw,26px)/1.2 "Courier New",monospace;letter-spacing:-.055em}
+.night .role{color:var(--paper)}
+.actions,.zoom,.route,.endpaper{display:flex;align-items:center;gap:clamp(12px,1.25vw,24px)}
+.key,.pin,dialog,.mobile-index{--d:3px;--cap:var(--paper);--rim:var(--shade);background-color:var(--cap);box-shadow:0 var(--d) var(--ink),0 calc(-1*var(--d)) var(--ink),var(--d) 0 var(--ink),calc(-1*var(--d)) 0 var(--ink),0 calc(2*var(--d)) var(--ink),inset 0 calc(-1*var(--d)) var(--rim),inset 0 var(--d) #fffdf288}
+.key,.pin,.places button,.addresses a,.titlebar,.dismiss{display:flex;align-items:center}
+.key{justify-content:center;gap:.67em;padding:0 1.05em 3px;height:var(--size);font:bold clamp(15px,1.18vw,22px)/1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.025em;border-radius:4px;transition:transform .12s}
+.key.icon{width:var(--size);padding:0 0 3px}
+.key.icon svg{width:44%}
+.key.walk,.key.postcard{--cap:var(--glow);--rim:#f2973b}
+@media(hover:hover){
+  .key:hover:not(:disabled){--cap:#fffdf1;--rim:#ffc551;transform:translateY(-3px)}
+  .key.walk:hover,.key.postcard:hover{--cap:#ffdf72;--rim:#e8873c}
+}
+.key:active:not(:disabled){transform:translateY(3px);--rim:transparent}
+.key:disabled{--cap:#d1dbc4;--rim:#9cb7a8;color:#687e79}
+main{width:100%;height:100svh}
+#map{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#world{width:min(99vw,154svh);aspect-ratio:5/3;position:absolute;top:50%;left:50%;transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,0px))) scale(var(--zoom));transform-origin:center}
+#world canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#map.enlarged{cursor:grab;touch-action:none}
+#map.dragging,#map.dragging *{cursor:grabbing!important}
+.spot,.sprite{position:absolute;left:calc(var(--x)*100%/600);top:calc(var(--y)*100%/360);width:calc(var(--w)*100%/600);height:calc(var(--h)*100%/360);transform:translateX(-50%);border-radius:8px}
+.pin{--d:2px;position:absolute;left:50%;transform-origin:center bottom;gap:.48em;justify-content:center;white-space:nowrap;padding:.42em .72em .48em .46em;font:bold clamp(14px,1.12vw,22px)/1.2 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.029em;border-radius:3px;width:max-content;transition:translate .18s ease,background-color .18s ease}
+.spot .pin{bottom:100%;transform:translate(-50%,-8px) scale(calc(1 / var(--zoom)))}
+.spot[data-place="5"] .pin{left:18%}
+.spot[data-place="4"] .pin{left:85%}
+.pin:after,.pin:before{content:"";position:absolute;top:100%;left:calc(50% - 8px);width:16px;height:11px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 36%,80% 36%,80% 63%,65% 63%,65% 90%,35% 90%,35% 63%,20% 63%,20% 36%,0 36%)}
+.pin:after{top:calc(100% - 3px);width:12px;left:calc(50% - 6px);height:10px;background:var(--rim)}
+.pin b,.places b{display:grid;place-items:center;flex:none;width:1.5em;height:1.5em;font:bold .87em/1 "Courier New",monospace;background:var(--ink);color:var(--paper);border-radius:2px}
+.spot:focus-visible{outline:none;box-shadow:none}
+.spot:focus-visible .pin,.spot.active .pin,.spot:hover .pin{--cap:var(--glow);--rim:#ed9233;translate:0 -4px}
+.spot:focus-visible .pin{outline:3px dashed var(--ink);outline-offset:6px}
+.sprite{--x:299;--y:144;--w:35;--h:51;border-radius:50%}
+.sprite:focus-visible,.sprite:hover{outline:2px dashed var(--ink);outline-offset:1px}
+.controls{bottom:clamp(24px,4.4svh,72px);align-items:flex-end}
+.route h2,.mobile-index{display:none}
+.zoom .key{--d:2px}
+dialog{padding:0;border:0;width:min(470px,calc(100vw - 42px));max-width:none;max-height:calc(100dvh - 2*var(--edge));margin:auto var(--edge) auto auto;border-radius:7px;overscroll-behavior:contain;color:var(--ink);scrollbar-width:thin;scrollbar-color:#776c57 var(--paper);--d:4px}
+dialog.on-left{margin:auto auto auto var(--edge)}
+dialog::backdrop{background:#09263852}
+body:has(dialog[open]){overflow:hidden}
+.titlebar{position:sticky;z-index:1;top:0;padding:12px 18px;gap:14px;background:var(--glow);border-bottom:3px solid var(--ink);font-weight:bold;font-size:17px}
+.titlebar form{margin-left:auto}
+.portrait{width:46px;background:#a0e3db;border:2px solid var(--ink);border-radius:3px;overflow:hidden}
+#face{width:100%;height:auto}
+.dismiss{width:39px;height:39px;justify-content:center;border:2px solid var(--ink);background:var(--paper);border-radius:4px;box-shadow:0 2px var(--ink)}
+.dismiss:hover{background:#ffe9b7}
+.content{padding:clamp(20px,2vw,42px)}
+.label{font:bold 14px/1.4 "Courier New",monospace;letter-spacing:-.023em;color:#78402e}
+.content h2,.route h2{font:900 clamp(31px,2.85vw,45px)/1.03 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.056em;text-wrap:balance}
+.content h2{margin:.28em 0 .45em}
+.content h3{margin-top:1.2em;font-size:20px;letter-spacing:-.025em}
+.content p:not(.label){font:normal 17px/1.5 "Trebuchet MS",Arial,sans-serif;margin-top:.85em}
+.content h3+p:not(.label){margin-top:.35em}
+.places,.addresses,dl{margin-top:1.3em}
+.places button,.addresses a{padding:.86em .12em;border-top:2px dotted #a7a588;border-radius:0;width:100%;text-decoration:none;font-size:17px;font-weight:bold;gap:.62em;text-align:left;letter-spacing:-.025em}
+.places button:hover,.addresses a:hover{background:#ffedaf}
+.places small,.addresses a svg{margin-left:auto}
+.places small{font-weight:500;color:#48534d;font-size:.81em}
+.places button svg,.addresses a svg{width:1.05em;height:1.05em}
+.endpaper{margin:27px 2px 6px;justify-content:space-between;gap:10px}
+.endpaper .key{font-size:16px;height:43px;--d:2px}
+.endpaper .key:only-child{width:100%}
+dl div{border-top:2px dotted #a7a588;padding-block:12px;display:grid;grid-template-columns:6.4em minmax(0,1fr);overflow-wrap:anywhere;font-size:16px;gap:8px}
+dt{font:600 15px/1.5 "Courier New",monospace;letter-spacing:-.06em}
+dd span{display:block;font-weight:400;font-size:15px}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes open{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+  dialog[open]{animation:open .18s ease-out}
+}
+@media(max-aspect-ratio:1/1),(max-width:760px){
+  :root{--edge:5.2vw;--size:clamp(37px,7vw,50px)}
+  .screen{padding:clamp(18px,3svh,46px) 0 max(25px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  main{height:auto;flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+  header,.controls{position:relative;inset:auto;margin-inline:var(--edge)}
+  header{align-items:flex-start;gap:8px}
+  .actions{gap:clamp(10px,2.8vw,20px)}
+  .key{--d:2px;font-size:15px}
+  .logo{gap:5px}
+  .role{font-size:clamp(13px,3.65vw,19px)}
+  #wordmark{width:clamp(141px,40.5vw,240px)}
+  #map{position:relative;height:min(75vw,57svh);min-height:270px;overflow:visible;margin-block:clamp(18px,3svh,48px) clamp(10px,2.8svh,44px)}
+  #world{width:min(103vw,94svh);top:49%}
+  .spot .pin{--d:2px;gap:0;padding:1px 3px 3px;font-size:17px;transform:translate(-50%,-4px)}
+  .spot .pin b{color:var(--ink);background:transparent;font-size:17px;width:1.32em;height:1.4em}
+  .spot .pin span{display:none}
+  .spot[data-place="5"] .pin{left:22%}
+  .spot[data-place="4"] .pin{left:80%}
+  .sprite{min-width:37px;min-height:42px}
+  .zoom,.index-button{display:none}
+  .controls{display:block;box-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 -2px var(--ink),0 5px var(--ink),inset 0 -3px var(--shade);padding:14px 5vw 8px;background:var(--paper);border-radius:6px}
+  .route{justify-content:space-between;margin-bottom:12px}
+  .route h2,.mobile-index{display:block}
+  .route h2{font-size:clamp(26px,6.8vw,35px)}
+  .route .key{height:34px;font-size:14px;gap:.5em}
+  .route .key svg{width:1em}
+  .mobile-index{border-radius:0;box-shadow:none}
+  .places{margin:0}
+  .places button{padding:.75em 0;font-size:clamp(15px,3.65vw,19px)}
+  .places b{font-size:.89em}
+  dialog,dialog.on-left{max-height:90dvh;margin:auto;width:min(510px,calc(100vw - 34px))}
+}
+@media(max-width:540px){
+  .actions .postcard{padding:0 0 3px;width:var(--size)}
+  .postcard span{display:none}
+  .actions .key svg{width:49%}
+}
+@media(max-width:390px){
+  :root{--edge:4.7vw;--size:35px}
+  #map{min-height:234px;margin-block:20px 10px}
+  #wordmark{width:41vw}
+  .places button{font-size:15px;padding-block:.72em;gap:.54em}
+  .places small{font-size:12px}
+  .controls{padding-inline:4vw}
+  .titlebar{font-size:16px;padding:9px 14px;gap:10px}
+  .endpaper .key{font-size:15px;padding-inline:.73em}
+  .content p:not(.label){font-size:16px}
+}
+@media(max-width:385px){
+  dl div{grid-template-columns:1fr;gap:4px}
+}
+@media(max-width:350px){
+  .places small{display:none}
+  .places button svg{margin-left:auto}
+  .role{font-size:12px}
+  .content{padding:17px}
+}
+@media(max-width:760px) and (orientation:landscape){
+  #map{height:54vw;margin-block:42px 12px}
+  #world{width:90vw}
+  .controls{max-width:560px;margin-inline:auto;width:88%}
+}
+@media(max-height:520px) and (min-width:761px){
+  #world{width:min(90vw,146svh)}
+  #wordmark{width:145px}
+  .spot .pin{font-size:12px}
+  .actions,.route,.zoom{gap:10px}
+  .actions .postcard{padding:0 0 3px;width:var(--size)}
+  .postcard span{display:none}
+  .postcard svg{width:48%}
+  :root{--size:36px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

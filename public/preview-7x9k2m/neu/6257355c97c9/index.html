@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="de" data-xray="off">
+<head>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tedd Schreiner — Die stille Schicht | DevOps Engineer</title>
+  <meta name="description" content="Tedd Schreiner — DevOps Engineer für AWS Cloud, Automation und AI-assisted Software Engineering. Systeme, die ruhig tragen.">
+  <link rel="stylesheet" href="../assets/mockup-1.css">
+</head>
+<body>
+  <a class="skip-link" href="#inhalt">Direkt zum Inhalt</a>
+
+  <!-- STICKY SWISS MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#these" aria-label="Tedd Schreiner Start">
+        <svg class="monogram" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" stroke="#141513" stroke-width="1.4" class="mono-accent"/>
+          <line x1="8" y1="10" x2="20" y2="10" stroke="#141513" stroke-width="1.6"/>
+          <line x1="14" y1="10" x2="14" y2="26" stroke="#141513" stroke-width="1.6"/>
+          <line x1="25" y1="7" x2="17" y2="29" stroke="#d62315" stroke-width="1.5"/>
+          <path d="M27.5 17.5C27.5 16 26.2 15.2 24.7 15.2C23.1 15.2 22 16.1 22 17.4C22 20.1 28 19.3 28 22.8C28 24.5 26.6 25.6 24.7 25.6C22.9 25.6 21.7 24.6 21.5 23.2" stroke="#141513" stroke-width="1.5"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Tedd Schreiner</span>
+          <span class="brand-sub">teddschreiner.de · Monografie</span>
+        </span>
+      </a>
+
+      <nav class="chapter-nav" aria-label="Kapitel">
+        <a href="#these" aria-current="true">01 These</a>
+        <a href="#doppelbelichtung">02 Haltung</a>
+        <a href="#werkstuecke">03 Praxis</a>
+        <a href="#verlauf">04 Verlauf</a>
+        <a href="#felder">05 Felder</a>
+        <a href="#kontakt">06 Gespräch</a>
+      </nav>
+
+      <button type="button" class="xray-toggle" data-xray-trigger aria-pressed="false" title="Infrastruktur-Schicht ein- oder ausblenden (Taste R)">
+        <span class="xray-dot" aria-hidden="true"></span>
+        <span id="xrayStateLabel">Röntgenblick</span>
+        <span class="xray-kbd" aria-hidden="true">R</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <!-- ==================== I. TITELBLATT / THESE ==================== -->
+    <section class="hero" id="these" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-kicker">
+              <span><strong>DevOps Engineer</strong></span>
+              <span>AWS Cloud · Automation · AI-assisted Software Engineering</span>
+            </p>
+
+            <h1 class="hero-title" id="hero-heading">
+              Wenn alles läuft,<br>
+              merkt niemand,<br>
+              <em>wer dafür gesorgt hat.</em>
+            </h1>
+
+            <div class="hero-lead-row">
+              <div>
+                <p class="hero-lead">
+                  Gute Infrastruktur ist kein Bühnenprogramm. Sie meldet sich nicht, sie drängt sich nicht auf – sie trägt. Ich arbeite an der Schnittstelle von Softwareentwicklung, Netzwerkdaten, Automatisierung und stabilem Betrieb: damit Systeme nachvollziehbar, wartbar und überprüfbar bleiben.
+                </p>
+
+                <div class="hero-actions">
+                  <button type="button" class="btn-primary" id="heroXrayBtn" data-xray-trigger aria-pressed="false">
+                    Unter die Oberfläche schauen
+                  </button>
+                  <a class="btn-ghost" href="#werkstuecke">Drei Werkstücke lesen ↓</a>
+                </div>
+
+                <aside class="xray-note" aria-label="Redaktionelle Infrastrukturanmerkung">
+                  <span class="xray-tag">[Röntgen-Ebene // Leitprinzip]</span>
+                  Komplexität verschwindet nicht – sie wird geordnet. Strukturierte Inventare, wiederholbare Abläufe und geprüfte Testumgebungen sorgen dafür, dass produktiver Betrieb nach außen unspektakulär bleibt.
+                </aside>
+              </div>
+            </div>
+          </div>
+
+          <figure class="hero-plate">
+            <div class="plate-frame">
+              <img src="../assets/images/tedd-schreiner-hero.jpg" alt="Tedd Schreiner im Abendlicht vor einer symmetrischen Steintreppe, mit ruhigem Blick nach vorn." width="1600" height="1600">
+              <div class="plate-xray-overlay" aria-hidden="true">
+                <svg viewBox="0 0 400 475" preserveAspectRatio="none">
+                  <line x1="0" y1="158" x2="400" y2="158" stroke="#d62315" stroke-width="0.9" stroke-dasharray="4 4"/>
+                  <line x1="0" y1="316" x2="400" y2="316" stroke="#d62315" stroke-width="0.9" stroke-dasharray="4 4"/>
+                  <line x1="200" y1="0" x2="200" y2="475" stroke="#d62315" stroke-width="0.9" stroke-dasharray="4 4"/>
+                  <rect x="18" y="18" width="364" height="439" fill="none" stroke="#d62315" stroke-width="1"/>
+                  <circle cx="200" cy="158" r="7" fill="none" stroke="#d62315" stroke-width="1.2"/>
+                </svg>
+                <span class="plate-callout c1">EOS Technology Solutions<br>DevOps · Seit 2022</span>
+                <span class="plate-callout c2">IHK-Ausbilder · Seit 2022<br>DRK Dortmund · Seit 2025</span>
+              </div>
+            </div>
+            <figcaption class="plate-caption">
+              <span>Abb. 01 — Tedd Schreiner</span>
+              <span>Software · Infrastruktur · Betrieb</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Live Ruhepuls Baseline -->
+      <div class="pulse-band" aria-label="Interaktive Betriebslinie">
+        <div class="pulse-inner">
+          <div class="pulse-label">Betriebslinie · <strong>Ruhezustand</strong></div>
+          <div class="pulse-canvas-wrap" title="Bewegen Sie den Zeiger oder klicken Sie auf die Linie, um einen Impuls zu dämpfen">
+            <canvas id="pulseCanvas" aria-hidden="true"></canvas>
+          </div>
+          <div class="pulse-hint">Impuls über die Linie setzen → System beruhigt sich</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== II. DOPPELBELICHTUNG: TECHNIK x DRK ==================== -->
+    <section class="section" id="doppelbelichtung" aria-labelledby="dual-heading">
+      <div class="container">
+        <div class="sec-meta">
+          <span><span class="sec-num">02</span> — Doppelbelichtung</span>
+          <span>Betriebsruhe &amp; Ehrenamt</span>
+        </div>
+
+        <div class="dual-header">
+          <h2 class="sec-heading" id="dual-heading">
+            Zwei Jacken,<br>
+            <em>dieselbe Disziplin.</em>
+          </h2>
+          <p class="sec-intro">
+            Manche Haltungen lassen sich nicht in ein Lebenslauf-Kästchen sperren. Was mich im technischen Betrieb antreibt, begleitet mich auch abseits des Bildschirms – beim ehrenamtlichen Sanitätsdienst in Dortmund.
+          </p>
+        </div>
+
+        <div class="lens-bar">
+          <div class="lens-tabs" role="group" aria-label="Blickwinkel wählen">
+            <button type="button" class="lens-btn" data-lens="both" aria-pressed="true">Im Gleichgewicht</button>
+            <button type="button" class="lens-btn" data-lens="tech" aria-pressed="false">Im Systembetrieb</button>
+            <button type="button" class="lens-btn" data-lens="drk" aria-pressed="false">Beim DRK Dortmund</button>
+          </div>
+          <span class="brand-sub">Regler ziehen oder Perspektive wählen</span>
+        </div>
+
+        <div class="dual-stage">
+          <div>
+            <div class="compare-box" id="compareBox" style="--split: 50%;">
+              <div class="compare-layer compare-layer--tech">
+                <img src="../assets/images/profile.jpg" alt="Direktes Porträt von Tedd Schreiner vor horizontalen Metalllamellen." width="1024" height="1024">
+                <span class="compare-badge left">Abb. 02A — Betrieb &amp; Architektur</span>
+              </div>
+              <div class="compare-layer compare-layer--drk">
+                <img src="../assets/images/drk-engagement.jpg" alt="Tedd Schreiner in signalroter Einsatzjacke des Deutschen Roten Kreuzes vor einem Einsatzfahrzeug in Dortmund." width="1200" height="1500">
+                <span class="compare-badge right">Abb. 02B — DRK Dortmund · Sanitätshelfer</span>
+              </div>
+              <div class="compare-divider" aria-hidden="true">
+                <span class="compare-knob">↔</span>
+              </div>
+            </div>
+
+            <label class="compare-range-wrap" for="compareRange">
+              <span>Technik</span>
+              <input id="compareRange" class="compare-range" type="range" min="4" max="96" value="50" aria-label="Bildschnitt zwischen Technik-Porträt und DRK-Einsatzfoto">
+              <span>DRK</span>
+            </label>
+
+            <aside class="xray-note">
+              <span class="xray-tag">[Röntgen-Ebene // Parallele]</span>
+              Beide Welten verzeihen keinen Aktionismus. Wer im Vorfeld sauber dokumentiert, Material und Daten prüft und Abläufe trainiert, bleibt handlungsfähig, wenn der Zeitdruck steigt.
+            </aside>
+          </div>
+
+          <div class="dual-essays">
+            <article class="essay-block" data-side="tech">
+              <div class="essay-eyebrow">Perspektive A · Technik als Werkzeug</div>
+              <h3>Komplexität beherrschbar halten</h3>
+              <p>
+                Mich interessieren Systeme, in denen verlässliche Daten, klare Abläufe und stabiler Betrieb zusammenkommen. Wiederkehrende Arbeit automatisiere ich nicht aus Spieltrieb, sondern damit Fehlerquellen schrumpfen und jedes Systemverhalten nachvollziehbar, wartbar und überprüfbar bleibt.
+              </p>
+            </article>
+
+            <article class="essay-block" data-side="drk">
+              <div class="essay-eyebrow">Perspektive B · Deutsches Rotes Kreuz Dortmund</div>
+              <h3>Ruhe bewahren, wenn es laut wird</h3>
+              <p>
+                Seit Juni 2025 engagiere ich mich ehrenamtlich beim Deutschen Roten Kreuz in Dortmund, seit Dezember 2025 als Sanitätshelfer. Bei Fußballspielen, Festivals und Konzerten geht es um Teamarbeit, klare Absprachen, ruhige Entscheidungen und praktische Hilfe unter Zeitdruck.
+              </p>
+            </article>
+
+            <div class="shared-principles">
+              <div class="principle-chip">
+                <strong>Vorbereitung</strong>
+                <span>Prüfen, bevor es zählt – im Labor wie vor dem Dienst.</span>
+              </div>
+              <div class="principle-chip">
+                <strong>Klarheit</strong>
+                <span>Eindeutige Daten und kurze, verlässliche Übergaben.</span>
+              </div>
+              <div class="principle-chip">
+                <strong>Verantwortung</strong>
+                <span>Ruhe im Team statt Hektik am Symptom.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== III. DREI WERKSTÜCKE ==================== -->
+    <section class="section dossier-section" id="werkstuecke" aria-labelledby="dossier-heading">
+      <div class="container">
+        <div class="sec-meta">
+          <span><span class="sec-num">03</span> — Praxis-Dossiers</span>
+          <span>Drei anonymisierte Werkstücke</span>
+        </div>
+
+        <div class="dual-header">
+          <h2 class="sec-heading" id="dossier-heading">
+            Wie Ordnung<br>
+            <em>konkret entsteht.</em>
+          </h2>
+          <p class="sec-intro">
+            Keine konstruierten Referenzfolien und keine internen Netzpläne – sondern drei reale, anonymisierte Aufgabenstellungen aus der Praxis: Automatisierung, Datenbasis und sicheres Testen.
+          </p>
+        </div>
+
+        <div class="dossier-tabs" role="tablist" aria-label="Praxisprojekte">
+          <button type="button" class="dossier-tab" role="tab" id="tab-0" aria-selected="true" aria-controls="panel-0" tabindex="0">
+            <span class="dossier-tab-num">DOSSIER 01</span>
+            <span class="dossier-tab-title">Netzwerkautomatisierung mit Ansible</span>
+            <span class="dossier-tab-sub">Ansible · REST-Schnittstellen · Inventardaten</span>
+          </button>
+          <button type="button" class="dossier-tab" role="tab" id="tab-1" aria-selected="false" aria-controls="panel-1" tabindex="-1">
+            <span class="dossier-tab-num">DOSSIER 02</span>
+            <span class="dossier-tab-title">Network Source of Truth mit i&#8209;doit</span>
+            <span class="dossier-tab-sub">i-doit · Datenqualität · Objektbeziehungen</span>
+          </button>
+          <button type="button" class="dossier-tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">
+            <span class="dossier-tab-num">DOSSIER 03</span>
+            <span class="dossier-tab-title">Virtuelles Netzwerk-Lab</span>
+            <span class="dossier-tab-sub">EVE-NG · GNS3 · Wiederholbare Tests</span>
+          </button>
+        </div>
+
+        <div class="dossier-sheet">
+          <!-- Dossier 1 -->
+          <article class="dossier-panel" id="panel-0" role="tabpanel" aria-labelledby="tab-0">
+            <div class="dossier-grid">
+              <div>
+                <p class="dossier-kicker">Werkstück 01 · Reproduzierbare Änderungen</p>
+                <h3 class="dossier-title">Netzwerkautomatisierung mit Ansible</h3>
+                <p class="dossier-summary">
+                  Wiederkehrende Netzwerkänderungen und Abfragen wurden über Ansible, REST-Schnittstellen und strukturierte Inventardaten standardisiert – weg von manuellen Einzelschritten, hin zu verlässlichen und nachvollziehbaren Abläufen.
+                </p>
+
+                <div class="dossier-columns">
+                  <div class="dossier-col">
+                    <h4>Worauf es ankam</h4>
+                    <p>
+                      Produktive Netzwerke dulden keine unklaren Nebeneffekte. Jeder Schritt musste vorhersehbar bleiben, auf sauberen Bestandsdaten aufsetzen und sich sauber protokollieren lassen.
+                    </p>
+                  </div>
+                  <div class="dossier-col">
+                    <h4>Wirkung im Betrieb</h4>
+                    <p>
+                      Standardisierte Abfragen und Änderungen entlasten den Alltag, reduzieren Flüchtigkeitsfehler und schaffen einen verantwortungsvollen, prüfbaren Umgang mit gewachsener Infrastruktur.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="tag-row">
+                  <span class="mono-tag">Ansible</span>
+                  <span class="mono-tag">REST APIs</span>
+                  <span class="mono-tag">Strukturierte Inventare</span>
+                  <span class="mono-tag">Nachvollziehbare Changes</span>
+                </div>
+
+                <aside class="xray-note">
+                  <span class="xray-tag">[Röntgen-Ebene // Kette]</span>
+                  Inventardaten → Deklarativer Ablauf (Ansible) → Kontrollierte API-/Geräteabfrage → Einheitlicher, nachvollziehbarer Zustand ohne Handarbeit pro Gerät.
+                </aside>
+              </div>
+
+              <div class="schematic-plate">
+                <svg viewBox="0 0 460 300" fill="none" role="img" aria-label="Abstraktes Prinzipschema: Strukturierte Inventardaten speisen einen standardisierten Ansible- und REST-Ablauf für reproduzierbare Netzwerkänderungen.">
+                  <rect x="14" y="14" width="432" height="272" stroke="#141513" stroke-opacity="0.2"/>
+                  <!-- Stage 1 -->
+                  <rect x="34" y="96" width="110" height="104" fill="#f8f5ee" stroke="#141513" stroke-width="1.4"/>
+                  <text x="48" y="122" font-family="IBM Plex Mono, monospace" font-size="10" fill="#b21b0f">01 INVENTAR</text>
+                  <line x1="48" y1="136" x2="128" y2="136" stroke="#141513" stroke-opacity="0.25"/>
+                  <text x="48" y="156" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#141513">Strukturierte</text>
+                  <text x="48" y="174" font-family="Plus Jakarta Sans, sans-serif" font-size="12" fill="#141513">Datenbasis</text>
+                  <!-- Arrow 1 -->
+                  <line x1="144" y1="148" x2="180" y2="148" class="x-accent" stroke-width="1.6"/>
+                  <polyline points="174,142 181,148 174,154" class="x-accent" stroke-width="1.6"/>
+                  <!-- Stage 2 -->
+                  <rect x="182" y="72" width="116" height="152" fill="#141513"/>
+                  <text x="196" y="102" font-family="IBM Plex Mono, monospace" font-size="10" fill="#ff8e83">02 ABLAUF</text>
+                  <text x="196" y="132" font-family="Instrument Serif, serif" font-size="24" fill="#f3efe6">Ansible</text>
+                  <text x="196" y="156" font-family="IBM Plex Mono, monospace" font-size="10" fill="#f3efe6">+ REST APIs</text>
+                  <line x1="196" y1="172" x2="282" y2="172" stroke="#f3efe6" stroke-opacity="0.28"/>
+                  <text x="196" y="192" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#f3efe6" fill-opacity="0.78">standardisiert</text>
+                  <text x="196" y="206" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#f3efe6" fill-opacity="0.78">reproduzierbar</text>
+                  <!-- Arrow 2 -->
+                  <line x1="298" y1="148" x2="332" y2="148" class="x-accent" stroke-width="1.6"/>
+                  <polyline points="326,142 333,148 326,154" class="x-accent" stroke-width="1.6"/>
+                  <!-- Stage 3 -->
+                  <rect x="334" y="64" width="94" height="48" fill="#f8f5ee" stroke="#141513" stroke-width="1.2"/>
+                  <text x="346" y="92" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">ABFRAGE</text>
+                  <rect x="334" y="124" width="94" height="48" fill="#f8f5ee" stroke="#141513" stroke-width="1.2"/>
+                  <text x="346" y="152" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">ÄNDERUNG</text>
+                  <rect x="334" y="184" width="94" height="48" fill="#f8f5ee" stroke="#141513" stroke-width="1.2"/>
+                  <text x="346" y="212" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">NACHWEIS</text>
+                  <!-- Feedback loop -->
+                  <path d="M381 232 L381 262 L89 262 L89 202" class="x-accent" stroke-width="1.2" stroke-dasharray="4 4"/>
+                  <text x="172" y="255" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#666962">RÜCKMELDUNG &amp; PRÜFUNG</text>
+                </svg>
+                <div class="schematic-caption">
+                  <span>Prinzipschema 01</span>
+                  <span>Anonymisiertes Praxisbeispiel</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dossier 2 -->
+          <article class="dossier-panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" hidden>
+            <div class="dossier-grid">
+              <div>
+                <p class="dossier-kicker">Werkstück 02 · Verlässliche Datenbasis</p>
+                <h3 class="dossier-title">Network Source of Truth mit i&#8209;doit</h3>
+                <p class="dossier-summary">
+                  Aufbau und Strukturierung einer verlässlichen Datenbasis für Netzwerkbetrieb, Dokumentation und Automatisierung – damit jede Entscheidung auf belastbaren Fakten statt auf verstreuten Tabellen ruht.
+                </p>
+
+                <div class="dossier-columns">
+                  <div class="dossier-col">
+                    <h4>Struktur statt Sammelbecken</h4>
+                    <p>
+                      Entscheidend war nicht allein das Werkzeug, sondern das Modell dahinter: saubere Datenqualität, explizite Beziehungen zwischen technischen Objekten und eindeutig benannte Verantwortlichkeiten.
+                    </p>
+                  </div>
+                  <div class="dossier-col">
+                    <h4>Pflege, die langfristig trägt</h4>
+                    <p>
+                      Eine Dokumentation ist nur so gut wie ihr Alltag. Deshalb standen tragfähige Pflegeprozesse im Zentrum – so bleibt die Quelle der Wahrheit auch Monate später verlässlich für Mensch und Skript.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="tag-row">
+                  <span class="mono-tag">i-doit</span>
+                  <span class="mono-tag">Datenmodellierung</span>
+                  <span class="mono-tag">Objektbeziehungen</span>
+                  <span class="mono-tag">Pflegeprozesse</span>
+                </div>
+
+                <aside class="xray-note">
+                  <span class="xray-tag">[Röntgen-Ebene // Fundament]</span>
+                  Ohne gepflegte Source of Truth automatisiert man nur alte Unschärfen schneller. Gute Datenqualität ist die eigentliche Voraussetzung für stabile Automatisierung.
+                </aside>
+              </div>
+
+              <div class="schematic-plate">
+                <svg viewBox="0 0 460 300" fill="none" role="img" aria-label="Abstraktes Prinzipschema: i-doit als zentrale Datenquelle verbindet Objekte, Beziehungen und Verantwortlichkeiten für Dokumentation, Betrieb und Automatisierung.">
+                  <rect x="14" y="14" width="432" height="272" stroke="#141513" stroke-opacity="0.2"/>
+                  <!-- Center Core -->
+                  <circle cx="230" cy="150" r="64" fill="#141513"/>
+                  <text x="230" y="142" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#ff8e83">SOURCE OF TRUTH</text>
+                  <text x="230" y="168" text-anchor="middle" font-family="Instrument Serif, serif" font-size="26" fill="#f3efe6">i-doit</text>
+                  <!-- Outer Orbit Nodes -->
+                  <line x1="166" y1="126" x2="108" y2="86" class="x-accent" stroke-width="1.4"/>
+                  <line x1="166" y1="174" x2="108" y2="214" class="x-accent" stroke-width="1.4"/>
+                  <line x1="294" y1="126" x2="352" y2="86" class="x-accent" stroke-width="1.4"/>
+                  <line x1="294" y1="174" x2="352" y2="214" class="x-accent" stroke-width="1.4"/>
+
+                  <rect x="34" y="54" width="108" height="44" fill="#f8f5ee" stroke="#141513" stroke-width="1.3"/>
+                  <text x="88" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">OBJEKTE</text>
+
+                  <rect x="34" y="202" width="108" height="44" fill="#f8f5ee" stroke="#141513" stroke-width="1.3"/>
+                  <text x="88" y="228" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">RELATIONEN</text>
+
+                  <rect x="318" y="54" width="108" height="44" fill="#f8f5ee" stroke="#141513" stroke-width="1.3"/>
+                  <text x="372" y="80" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">BETRIEB</text>
+
+                  <rect x="318" y="202" width="108" height="44" fill="#f8f5ee" stroke="#141513" stroke-width="1.3"/>
+                  <text x="372" y="228" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">AUTOMATION</text>
+
+                  <text x="230" y="264" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#666962">DATENQUALITÄT · VERANTWORTLICHKEITEN · PFLEGEPROZESSE</text>
+                </svg>
+                <div class="schematic-caption">
+                  <span>Prinzipschema 02</span>
+                  <span>Anonymisiertes Praxisbeispiel</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dossier 3 -->
+          <article class="dossier-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+            <div class="dossier-grid">
+              <div>
+                <p class="dossier-kicker">Werkstück 03 · Kontrollierte Prüfung</p>
+                <h3 class="dossier-title">Virtuelles Netzwerk-Lab</h3>
+                <p class="dossier-summary">
+                  Aufbau einer virtuellen Testumgebung mit EVE-NG und GNS3, in der technische Annahmen, Netzwerkszenarien und Automatisierungsabläufe sicher untersucht, dokumentiert und beliebig wiederholt werden können.
+                </p>
+
+                <div class="dossier-columns">
+                  <div class="dossier-col">
+                    <h4>Erst prüfen, dann ausrollen</h4>
+                    <p>
+                      Wer Änderungen erst in einer realistischen Laborumgebung durchspielt, erkennt Kanten und Nebenwirkungen, bevor produktive Systeme überhaupt berührt werden.
+                    </p>
+                  </div>
+                  <div class="dossier-col">
+                    <h4>Wiederholbares Wissen</h4>
+                    <p>
+                      Szenarien lassen sich gezielt zurücksetzen, dokumentieren und schrittweise verfeinern – sowohl für neue Automatisierungen als auch für gemeinsames Lernen im Team.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="tag-row">
+                  <span class="mono-tag">EVE-NG</span>
+                  <span class="mono-tag">GNS3</span>
+                  <span class="mono-tag">Test-Szenarien</span>
+                  <span class="mono-tag">Dokumentation</span>
+                </div>
+
+                <aside class="xray-note">
+                  <span class="xray-tag">[Röntgen-Ebene // Sicherheit]</span>
+                  Das virtuelle Lab ist das Äquivalent zur ruhigen Übung vor dem Ernstfall: Hypothesen werden gefahrlos überprüft, bis der Ablauf sitzt.
+                </aside>
+              </div>
+
+              <div class="schematic-plate">
+                <svg viewBox="0 0 460 300" fill="none" role="img" aria-label="Abstraktes Prinzipschema: Isolierte Testumgebung mit EVE-NG und GNS3 in einem wiederholbaren Zyklus aus Annahme, Prüfung und Dokumentation.">
+                  <rect x="14" y="14" width="432" height="272" stroke="#141513" stroke-opacity="0.2"/>
+                  <!-- Sandbox enclosure -->
+                  <rect x="38" y="42" width="384" height="214" stroke="#141513" stroke-width="1.3" stroke-dasharray="6 4"/>
+                  <text x="52" y="64" font-family="IBM Plex Mono, monospace" font-size="10" fill="#b21b0f">ISOLIERTE TESTUMGEBUNG // EVE-NG &amp; GNS3</text>
+
+                  <rect x="60" y="92" width="102" height="62" fill="#f8f5ee" stroke="#141513" stroke-width="1.3"/>
+                  <text x="111" y="119" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">01 ANNAHME</text>
+                  <text x="111" y="137" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#666962">Szenario bauen</text>
+
+                  <line x1="162" y1="123" x2="188" y2="123" class="x-accent" stroke-width="1.5"/>
+
+                  <rect x="188" y="92" width="102" height="62" fill="#141513"/>
+                  <text x="239" y="119" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#ff8e83">02 PRÜFUNG</text>
+                  <text x="239" y="137" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#f3efe6">Ablauf testen</text>
+
+                  <line x1="290" y1="123" x2="316" y2="123" class="x-accent" stroke-width="1.5"/>
+
+                  <rect x="316" y="92" width="84" height="62" fill="#f8f5ee" stroke="#141513" stroke-width="1.3"/>
+                  <text x="358" y="119" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#141513">03 BELEG</text>
+                  <text x="358" y="137" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#666962">Festhalten</text>
+
+                  <!-- Repeat loop -->
+                  <path d="M358 154 L358 214 L111 214 L111 156" class="x-accent" stroke-width="1.5"/>
+                  <polyline points="105,164 111,156 117,164" class="x-accent" stroke-width="1.5"/>
+                  <text x="235" y="234" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#666962">KONTROLLIERT WIEDERHOLEN · OHNE PRODUKTIONSRISIKO</text>
+                </svg>
+                <div class="schematic-caption">
+                  <span>Prinzipschema 03</span>
+                  <span>Anonymisiertes Praxisbeispiel</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== IV. DER UMWEG ALS VORTEIL (WERDEGANG) ==================== -->
+    <section class="section" id="verlauf" aria-labelledby="career-heading">
+      <div class="container">
+        <div class="sec-meta">
+          <span><span class="sec-num">04</span> — Biografische Partitur</span>
+          <span>2012 bis heute</span>
+        </div>
+
+        <div class="dual-header">
+          <h2 class="sec-heading" id="career-heading">
+            Kein schmaler Tunnel,<br>
+            <em>sondern Weitwinkel.</em>
+          </h2>
+          <p class="sec-intro">
+            Mein Weg verbindet Anwendungsentwicklung, eigene Gründung, Marketing, Systemadministration, DevOps und IHK-Ausbildung. Jede Station hat eine Perspektive hinterlassen, die heute im Alltag mitarbeitet.
+          </p>
+        </div>
+
+        <div class="career-controls">
+          <span class="brand-sub">Station wählen für Einordnung · oder Gesamtübersicht öffnen</span>
+          <button type="button" class="btn-ghost" id="toggleAllCareer" aria-expanded="false" aria-controls="careerAllWrap">
+            Alle Stationen als Übersicht
+          </button>
+        </div>
+
+        <div id="scoreSingleWrap">
+          <div class="score-rail" role="tablist" aria-label="Stationen im Werdegang">
+            <button type="button" class="score-step" role="tab" aria-selected="false">
+              <span class="score-year">2012–2015</span>
+              <span class="score-label">Ausbildung</span>
+              <span class="score-org">Anwendungsentwicklung</span>
+            </button>
+            <button type="button" class="score-step" role="tab" aria-selected="false">
+              <span class="score-year">2015–2018</span>
+              <span class="score-label">Software Dev</span>
+              <span class="score-org">MyBOOM</span>
+            </button>
+            <button type="button" class="score-step" role="tab" aria-selected="false">
+              <span class="score-year">2017–2019</span>
+              <span class="score-label">Gründer &amp; Dev</span>
+              <span class="score-org">MaxConvert</span>
+            </button>
+            <button type="button" class="score-step" role="tab" aria-selected="false">
+              <span class="score-year">2018–2019</span>
+              <span class="score-label">Online Marketing</span>
+              <span class="score-org">Hammelsprung</span>
+            </button>
+            <button type="button" class="score-step" role="tab" aria-selected="false">
+              <span class="score-year">2020–2022</span>
+              <span class="score-label">IT-Sysadmin</span>
+              <span class="score-org">Wunschgutschein</span>
+            </button>
+            <button type="button" class="score-step" role="tab" aria-selected="true">
+              <span class="score-year">Seit 2022</span>
+              <span class="score-label">DevOps &amp; Ausbilder</span>
+              <span class="score-org">EOS Technology Solutions</span>
+            </button>
+            <button type="button" class="score-step" role="tab" aria-selected="false">
+              <span class="score-year">Seit 2025</span>
+              <span class="score-label">DRK Dortmund</span>
+              <span class="score-org">Sanitätshelfer</span>
+            </button>
+          </div>
+
+          <div class="score-detail" aria-live="polite">
+            <div>
+              <p class="score-detail-period" id="scorePeriod">Seit 2022</p>
+              <div class="score-detail-meta" id="scoreMeta">Synthese · EOS Technology Solutions GmbH</div>
+            </div>
+            <div class="score-detail-body">
+              <h3 id="scoreTitle">DevOps Engineer &amp; IHK-zertifizierter Ausbilder</h3>
+              <p id="scoreBody"></p>
+              <div class="score-lesson" id="scoreLesson"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="career-all" id="careerAllWrap" hidden>
+          <div class="career-all-row">
+            <span class="career-all-year">Seit 2022</span>
+            <div><span class="career-all-role">DevOps Engineer &amp; IHK-Ausbilder</span><span class="career-all-org">EOS Technology Solutions GmbH · Fachinformatiker Systemintegration</span></div>
+            <p class="career-all-note">AWS Cloud, Automatisierung, CI/CD, Netzwerkdaten, AI-assisted Engineering sowie Ausbildung künftiger Systemintegratoren.</p>
+          </div>
+          <div class="career-all-row">
+            <span class="career-all-year">Seit 2025</span>
+            <div><span class="career-all-role">Ehrenamt &amp; Sanitätshelfer</span><span class="career-all-org">Deutsches Rotes Kreuz Dortmund (Juni / Dez. 2025)</span></div>
+            <p class="career-all-note">Sanitätsdienste bei Fußballspielen, Festivals und Konzerten – Teamarbeit und ruhige Hilfe unter Zeitdruck.</p>
+          </div>
+          <div class="career-all-row">
+            <span class="career-all-year">2020–2022</span>
+            <div><span class="career-all-role">IT-Systemadministrator</span><span class="career-all-org">Wunschgutschein</span></div>
+            <p class="career-all-note">Operativer Betrieb, Systemstabilität und pragmatische Strukturierung im täglichen IT-Alltag.</p>
+          </div>
+          <div class="career-all-row">
+            <span class="career-all-year">2018–2019</span>
+            <div><span class="career-all-role">Head of Online Marketing</span><span class="career-all-org">Hammelsprung</span></div>
+            <p class="career-all-note">Geschäftliche Wirkung, Kommunikation und Priorisierung jenseits der reinen Systemperspektive.</p>
+          </div>
+          <div class="career-all-row">
+            <span class="career-all-year">2017–2019</span>
+            <div><span class="career-all-role">Gründer &amp; Softwareentwickler</span><span class="career-all-org">MaxConvert</span></div>
+            <p class="career-all-note">Unternehmerisches Denken und direkte Verantwortung von der Idee bis zum laufenden Produkt.</p>
+          </div>
+          <div class="career-all-row">
+            <span class="career-all-year">2015–2018</span>
+            <div><span class="career-all-role">Software Developer</span><span class="career-all-org">MyBOOM</span></div>
+            <p class="career-all-note">Produktive Softwareentwicklung und Zusammenarbeit in laufenden Anwendungen.</p>
+          </div>
+          <div class="career-all-row">
+            <span class="career-all-year">2012–2015</span>
+            <div><span class="career-all-role">Ausbildung Fachinformatiker</span><span class="career-all-org">Fachrichtung Anwendungsentwicklung</span></div>
+            <p class="career-all-note">Handwerkliches Fundament in Programmierung, Datenstrukturen und sauberer Problemanalyse.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== V. FÜNF ARBEITSFELDER (REGISTER) ==================== -->
+    <section class="section" id="felder" aria-labelledby="fields-heading">
+      <div class="container">
+        <div class="sec-meta">
+          <span><span class="sec-num">05</span> — Register der Arbeitsfelder</span>
+          <span>Werkzeuge im Kontext</span>
+        </div>
+
+        <div class="dual-header">
+          <h2 class="sec-heading" id="fields-heading">
+            Keine Logo-Wand,<br>
+            <em>sondern Handwerk.</em>
+          </h2>
+          <p class="sec-intro">
+            Werkzeuge wechseln – die Fragen dahinter bleiben: Ist der Zustand nachvollziehbar? Lässt sich der Ablauf wiederholen? Und versteht das Team morgen noch, was heute gebaut wurde?
+          </p>
+        </div>
+
+        <div class="index-list">
+          <div class="index-item">
+            <button type="button" class="index-trigger" aria-expanded="true" aria-controls="field-1">
+              <span class="index-num">01</span>
+              <span class="index-name">AWS Cloud &amp; Infrastructure</span>
+              <span class="index-tools">AWS · Linux · Docker · Kubernetes</span>
+              <span class="index-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="index-body" id="field-1">
+              <p>Aufbau und Betrieb von Cloud-Infrastruktur und Plattformen mit Fokus auf stabilen, reproduzierbaren technischen Betrieb statt schwer durchschaubarer Einzellösungen.</p>
+              <div class="index-principle">LEITFRAGE: Lässt sich diese Umgebung morgen aus sauberer Definition erneut aufbauen?</div>
+            </div>
+          </div>
+
+          <div class="index-item">
+            <button type="button" class="index-trigger" aria-expanded="false" aria-controls="field-2">
+              <span class="index-num">02</span>
+              <span class="index-name">CI/CD &amp; Deployment Automation</span>
+              <span class="index-tools">GitHub Actions · GitLab CI · Jenkins</span>
+              <span class="index-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="index-body" id="field-2" hidden>
+              <p>Automatisierte Build-, Test- und Release-Prozesse, damit Auslieferungen unspektakulär, nachvollziehbar und verlässlich ablaufen – unabhängig von Tagesform oder Einzelwissen.</p>
+              <div class="index-principle">LEITFRAGE: Ist jeder Schritt zwischen Commit und Release sichtbar und wiederholbar?</div>
+            </div>
+          </div>
+
+          <div class="index-item">
+            <button type="button" class="index-trigger" aria-expanded="false" aria-controls="field-3">
+              <span class="index-num">03</span>
+              <span class="index-name">Automation &amp; ITSM</span>
+              <span class="index-tools">Ansible · Python · PowerShell · REST APIs · Jira Service Management</span>
+              <span class="index-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="index-body" id="field-3" hidden>
+              <p>Automatisierung technischer und betrieblicher Prozesse an den Stellen, an denen manuelle Routinen Zeit binden und Fehler riskieren – inklusive sauberer Anbindung an Service-Prozesse.</p>
+              <div class="index-principle">LEITFRAGE: Welche wiederkehrende Routine gewinnt durch Automatisierung echte Klarheit?</div>
+            </div>
+          </div>
+
+          <div class="index-item">
+            <button type="button" class="index-trigger" aria-expanded="false" aria-controls="field-4">
+              <span class="index-num">04</span>
+              <span class="index-name">Network Automation &amp; Source of Truth</span>
+              <span class="index-tools">i-doit · NetBox · Datenmodellierung</span>
+              <span class="index-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="index-body" id="field-4" hidden>
+              <p>Strukturierte Netzwerkdaten, klare Datenmodelle und reproduzierbare Änderungen an Netzwerkgeräten – gespeist aus einer gepflegten Quelle statt aus isolierten Dokumenten.</p>
+              <div class="index-principle">LEITFRAGE: Stimmen Datenmodell, Dokumentation und gelebte Realität im Netz überein?</div>
+            </div>
+          </div>
+
+          <div class="index-item">
+            <button type="button" class="index-trigger" aria-expanded="false" aria-controls="field-5">
+              <span class="index-num">05</span>
+              <span class="index-name">AI-assisted Software Engineering</span>
+              <span class="index-tools">KI-gestützte Workflows · Code Reviews · Technische Analyse · Developer Tooling</span>
+              <span class="index-plus" aria-hidden="true">+</span>
+            </button>
+            <div class="index-body" id="field-5" hidden>
+              <p>Pragmatischer Einsatz von KI-Werkzeugen in Engineering-Workflows – für technische Analysen, strukturierte Code Reviews und eigenes Developer Tooling, immer überprüfbar und unter menschlicher Verantwortung.</p>
+              <div class="index-principle">LEITFRAGE: Schärft das Werkzeug unser Urteil – oder verdeckt es Verständnis?</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="xray-note">
+          <span class="xray-tag">[Röntgen-Ebene // Zusammenspiel]</span>
+          Alle fünf Felder greifen ineinander: Daten aus i-doit/NetBox speisen Ansible &amp; Python, laufen durch CI/CD-Pipelines auf AWS/Kubernetes und werden mit KI-gestützter Analyse gezielt geprüft.
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VI. GESPRÄCH & KOLOPHON ==================== -->
+    <section class="contact-section" id="kontakt" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="sec-meta">
+          <span><span class="sec-num">06</span> — Gespräch</span>
+          <span>Direkter Kontakt</span>
+        </div>
+
+        <div class="contact-grid">
+          <div>
+            <h2 class="contact-heading" id="contact-heading">
+              Lassen Sie uns<br>
+              <em>konkret sprechen.</em>
+            </h2>
+            <p class="contact-lead">
+              Ob fachlicher Austausch unter DevOps- und Infrastruktur-Kollegen, Fragen zu Cloud, Automatisierung und modernen Engineering-Workflows oder ein Kennenlernen für mögliche Zusammenarbeit – ich freue mich über eine direkte Nachricht.
+            </p>
+
+            <div class="email-plate">
+              <a class="email-link" href="mailto:info@teddschreiner.de">info@teddschreiner.de</a>
+              <button type="button" class="copy-btn" id="copyEmailBtn">Adresse kopieren</button>
+            </div>
+          </div>
+
+          <div class="channel-list" aria-label="Öffentliche Profile">
+            <a class="channel-row" href="https://github.com/tschreiner" target="_blank" rel="noopener noreferrer">
+              <span class="channel-name">GitHub</span>
+              <span class="channel-handle">github.com/tschreiner ↗</span>
+            </a>
+            <a class="channel-row" href="https://www.linkedin.com/in/teddschreiner/" target="_blank" rel="noopener noreferrer">
+              <span class="channel-name">LinkedIn</span>
+              <span class="channel-handle">linkedin.com/in/teddschreiner ↗</span>
+            </a>
+            <a class="channel-row" href="https://www.xing.com/profile/Tedd_Schreiner" target="_blank" rel="noopener noreferrer">
+              <span class="channel-name">Xing</span>
+              <span class="channel-handle">xing.com/profile/Tedd_Schreiner ↗</span>
+            </a>
+          </div>
+        </div>
+
+        <footer class="colophon">
+          <span>Tedd Schreiner · teddschreiner.de</span>
+          <span>DevOps Engineer · AWS Cloud · Automation · AI-assisted Software Engineering</span>
+          <span>Ohne Tracking · Lokal &amp; ruhig gebaut</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/mockup-1.js" defer></script>
+</body>
+</html>
